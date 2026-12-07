@@ -10,6 +10,11 @@
 <meta property="og:description" content="Your books on endlessly scrolling bookshelves. A screensaver for your TV.">
 <meta property="og:type" content="website">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bookendless">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c120c'/%3E%3Crect x='10' y='14' width='9' height='38' rx='2' fill='%237a1f2b'/%3E%3Crect x='21' y='10' width='10' height='42' rx='2' fill='%23c9a24a'/%3E%3Crect x='33' y='16' width='9' height='36' rx='2' fill='%232f5d50'/%3E%3Crect x='44' y='12' width='10' height='40' rx='2' fill='%23a8672d'/%3E%3Crect x='8' y='52' width='48' height='4' rx='2' fill='%23c9a24a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1528,6 +1533,7 @@ function applyRecs(){
   var own=S.lib.filter(function(b){ return !b.rec; }); S.lib=own; recCount=0;
   if(S.recs){ var rc=pickRecs(own,S.recN||50,S.recSeed||1); recCount=rc.length; S.lib=own.concat(rc); }
 }
+var lastW=0, lastH=0;
 function render(){
   applyRecs();
   applyTheme();
@@ -1536,7 +1542,7 @@ function render(){
     var k0=S.theme; fontsReady[k0]=true;
     Promise.all(T.fonts.map(function(q){ return document.fonts.load(LTY[q].w+" 16px "+LTY[q].f); }).concat([document.fonts.load("700 12px 'Courier Prime'"),document.fonts.load("700 12px 'Caveat'")])).then(function(){ if(S.theme===k0) render(); },function(){});
   }
-  var vw=window.innerWidth, vh=window.innerHeight;
+  var vw=window.innerWidth, vh=window.innerHeight; lastW=vw; lastH=vh;
   var vis=Math.max(2,Math.round(vh/(vw<700?250:310)));
   tierH=vh/vis; var tiers=vis+2; scrollY=0; shownY=null;
   var shelves=$("#shelves"); rows.forEach(function(o){ if(o.anim) try{ o.anim.cancel(); }catch(e){} }); shelves.innerHTML=""; rows=[];
@@ -1852,7 +1858,11 @@ function goFull(){
   try{ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }catch(e){}
   try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){ wakeLock=l; }).catch(function(){}); }catch(e){}
 }
-$("#saver").onclick=function(){ togglePanel(false); goFull(); document.body.classList.add("idle"); };
+var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+var isStandalone=!!(window.navigator.standalone) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+$("#saver").onclick=function(){ togglePanel(false); goFull(); document.body.classList.add("idle");
+  if(isIOS && !isStandalone) setTimeout(function(){ toast("Full screen on iPhone: tap Share, then Add to Home Screen."); },700);
+};
 
 /* idle hide */
 var idleT;
@@ -1884,7 +1894,14 @@ document.addEventListener("visibilitychange",function(){
     var s=(2+Math.random()*3).toFixed(1)+"px"; m.style.width=s; m.style.height=s; box.appendChild(m); }
 })();
 
-var rs; window.addEventListener("resize",function(){ clearTimeout(rs); rs=setTimeout(render,300); });
+var rs;
+function queueRender(){ clearTimeout(rs); rs=setTimeout(function(){
+  if(window.innerWidth>0 && window.innerHeight>0 && (Math.abs(window.innerWidth-lastW)>2 || Math.abs(window.innerHeight-lastH)>2)) render();
+},350); }
+window.addEventListener("resize",queueRender);
+window.addEventListener("orientationchange",function(){ setTimeout(queueRender,150); setTimeout(queueRender,700); setTimeout(queueRender,1500); });
+if(window.visualViewport) window.visualViewport.addEventListener("resize",queueRender);
+if(window.ResizeObserver) try{ new ResizeObserver(queueRender).observe(document.getElementById("stage")); }catch(e){}
 /* ---------- arrange and filter panel ---------- */
 var SORTS=[["random","Random"],["author","Author"],["title","Title"],["genre","Genre"],["series","Series"]];
 function buildFilters(){
