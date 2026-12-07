@@ -1,0 +1,2070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bookendless: the endless bookshelf for your screen</title>
+<meta name="description" content="Turn your digital library into endlessly scrolling bookshelves. A slow, beautiful screensaver for your TV, tablet or phone, in classic library, used bookstore and magical archive styles.">
+<meta name="theme-color" content="#120b07">
+<meta property="og:title" content="Bookendless">
+<meta property="og:description" content="Your books on endlessly scrolling bookshelves. A screensaver for your TV.">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231c120c'/%3E%3Crect x='10' y='14' width='9' height='38' rx='2' fill='%237a1f2b'/%3E%3Crect x='21' y='10' width='10' height='42' rx='2' fill='%23c9a24a'/%3E%3Crect x='33' y='16' width='9' height='36' rx='2' fill='%232f5d50'/%3E%3Crect x='44' y='12' width='10' height='40' rx='2' fill='%23a8672d'/%3E%3Crect x='8' y='52' width='48' height='4' rx='2' fill='%23c9a24a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alfa+Slab+One&family=Caveat:wght@700&family=Cinzel:wght@600;800&family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:wght@600;700&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Playfair+Display:wght@700&family=Special+Elite&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --ui-bg: rgba(16,13,20,.88); --ui-fg:#f3ece0; --ui-dim:#b9ad9a; --ui-line:rgba(255,255,255,.16); --accent:#e8b25a;
+  --light:1; --gilt:#c9a655; box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --ui-bg: rgba(16,13,20,.88); --ui-fg:#f3ece0; --ui-dim:#b9ad9a; --ui-line:rgba(255,255,255,.16); --accent:#e8b25a; }
+}
+:root[data-theme="dark"]{ --ui-bg: rgba(16,13,20,.88); --ui-fg:#f3ece0; }
+*,*::before,*::after{ box-sizing: inherit; }
+html,body{ height:100%; margin:0; background:#000; overflow:hidden; color:var(--ui-fg);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body.idle{ cursor:none; }
+
+#stage{ position:fixed; inset:0; background:var(--wall); }
+#shelves{ position:absolute; inset:0; display:flex; flex-direction:column; }
+.tier{ position:relative; flex:1; overflow:hidden; background:#0a0705; }
+.tier::before{ content:""; position:absolute; inset:0 0 auto 0; height:64px; z-index:3; pointer-events:none;
+  background:linear-gradient(180deg, rgba(0,0,0,var(--ts1,.88)), rgba(0,0,0,var(--ts2,.42)) 22px, transparent); }
+.tier::after{ content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
+  background: radial-gradient(ellipse 46% 95% at 24% 0%, rgba(var(--pool),var(--poolA)), transparent 74%), radial-gradient(ellipse 30% 70% at 78% 10%, rgba(var(--pool),calc(var(--poolA) * .55)), transparent 70%); }
+#dim{ position:fixed; inset:0; pointer-events:none; background:rgba(0,0,0,calc(1 - var(--light))); z-index:4; }
+#vig{ position:fixed; inset:0; pointer-events:none; z-index:5; background:radial-gradient(ellipse at 50% 45%, transparent var(--v1,46%), rgba(0,0,0,var(--v2,.74)) 100%); }
+#glow{ position:fixed; inset:-8%; pointer-events:none; z-index:5;
+  background:radial-gradient(ellipse at 30% 10%, rgba(var(--glow),.10), transparent 55%);
+  animation: drift 50s ease-in-out infinite alternate; }
+@keyframes drift{ from{ transform:translateX(-4%); opacity:.7; } to{ transform:translateX(4%); opacity:1; } }
+.mote{ position:fixed; z-index:5; width:3px; height:3px; border-radius:50%; background:rgba(var(--glow),.7); pointer-events:none; opacity:0; animation: float linear infinite; }
+@keyframes float{ 0%{ transform:translate(0,0); opacity:0; } 15%{ opacity:.6; } 85%{ opacity:.45; } 100%{ transform:translate(40px,-160px); opacity:0; } }
+[data-skin="used"] #motes{ display:none; }
+#splash{ position:fixed; left:0; right:0; bottom:9%; z-index:6; text-align:center; pointer-events:none; font-family:var(--font);
+  color:#fff; text-shadow:0 2px 24px rgba(0,0,0,.85); animation: splash 11s ease forwards; }
+#splash h1{ margin:0; font-size:clamp(26px,5vw,60px); font-weight:var(--fw,700); letter-spacing:.04em; }
+#splash p{ margin:.4em 0 0; font-size:clamp(14px,1.8vw,22px); opacity:.85; }
+@keyframes splash{ 0%{opacity:0;} 12%{opacity:1;} 70%{opacity:1;} 100%{opacity:0; visibility:hidden;} }
+
+/* ---------- shelf structure ---------- */
+.rowx{ position:absolute; left:0; top:0; bottom:0; will-change:transform; }
+.rowx .back{ position:absolute; left:0; top:0; bottom:0; width:100%;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.10) 36%, rgba(0,0,0,.32) 100%),
+    linear-gradient(90deg, var(--b1) 0 24.02%, var(--bs) 24.02% 24.61%, var(--bl) 24.61% 24.80%, var(--b2) 24.80% 49.02%, var(--bs) 49.02% 49.61%, var(--bl) 49.61% 49.80%, var(--b3) 49.80% 74.02%, var(--bs) 74.02% 74.61%, var(--bl) 74.61% 74.80%, var(--b4) 74.80% 99.02%, var(--bs) 99.02% 99.61%, var(--bl) 99.61% 99.80%, var(--b1) 99.80% 100%) 0 0 / calc(var(--tw) / 2) 100% repeat-x; }
+.rowx .floor{ position:absolute; left:0; width:100%; bottom:var(--sf); height:30px; background:linear-gradient(0deg, rgba(0,0,0,.65), rgba(0,0,0,0)); }
+.rowx .stop{ position:absolute; left:0; width:100%; bottom:var(--sf); height:var(--ss);
+  background: linear-gradient(180deg, rgba(0,0,0,.6), rgba(0,0,0,.12)), repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, rgba(255,210,160,.05) 1px 3px), var(--stopc); }
+.rowx .sf{ position:absolute; left:0; width:100%; bottom:0; height:var(--sf);
+  background:
+    linear-gradient(180deg, rgba(255,226,180,.50) 0, rgba(255,226,180,0) 2px, rgba(0,0,0,0) 30%, rgba(0,0,0,.62) 30%, rgba(0,0,0,.62) calc(30% + 2px), rgba(255,215,160,.24) calc(30% + 2px), rgba(255,215,160,.24) calc(30% + 3px), rgba(0,0,0,0) calc(30% + 3px), rgba(0,0,0,0) 78%, rgba(0,0,0,.55) 100%),
+    var(--wood) 0 0 repeat-x; }
+.rowx .dent{ display:none; position:absolute; left:0; width:100%; bottom:calc(var(--sf) * .50); height:calc(var(--sf) * .30);
+  background:linear-gradient(90deg, rgba(255,205,140,.22) 0 38%, rgba(0,0,0,.5) 38% 100%) 0 0 / var(--dp) 100% repeat-x; }
+[data-skin="wizard"] .rowx .dent{ display:block; }
+.rowx .bk{ position:absolute; left:0; bottom:var(--bb); display:flex; align-items:flex-end; white-space:nowrap; }
+.cp{ display:flex; align-items:flex-end; }
+.gp{ flex:none; }
+
+/* shelf labels (zero width flex items hanging on the shelf face) */
+.slw{ flex:none; width:0; height:0; align-self:flex-end; position:relative; z-index:65000; }
+.sl{ position:absolute; left:6px; top:calc(var(--ss) * .5 + 3px); height:calc(var(--sf) - 9px); display:flex; align-items:center; padding:0 10px; white-space:nowrap; font-size:11px; line-height:1; }
+[data-skin="classic"] .sl{ background:linear-gradient(180deg,#e9d6a0,#a77f35 45%,#7c5a22); border-radius:2px; padding:0 4px; box-shadow:0 1px 2px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,244,200,.6); }
+[data-skin="classic"] .sl span{ display:block; height:calc(100% - 4px); line-height:calc(var(--sf) - 13px); padding:0 7px; background:#efe6cb var(--tx-paper) 0 0/160px; background-blend-mode:multiply; font:700 9.5px/1 'Courier Prime','Courier New',monospace; color:#241a10; box-shadow:inset 0 0 3px rgba(120,80,30,.5); }
+[data-skin="used"] .sl{ background:#efe3bf var(--tx-paper) 0 0/180px; background-blend-mode:multiply; font:700 18px/1 'Caveat',cursive; color:#2a2418; box-shadow:0 1px 2px rgba(0,0,0,.6); transform:rotate(var(--sr,-1deg)); }
+[data-skin="used"] .sl::before{ content:""; position:absolute; left:-7px; top:50%; width:14px; height:9px; margin-top:-5px; background:rgba(235,224,170,.7); transform:rotate(-8deg); }
+[data-skin="wizard"] .sl{ background:linear-gradient(180deg,#8a7650,#4a3d24 50%,#6e5c3a); border-radius:3px; box-shadow:0 1px 2px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,235,190,.35), inset 0 0 0 1px rgba(0,0,0,.4); font:600 10px/1 'Cinzel',serif; letter-spacing:.14em; text-transform:uppercase; color:#1b130a; text-shadow:0 1px 0 rgba(255,235,190,.3); }
+
+/* ---------- books ---------- */
+.lb{ flex:none; position:relative; overflow:hidden; cursor:pointer; border-radius:1px 1px 0 0;
+  background-blend-mode:multiply; background-repeat:repeat;
+  box-shadow: 3px 0 5px -1px rgba(0,0,0,.55), 0 4px 4px -2px rgba(0,0,0,.7);
+  transform: translateY(var(--y,0px)) rotate(var(--r,0deg)) scale(var(--s,1));
+  transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.lb::before{ content:""; position:absolute; inset:0; z-index:6; pointer-events:none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.72) 0, rgba(0,0,0,.22) 2px, rgba(255,235,200,.16) 4px, rgba(0,0,0,0) 6px, rgba(0,0,0,0) calc(100% - 6px), rgba(255,235,200,.10) calc(100% - 4px), rgba(0,0,0,.28) calc(100% - 2px), rgba(0,0,0,.75) 100%),
+    linear-gradient(90deg, rgba(0,0,0,.34) 0%, rgba(0,0,0,.06) 16%, rgba(255,240,215,var(--hs,.2)) var(--hl,32%), rgba(0,0,0,.04) 62%, rgba(0,0,0,.42) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.5) 0, rgba(0,0,0,0) 14px, rgba(0,0,0,0) calc(100% - 26px), rgba(0,0,0,.52) 100%); }
+.lb::after{ content:""; position:absolute; inset:0; z-index:7; pointer-events:none;
+  background-image:
+    radial-gradient(60% 15px at 50% 0, rgba(228,194,146,var(--wr,.2)), transparent),
+    radial-gradient(60% 18px at 50% 100%, rgba(228,194,146,var(--wr,.2)), transparent),
+    var(--tx-scratch);
+  background-size:100% 100%, 100% 100%, 256px 256px;
+  background-repeat:no-repeat, no-repeat, repeat;
+  background-position:0 0, 0 0, var(--sx,0px) var(--sy,0px); }
+@media (hover:hover){ .lb:hover{ --y:-8px; } }
+.lb.pulled{ --y:-20px; --s:1.04; box-shadow:0 16px 24px rgba(0,0,0,.6), 0 0 28px rgba(var(--pool),.35); z-index:99999 !important; }
+
+/* "Up next" ribbons, one per theme */
+.lb .rib{ display:none; position:absolute; z-index:8; }
+.lb.next .rib{ display:block; }
+[data-skin="classic"] .lb .rib{ top:0; right:20%; width:9px; height:50px; background:linear-gradient(90deg,#8e1f17,#d4483a 45%,#8e1f17); clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%); box-shadow:0 0 0 1px rgba(255,220,200,.35); }
+[data-skin="used"] .lb .rib{ top:6px; left:50%; width:calc(100% - 8px); max-width:22px; height:24px; margin-left:-11px; background:#ff6fa5; border-radius:1px; box-shadow:0 1px 2px rgba(0,0,0,.55), inset 0 -6px 0 rgba(255,255,255,.28); transform:rotate(-3deg); }
+[data-skin="wizard"] .lb .rib{ top:0; right:20%; width:9px; height:52px; background:linear-gradient(90deg,#5a0f22,#a8203c 45%,#5a0f22); clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%); box-shadow:0 0 6px 1px rgba(255,190,110,.55); }
+
+.lb .bd{ position:absolute; left:0; right:0; height:5px; z-index:1;
+  background:linear-gradient(180deg, rgba(255,232,200,.34), rgba(255,232,200,.06) 38%, rgba(0,0,0,.30) 72%, rgba(0,0,0,.62));
+  box-shadow:0 -1px 0 rgba(0,0,0,.5), 0 2px 2px rgba(0,0,0,.45); }
+.lb .gl{ position:absolute; left:2px; right:2px; height:1px; z-index:1; background:var(--gilt); opacity:.78; box-shadow:0 1px 0 rgba(0,0,0,.45); }
+.lb .gl2{ position:absolute; left:3px; right:3px; height:2px; z-index:1; background:var(--gilt); opacity:.8; box-shadow:0 1px 0 rgba(0,0,0,.5); }
+.lb .fr{ position:absolute; left:4px; right:4px; height:2px; z-index:1; background:rgba(0,0,0,.28); box-shadow:0 1px 0 rgba(255,255,255,.18); }
+.lb .dm{ position:absolute; left:50%; width:5px; height:5px; margin-left:-3px; z-index:1; background:var(--gilt); opacity:.75; transform:rotate(45deg); }
+.lb .or{ position:absolute; left:50%; width:2px; margin-left:-1px; z-index:1; opacity:.8; background:repeating-linear-gradient(180deg,var(--gilt) 0 2px,transparent 2px 6px); }
+.lb .kb{ position:absolute; left:0; right:0; z-index:1; box-shadow:inset 0 2px 0 rgba(255,255,255,.18), inset 0 -2px 0 rgba(0,0,0,.25); }
+.lb .z{ position:absolute; left:0; right:0; z-index:3; display:flex; align-items:center; justify-content:center; }
+.lb .lab{ position:absolute; left:3px; right:3px; z-index:2; display:flex; align-items:center; justify-content:center;
+  background-image:var(--tx-leather); background-size:150px; background-blend-mode:multiply;
+  box-shadow:0 1px 2px rgba(0,0,0,.7), inset 0 0 0 1px rgba(0,0,0,.4), inset 0 0 0 3px rgba(0,0,0,.12); outline:1px solid rgba(214,181,95,.55); outline-offset:-3px; }
+.lb .plab{ position:absolute; left:3px; right:3px; z-index:2; display:flex; align-items:center; justify-content:center;
+  background-color:#efe3c2; background-image:var(--tx-paper); background-size:180px; background-blend-mode:multiply;
+  box-shadow:0 1px 2px rgba(0,0,0,.65), inset 0 0 7px rgba(120,80,30,.5); outline:1px solid rgba(60,40,20,.55); outline-offset:-3px; }
+.lb .cn{ position:absolute; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background-color:#efe6cb; background-image:var(--tx-paper); background-size:160px; background-blend-mode:multiply;
+  box-shadow:0 1px 1px rgba(0,0,0,.6), inset 0 0 5px rgba(120,80,30,.45); font:700 8px/1.15 'Courier Prime', 'Courier New', monospace; color:#241a10; letter-spacing:.02em; }
+.lb .cn b{ font-weight:700; display:block; }
+.lb .lg{ position:absolute; left:50%; width:14px; height:14px; margin-left:-7px; z-index:2; border:1.5px solid currentColor; border-radius:50%; text-shadow:none; }
+.lb .lg::after{ content:""; position:absolute; inset:3px; border-radius:50%; background:currentColor; }
+.lb .ps{ position:absolute; z-index:3; width:15px; height:15px; border-radius:50%; font:700 7.5px/15px 'Caveat',cursive; text-align:center; overflow:hidden; box-shadow:0 1px 1px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.12); }
+.lb .cr{ position:absolute; z-index:4; width:1px; background:rgba(255,250,235,.5); box-shadow:1px 0 0 rgba(0,0,0,.38); }
+.lb .tr{ position:absolute; left:0; right:0; top:0; height:8px; z-index:5; clip-path:polygon(0 0,100% 0,100% 100%,88% 45%,74% 100%,58% 40%,44% 95%,30% 50%,14% 100%,0 55%); }
+.lb .fd{ position:absolute; inset:0; z-index:4; pointer-events:none; background:linear-gradient(180deg, rgba(255,246,222,.45), rgba(255,246,222,0) 58%); }
+.lb .mt{ position:absolute; left:0; right:0; z-index:2;
+  background:
+    radial-gradient(circle at 5px 50%, #efe2b8 0 1.3px, #3a3226 1.6px 2.6px, transparent 3px),
+    radial-gradient(circle at calc(100% - 5px) 50%, #efe2b8 0 1.3px, #3a3226 1.6px 2.6px, transparent 3px),
+    linear-gradient(180deg,#8a7c66,#2b251d 35%,#6e624f 60%,#1c1813);
+  box-shadow:0 1px 2px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,235,190,.25); }
+.lb .mt::after{ content:""; position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border:1.5px solid #a49474; border-radius:50%; background:#1c1813; }
+.lb .sy{ position:absolute; left:50%; width:16px; height:16px; margin-left:-8px; z-index:2; color:var(--gilt); opacity:.82; }
+.lb .s1{ border:1.5px solid currentColor; border-radius:50%; }
+.lb .s1::before{ content:""; position:absolute; inset:2.5px; border:1.5px solid currentColor; transform:rotate(45deg); }
+.lb .s2{ border-radius:50%; box-shadow:inset -5px 0 0 0 currentColor; }
+.lb .s3{ background:currentColor; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+
+.lb .tt{ writing-mode:vertical-rl; text-orientation:mixed; white-space:nowrap; text-align:center; display:block;
+  -webkit-mask-image:var(--tx-wear); mask-image:var(--tx-wear); -webkit-mask-size:200px 200px; mask-size:200px 200px;
+  -webkit-mask-position:var(--mx,0px) var(--my,0px); mask-position:var(--mx,0px) var(--my,0px); }
+.lb .tt.rv{ transform:rotate(180deg); }
+.lb .gilt{ color:var(--gilt); text-shadow:0 1px 0 rgba(0,0,0,.65), 0 0 1px rgba(255,238,180,.7); }
+.lb .silver{ color:#d3dbe0; text-shadow:0 1px 0 rgba(0,0,0,.65), 0 0 1px rgba(255,255,255,.6); }
+.lb .cop{ color:#86c8b2; text-shadow:0 1px 0 rgba(0,0,0,.65); }
+.lb .cream{ color:#e9dcb6; text-shadow:0 1px 0 rgba(0,0,0,.55); }
+.lb .white{ color:#f4eee0; text-shadow:0 0 1px rgba(0,0,0,.35); }
+.lb .yel{ color:#f1cf5a; text-shadow:0 0 1px rgba(0,0,0,.4); }
+.lb .red{ color:#b3342a; text-shadow:0 0 1px rgba(60,10,5,.35); }
+.lb .nav{ color:#1d2a45; text-shadow:0 0 1px rgba(10,20,40,.3); }
+.lb .blind{ color:rgba(0,0,0,.55); text-shadow:1px 1px 0 rgba(255,255,255,.26), -1px -1px 0 rgba(0,0,0,.35); }
+.lb .ink{ color:rgba(32,22,14,.9); text-shadow:0 0 1px rgba(32,22,14,.45); }
+
+.rowx .be{ flex:none; align-self:flex-end; position:relative; width:9px; margin:0 1px; border-radius:1px 1px 0 0; z-index:50000;
+  background:linear-gradient(90deg, #1b1308, #8d6b32 24%, #d6b266 36%, #7b5b2a 58%, #1b1308);
+  box-shadow:3px 0 5px rgba(0,0,0,.6), 0 3px 4px rgba(0,0,0,.7); }
+[data-skin="used"] .rowx .be{ width:13px; background:linear-gradient(90deg,#2e2016,#8a6a46 30%,#a78358 45%,#5b4630 70%,#2a1d13); }
+[data-skin="wizard"] .rowx .be{ background:linear-gradient(90deg,#0c0a08,#4d4639 28%,#8d7d5d 40%,#2a241c 62%,#0c0a08); }
+.rowx .be::after{ content:""; position:absolute; inset:0; background-image:var(--tx-scratch); background-size:256px; opacity:.9; }
+.rowx .fs{ flex:none; align-self:flex-end; display:flex; flex-direction:column-reverse; position:relative; margin:0 6px; }
+.rowx .fb{ position:relative; flex:none; }
+.rowx .rot{ position:absolute; left:0; top:0; transform-origin:0 0; }
+.rowx .rot .lb{ position:relative; width:100%; height:100%; box-shadow:-3px 0 5px -1px rgba(0,0,0,.55); }
+.rowx .rot .lb:hover, .rowx .rot .lb.pulled{ --y:0px; }
+
+/* ---------- theme atmosphere ---------- */
+[data-skin="classic"]{ --ts1:.88; --ts2:.42; --v1:46%; --v2:.74; }
+[data-skin="used"]{ --ts1:.55; --ts2:.22; --v1:58%; --v2:.5; }
+[data-skin="wizard"]{ --ts1:.82; --ts2:.4; --v1:40%; --v2:.78; }
+[data-skin="wizard"] .tier::after{ animation: flick var(--fl,7s) ease-in-out infinite alternate; animation-delay:var(--fd,0s); }
+@keyframes flick{ 0%{opacity:.80;} 30%{opacity:1;} 55%{opacity:.88;} 80%{opacity:.98;} 100%{opacity:.84;} }
+
+/* rare magical moments (wizard only; script fires them every so often) */
+@keyframes shiver{ 0%,100%{translate:0 0;} 12%{translate:-1px -1px;} 24%{translate:1.5px 0;} 36%{translate:-1.5px 1px;} 48%{translate:1px -1px;} 60%{translate:-1px 0;} 78%{translate:.5px 0;} }
+.lb.shiver{ animation:shiver 1.5s ease-in-out 1; }
+@keyframes sgl{ 0%,100%{ filter:none; opacity:.82; } 40%,60%{ filter:drop-shadow(0 0 4px #ffd27a) drop-shadow(0 0 8px #ffb347); opacity:1; } }
+.lb .sy.glow{ animation:sgl 3.2s ease-in-out 1; }
+@keyframes dustup{ 0%{ opacity:0; transform:translate(0,0); } 15%{ opacity:.85; } 100%{ opacity:0; transform:translate(var(--dx,0px),-54px); } }
+.dust{ position:absolute; width:2px; height:2px; border-radius:50%; background:rgba(255,224,170,.95); box-shadow:0 0 4px rgba(255,210,140,.8); animation:dustup 3.6s ease-out forwards; pointer-events:none; z-index:70000; }
+
+/* ---------- controls ---------- */
+#ui{ position:fixed; z-index:20; top:calc(env(safe-area-inset-top, 0px) + 12px); right:12px; transition:opacity .6s; }
+body.idle #ui{ opacity:0; pointer-events:none; }
+#gear{ width:46px; height:46px; border-radius:50%; border:1px solid var(--ui-line); background:var(--ui-bg); color:var(--ui-fg); font-size:22px; cursor:pointer; display:block; margin-left:auto; }
+#gear:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+#panel{ display:none; margin-top:10px; width:min(350px,calc(100vw - 24px)); max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow:auto;
+  background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:14px; padding:16px; backdrop-filter:blur(8px); }
+#panel.open{ display:block; }
+#panel h2{ font-size:14px; margin:16px 0 8px; font-weight:600; color:var(--ui-fg); }
+#panel h2:first-child{ margin-top:0; }
+.chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip,.btn{ border:1px solid var(--ui-line); background:rgba(255,255,255,.06); color:var(--ui-fg); border-radius:999px; padding:7px 12px; font-size:13px; cursor:pointer; font-family:inherit; }
+.chip[aria-pressed="true"]{ background:var(--accent); color:#1c1408; border-color:var(--accent); font-weight:600; }
+.btn.primary{ background:var(--accent); color:#1c1408; border-color:var(--accent); font-weight:600; }
+.row2{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+label.s{ display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ui-dim); margin:6px 0; }
+label.s input{ flex:1; accent-color:var(--accent); }
+textarea{ width:100%; height:88px; resize:vertical; background:rgba(0,0,0,.35); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:8px; padding:8px; font:13px/1.4 ui-monospace,Menlo,Consolas,monospace; }
+.hint{ font-size:12px; color:var(--ui-dim); line-height:1.45; margin:6px 0 0; }
+#q{ width:100%; background:rgba(0,0,0,.35); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:999px; padding:9px 14px; font:14px system-ui,sans-serif; }
+#genreBox{ margin-top:10px; font-size:13px; }
+#genreBox summary{ cursor:pointer; padding:6px 0; color:var(--ui-fg); font-weight:600; }
+#glist{ max-height:200px; overflow:auto; margin-top:8px; border:1px solid var(--ui-line); border-radius:10px; padding:4px 8px; }
+#glist label{ display:flex; align-items:center; gap:8px; padding:6px 0; color:var(--ui-fg); cursor:pointer; }
+#glist label span{ flex:1; } #glist label em{ font-style:normal; color:var(--ui-dim); font-size:12px; }
+#glist input{ accent-color:var(--accent); width:18px; height:18px; }
+.chip[disabled]{ opacity:.45; cursor:default; }
+.chip.off{ opacity:.5; }
+#upnext{ font-size:12px; color:var(--ui-dim); margin:6px 0 0; line-height:1.5; }
+
+#card{ position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); padding:16px; }
+#card.open{ display:flex; }
+.cardbox{ display:flex; gap:28px; align-items:center; max-width:min(820px,100%); max-height:100%; overflow:auto; background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:16px; padding:26px; animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes pop{ from{ transform:translateY(24px) scale(.96); opacity:0; } to{ transform:none; opacity:1; } }
+.cover{ position:relative; flex:none; width:min(230px,36vw); aspect-ratio:2/3; border-radius:3px 9px 9px 3px; padding:12px; box-shadow: 8px 10px 26px rgba(0,0,0,.6), inset 5px 0 8px rgba(0,0,0,.35); }
+.frame{ height:100%; border:2px solid currentColor; outline:1px solid currentColor; outline-offset:-7px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; padding:22px 12px; }
+.ct{ font-size:clamp(17px,2.6vw,26px); line-height:1.15; font-weight:var(--fw,700); }
+.orn{ font-size:20px; }
+.ca{ font-size:clamp(11px,1.5vw,15px); opacity:.85; font-weight:400; }
+.info h3{ margin:0 0 4px; font-size:clamp(20px,3vw,30px); line-height:1.15; }
+.info .by{ color:var(--ui-dim); margin:0 0 18px; font-size:16px; }
+.info p.note{ color:var(--ui-dim); font-size:13px; line-height:1.5; margin:16px 0 0; max-width:34ch; }
+.info a.btn{ text-decoration:none; display:inline-block; }
+@media (max-width:560px){ .cardbox{ flex-direction:column; gap:18px; padding:20px; } .cover{ width:min(170px,50vw); } }
+
+#toast{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(env(safe-area-inset-bottom, 0px) + 20px); z-index:40; background:var(--ui-bg); border:1px solid var(--ui-line); padding:10px 16px; border-radius:999px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .3s; }
+#toast.show{ opacity:1; }
+/* Magical Archive: floating candles, witchlight, living books */
+#magic{ position:fixed; inset:0; z-index:5; pointer-events:none; display:none; overflow:hidden; }
+[data-skin="wizard"] #magic{ display:block; }
+#wisp{ position:absolute; left:0; top:0; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; opacity:0; background:radial-gradient(circle,#fff 0 25%,#d4ecff 46%,rgba(150,205,255,0) 72%); box-shadow:0 0 14px 6px rgba(170,215,255,.55), 0 0 70px 30px rgba(130,190,255,.16); }
+@keyframes lev{ 0%,100%{ translate:0 0; filter:none; } 20%,80%{ translate:0 -14px; filter:drop-shadow(0 0 8px rgba(255,205,130,.9)); } }
+.lb.lev{ animation:lev 5.5s ease-in-out 1; }
+@keyframes ttg{ 0%,100%{ text-shadow:0 1px 0 rgba(0,0,0,.65), 0 0 1px rgba(255,238,180,.7); } 45%,60%{ text-shadow:0 0 6px #ffd27a, 0 0 14px #ffb347, 0 0 1px #fff; } }
+.lb.shim .tt{ animation:ttg 4s ease-in-out 1; }
+.spk{ position:absolute; z-index:3; width:4px; height:4px; border-radius:50%; background:#ffe2a0; box-shadow:0 0 6px 2px rgba(255,200,110,.8); opacity:0; animation:twk 2.6s ease-in-out infinite; pointer-events:none; }
+@keyframes twk{ 0%,100%{ opacity:0; transform:translateY(0) scale(.5); } 50%{ opacity:1; transform:translateY(-12px) scale(1); } }
+[data-skin="wizard"] .cover{ box-shadow:8px 10px 26px rgba(0,0,0,.6), 0 0 44px rgba(255,190,100,.38), inset 5px 0 8px rgba(0,0,0,.35); }
+@media (prefers-reduced-motion: reduce){ .lb.lev,.lb.shim .tt,.spk{ animation:none !important; } .spk{ display:none; } }
+#rv{ position:fixed; inset:0; z-index:35; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.66); backdrop-filter:blur(4px); padding:12px; }
+#rv.open{ display:flex; }
+.rvbox{ width:min(680px,100%); max-height:100%; overflow:auto; background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:16px; padding:20px; animation:pop .3s cubic-bezier(.2,.8,.2,1); }
+.rvbox h3{ margin:0 0 6px; font-size:20px; }
+.rvr{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:7px 0; border-bottom:1px solid var(--ui-line); }
+.rvr input[type=checkbox]{ width:20px; height:20px; accent-color:var(--accent); flex:none; }
+.rvr input[type=text]{ flex:1 1 150px; min-width:0; background:rgba(0,0,0,.35); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:8px; padding:8px 10px; font:14px system-ui,sans-serif; }
+.rvr em{ font-style:normal; font-size:12px; color:var(--ui-dim); flex:1 0 100%; padding-left:28px; }
+#rvL{ margin:10px 0 14px; }
+.btn[disabled]{ opacity:.45; cursor:default; }
+details.how{ margin-top:8px; font-size:13px; color:var(--ui-dim); } details.how summary{ cursor:pointer; color:var(--ui-fg); font-weight:600; padding:4px 0; } details.how p{ margin:6px 0; line-height:1.45; }
+.lb .rc{ position:absolute; z-index:8; left:50%; top:7px; width:13px; height:13px; margin-left:-6.5px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff2c4,#d9a93c 55%,#8a5f14); box-shadow:0 1px 2px rgba(0,0,0,.7), 0 0 6px 1px rgba(255,214,120,.55); }
+.lb .rc::after{ content:"\2726"; position:absolute; inset:0; font:700 9px/13px system-ui,sans-serif; text-align:center; color:#5a3a06; }
+body.nomark .lb .rc{ display:none; }
+#pausedPill{ position:fixed; right:16px; top:calc(env(safe-area-inset-top, 0px) + 16px); z-index:41; display:none; background:var(--ui-bg); color:var(--ui-fg); border:1px solid var(--ui-line); padding:8px 14px; border-radius:999px; font:600 13px/1 system-ui,sans-serif; cursor:pointer; }
+#pausedPill.on{ display:block; }
+@media (prefers-reduced-motion: reduce){ #glow,.mote,[data-skin="wizard"] .tier::after,.lb.shiver,.lb .sy.glow,.dust{ animation:none !important; } .mote{ display:none; } .lb{ transition:none; } }
+
+.cover::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 40%,rgba(0,0,0,.32)); }
+.cover .frame{ position:relative; z-index:1; }
+
+</style>
+</head>
+<body>
+<div id="stage"><div id="shelves"></div></div>
+<div id="glow"></div><div id="vig"></div><div id="dim"></div>
+<div id="motes"></div>
+<div id="magic"><div id="wisp"></div></div>
+<button id="pausedPill" type="button">❚❚ Paused · tap or press Space to resume</button>
+<div id="splash"><h1>Bookendless</h1><p id="splashTag"></p></div>
+
+<div id="ui">
+  <button id="gear" aria-label="Open settings" aria-expanded="false">⚙</button>
+  <div id="panel" role="dialog" aria-label="Library settings">
+    <h2>Style of library</h2>
+    <div class="chips" id="themes"></div>
+    <h2>Scan speed and light</h2>
+    <label class="s">Speed <input id="speed" type="range" min="4" max="90" step="1"></label>
+    <label class="s">Light <input id="light" type="range" min="25" max="100" step="1"></label>
+    <h2>Arrange the shelves</h2>
+    <div class="chips" id="sorts"></div>
+    <p class="hint" id="sortHint">Random is the default, so every pass through the library is a surprise.</p>
+    <h2>Discover new books</h2>
+    <div class="row2" style="margin-top:0"><button class="chip" id="recToggle" aria-pressed="false">Add suggested books</button><button class="btn" id="recMore" style="display:none">New suggestions</button></div>
+    <div class="chips" id="recOpts" style="margin-top:8px;display:none"><button class="chip" data-n="25" aria-pressed="false">25</button><button class="chip" data-n="50" aria-pressed="false">50</button><button class="chip" data-n="100" aria-pressed="false">100</button><button class="chip" id="recMark" aria-pressed="true">Gold star on suggestions</button></div>
+    <p class="hint" id="recHint"></p>
+    <h2>Show</h2>
+    <input id="q" type="search" placeholder="Find a title, author or series" autocomplete="off">
+    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button></div>
+    <details id="genreBox"><summary>Genres <span id="gcount"></span></summary>
+      <div class="row2"><button class="btn" id="gAll">Show all</button><button class="btn" id="gNone">Hide all</button></div>
+      <div id="glist"></div></details>
+    <p class="hint" id="shown"></p>
+    <h2>Your books</h2>
+    <p class="hint" id="count"></p>
+    <div id="photoBox" style="display:none">
+      <div class="row2" style="margin-top:0"><label class="btn primary" style="cursor:pointer">Add from a photo<input id="photo" type="file" accept="image/*" multiple hidden></label></div>
+      <p class="hint">Photograph your bookshelf, one shelf at a time and fairly close up. Claude reads the spines, and you check the list before anything is added. A screenshot of a list of titles works too.</p>
+    </div>
+    <textarea id="paste" placeholder="Paste titles, one per line:&#10;Dune - Frank Herbert&#10;The Hobbit by J.R.R. Tolkien"></textarea>
+    <div class="row2">
+      <button class="btn primary" id="addPaste">Add to my books</button>
+      <button class="btn" id="load">Replace my books</button>
+      <button class="btn" id="tidyBtn" style="display:none">Clean up a messy list</button>
+      <label class="btn" style="cursor:pointer">Upload CSV or TXT<input id="file" type="file" hidden></label>
+      <button class="btn" id="sample">Use sample shelves</button>
+      <button class="btn" id="restore" style="display:none">Undo: restore previous list</button>
+    </div>
+    <p class="hint">Any CSV with Title and Author(s) columns works, including Goodreads, StoryGraph and Calibre exports, and Google Sheets downloaded as CSV. Names written “Last, First” are flipped. Your list stays in this browser.</p>
+    <p class="hint" id="aiOff" style="display:none">Photo scanning is coming soon. For now you can paste a list or upload a CSV or text file.</p>
+    <details class="how"><summary>Where do I get my list?</summary>
+      <p><b>Goodreads or StoryGraph:</b> both have an export option in your account or library settings that gives you a CSV file. Upload it here.</p>
+      <p><b>Calibre:</b> it can export your catalog as a CSV file.</p>
+      <p><b>Kindle:</b> Amazon doesn't offer an export. Open your library on Amazon's website, select the list on the page and copy it, then paste it into the box above. Titles with authors, one per line, work best.</p>
+      <p><b>Anything else:</b> type or paste one book per line, like <i>The Hobbit by J.R.R. Tolkien</i>.</p>
+    </details>
+    <h2>Up next</h2>
+    <div id="upnext"></div>
+    <div class="row2">
+      <button class="btn" id="shuffle">Reshuffle shelves</button>
+      <button class="btn primary" id="saver">Start screensaver</button>
+    </div>
+    <p class="hint">Drag the shelves in any direction to look around, or use the mouse wheel or arrow keys. Scanning resumes a few seconds after you let go. Keys: F full screen, Space pause, Esc close.</p>
+  </div>
+</div>
+
+<div id="card" role="dialog" aria-modal="true" aria-label="Book details">
+  <div class="cardbox">
+    <div id="coverWrap"></div>
+    <div class="info">
+      <h3 id="cTitle"></h3>
+      <p class="by" id="cAuthor"></p>
+      <div class="row2" style="margin-top:0">
+        <button class="btn primary" id="cNext"></button>
+        <a class="btn" id="cLook" target="_blank" rel="noopener noreferrer">Find in Kindle Store</a>
+        <button class="btn" id="cBack">Put it back</button>
+      </div>
+      <p class="note" id="cNote">“Up next” marks the book with a red ribbon on your shelf. Buying or borrowing happens in the store, so your Kindle rights stay intact.</p>
+    </div>
+  </div>
+</div>
+<div id="rv" role="dialog" aria-modal="true" aria-label="Check the books before adding them">
+  <div class="rvbox">
+    <h3 id="rvT"></h3><p class="hint" id="rvS"></p>
+    <div id="rvL"></div>
+    <div class="row2"><button class="btn primary" id="rvAdd">Add books</button><button class="btn" id="rvAll">Tick all</button><button class="btn" id="rvNone">Untick all</button><button class="btn" id="rvX">Cancel</button></div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data ---------- */
+var SAMPLE = [
+["Pride and Prejudice","Jane Austen"],["Moby-Dick","Herman Melville"],["Dune","Frank Herbert"],["The Hobbit","J.R.R. Tolkien"],
+["Frankenstein","Mary Shelley"],["Dracula","Bram Stoker"],["1984","George Orwell"],["Brave New World","Aldous Huxley"],
+["The Great Gatsby","F. Scott Fitzgerald"],["Jane Eyre","Charlotte Brontë"],["Wuthering Heights","Emily Brontë"],["Middlemarch","George Eliot"],
+["Great Expectations","Charles Dickens"],["A Tale of Two Cities","Charles Dickens"],["Don Quixote","Miguel de Cervantes"],["The Odyssey","Homer"],
+["The Iliad","Homer"],["Meditations","Marcus Aurelius"],["The Republic","Plato"],["Crime and Punishment","Fyodor Dostoevsky"],
+["Anna Karenina","Leo Tolstoy"],["War and Peace","Leo Tolstoy"],["Les Misérables","Victor Hugo"],["The Count of Monte Cristo","Alexandre Dumas"],
+["Treasure Island","Robert Louis Stevenson"],["The Time Machine","H.G. Wells"],["Twenty Thousand Leagues Under the Sea","Jules Verne"],
+["Alice’s Adventures in Wonderland","Lewis Carroll"],["The Picture of Dorian Gray","Oscar Wilde"],["Sense and Sensibility","Jane Austen"],
+["Emma","Jane Austen"],["Persuasion","Jane Austen"],["Little Women","Louisa May Alcott"],["Walden","Henry David Thoreau"],
+["Leaves of Grass","Walt Whitman"],["The Canterbury Tales","Geoffrey Chaucer"],["Paradise Lost","John Milton"],["Hamlet","William Shakespeare"],
+["Macbeth","William Shakespeare"],["The Tempest","William Shakespeare"],["Foundation","Isaac Asimov"],["Neuromancer","William Gibson"],
+["The Left Hand of Darkness","Ursula K. Le Guin"],["A Wizard of Earthsea","Ursula K. Le Guin"],["The Name of the Wind","Patrick Rothfuss"],
+["Piranesi","Susanna Clarke"],["The Night Circus","Erin Morgenstern"],["Sapiens","Yuval Noah Harari"],["The Remains of the Day","Kazuo Ishiguro"],
+["One Hundred Years of Solitude","Gabriel García Márquez"],["The Master and Margarita","Mikhail Bulgakov"],["Invisible Cities","Italo Calvino"],
+["If on a winter’s night a traveler","Italo Calvino"],["The Library of Babel","Jorge Luis Borges"],["Gödel, Escher, Bach","Douglas Hofstadter"],
+["The Name of the Rose","Umberto Eco"],["Station Eleven","Emily St. John Mandel"],["Circe","Madeline Miller"],["Project Hail Mary","Andy Weir"],
+["The Martian","Andy Weir"],["Annihilation","Jeff VanderMeer"]
+].map(function(x){ return {t:x[0], a:x[1]}; });
+
+
+var TXREADY=false, specCache={}, LH={maxH:240}, WOODC={};
+function mkc(w,h){ var c=document.createElement("canvas"); c.width=w; c.height=h; return c; }
+function lat(r,cx,cy){ var a=new Float32Array(cx*cy); for(var i=0;i<a.length;i++) a[i]=r(); return {a:a,cx:cx,cy:cy}; }
+function smp(L,u,v){
+  var x=u*L.cx, y=v*L.cy, x0=Math.floor(x), y0=Math.floor(y), fx=x-x0, fy=y-y0;
+  x0=((x0%L.cx)+L.cx)%L.cx; y0=((y0%L.cy)+L.cy)%L.cy;
+  var x1=(x0+1)%L.cx, y1=(y0+1)%L.cy, sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy), a=L.a;
+  var p=a[y0*L.cx+x0], q=a[y0*L.cx+x1], s=a[y1*L.cx+x0], t=a[y1*L.cx+x1];
+  return p+(q-p)*sx+(s-p)*sy+(p-q-s+t)*sx*sy;
+}
+function c01(x){ return x<0?0:x>1?1:x; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function wrapDraw(g,W,fn){ for(var ox=-W;ox<=W;ox+=W) for(var oy=-W;oy<=W;oy+=W){ g.save(); g.translate(ox,oy); fn(); g.restore(); } }
+
+function texLeather(){
+  var W=256, r=rng(101), c=mkc(W,W), g=c.getContext("2d"), im=g.createImageData(W,W), d=im.data;
+  var G=26, cs=W/G, pts=[];
+  for(var j=0;j<G;j++) for(var i=0;i<G;i++) pts.push([(i+.12+.76*r())*cs,(j+.12+.76*r())*cs]);
+  var lo=lat(r,5,5), md=lat(r,18,18), hi=lat(r,64,64);
+  for(var y=0;y<W;y++) for(var x=0;x<W;x++){
+    var gi=Math.floor(x/cs), gj=Math.floor(y/cs), f1=1e9, f2=1e9;
+    for(var dj=-1;dj<=1;dj++) for(var di=-1;di<=1;di++){
+      var ci=gi+di, cj=gj+dj, ox=0, oy=0;
+      if(ci<0){ci+=G;ox=-W;} else if(ci>=G){ci-=G;ox=W;}
+      if(cj<0){cj+=G;oy=-W;} else if(cj>=G){cj-=G;oy=W;}
+      var p=pts[cj*G+ci], dx=p[0]+ox-x, dy=p[1]+oy-y, dd=dx*dx+dy*dy;
+      if(dd<f1){ f2=f1; f1=dd; } else if(dd<f2) f2=dd;
+    }
+    var edge=c01((Math.sqrt(f2)-Math.sqrt(f1))/(cs*0.42));
+    var peb=0.46+0.54*Math.pow(edge,0.62), u=x/W, v=y/W;
+    var val=c01(peb*(0.82+0.22*smp(lo,u,v))*(0.90+0.14*smp(md,u,v))*(0.94+0.09*smp(hi,u,v)));
+    var k=(y*W+x)*4; d[k]=d[k+1]=d[k+2]=val*255; d[k+3]=255;
+  }
+  g.putImageData(im,0,0); return c.toDataURL("image/jpeg",0.93);
+}
+function texCloth(){
+  var W=256, P=4, N=W/P, r=rng(202), c=mkc(W,W), g=c.getContext("2d"), im=g.createImageData(W,W), d=im.data;
+  var wv=[], wf=[]; for(var i=0;i<N;i++){ wv.push(0.84+0.26*r()); wf.push(0.84+0.26*r()); }
+  var lo=lat(r,6,6), hi=lat(r,128,128);
+  for(var y=0;y<W;y++) for(var x=0;x<W;x++){
+    var cx=(x/P)|0, cy=(y/P)|0, lx=(x%P+.5)/P, ly=(y%P+.5)/P, over=((cx+cy)&1)===0;
+    var prof=over? Math.sin(Math.PI*lx)*wv[cx] : Math.sin(Math.PI*ly)*wf[cy]*0.93;
+    var v=c01((0.46+0.46*prof)*(0.88+0.18*smp(lo,x/W,y/W))*(0.94+0.12*smp(hi,x/W,y/W)));
+    var k=(y*W+x)*4; d[k]=d[k+1]=d[k+2]=v*255; d[k+3]=255;
+  }
+  g.putImageData(im,0,0); return c.toDataURL("image/jpeg",0.93);
+}
+function texPaper(){
+  var W=256, r=rng(303), c=mkc(W,W), g=c.getContext("2d"), im=g.createImageData(W,W), d=im.data;
+  var lo=lat(r,4,4), md=lat(r,22,22), hi=lat(r,110,110);
+  for(var y=0;y<W;y++) for(var x=0;x<W;x++){
+    var u=x/W, v=y/W, stain=c01((smp(lo,u,v)-0.56)/0.3);
+    var val=(0.90+0.09*smp(hi,u,v))*(0.95+0.07*smp(md,u,v))*(1-0.20*stain);
+    var k=(y*W+x)*4; d[k]=d[k+1]=d[k+2]=c01(val)*255; d[k+3]=255;
+  }
+  g.putImageData(im,0,0); g.lineCap="round";
+  var i; 
+  for(i=0;i<360;i++){ (function(){ var x=r()*W, y=r()*W, a=r()*6.283, l=5+r()*18, dark=r()<.6;
+    g.strokeStyle=dark?"rgba(110,84,50,"+(0.05+0.07*r())+")":"rgba(255,255,255,"+(0.07+0.08*r())+")"; g.lineWidth=0.5+0.5*r();
+    wrapDraw(g,W,function(){ g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l); g.stroke(); }); })(); }
+  for(i=0;i<16;i++){ (function(){ var x=r()*W, y=r()*W, rad=2+r()*5;
+    wrapDraw(g,W,function(){ var gr=g.createRadialGradient(x,y,0,x,y,rad); gr.addColorStop(0,"rgba(140,92,44,.20)"); gr.addColorStop(1,"rgba(140,92,44,0)"); g.fillStyle=gr; g.fillRect(x-rad,y-rad,rad*2,rad*2); }); })(); }
+  return c.toDataURL("image/jpeg",0.93);
+}
+function texWear(){
+  var W=256, r=rng(404), c=mkc(W,W), g=c.getContext("2d"), im=g.createImageData(W,W), d=im.data;
+  var lo=lat(r,7,7), hi=lat(r,90,90), sp=lat(r,200,200);
+  for(var y=0;y<W;y++) for(var x=0;x<W;x++){
+    var u=x/W, v=y/W, n=smp(lo,u,v)*0.62+smp(hi,u,v)*0.38, a=1;
+    a-=c01((n-0.68)/0.14)*0.6;
+    var s=smp(sp,u,v); if(s>0.86) a-=c01((s-0.86)/0.14)*0.7;
+    var k=(y*W+x)*4; d[k]=d[k+1]=d[k+2]=255; d[k+3]=c01(a)*255;
+  }
+  g.putImageData(im,0,0); g.globalCompositeOperation="destination-out"; g.lineCap="round";
+  for(var i=0;i<12;i++){ (function(){ var x=r()*W, y=r()*W, a=(r()<.5?0:1.5708)+(r()-.5)*.5, l=6+r()*34;
+    g.strokeStyle="rgba(0,0,0,"+(0.45+0.4*r())+")"; g.lineWidth=0.6+0.8*r();
+    wrapDraw(g,W,function(){ g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l); g.stroke(); }); })(); }
+  return c.toDataURL("image/png");
+}
+function texScratch(){
+  var W=256, r=rng(505), c=mkc(W,W), g=c.getContext("2d"); g.lineCap="round";
+  function ln(col,w,n){ for(var i=0;i<n;i++){ (function(){ var x=r()*W, y=r()*W, q=r(), a=q<.55?(r()-.5)*.5:(q<.85?1.5708+(r()-.5)*.5:r()*6.283), l=8+r()*40;
+    g.strokeStyle=col(); g.lineWidth=w(); wrapDraw(g,W,function(){ g.beginPath(); g.moveTo(x,y); g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l); g.stroke(); }); })(); } }
+  ln(function(){ return "rgba(238,222,196,"+(0.10+0.20*r())+")"; }, function(){ return 0.5+0.6*r(); }, 80);
+  ln(function(){ return "rgba(0,0,0,"+(0.12+0.18*r())+")"; }, function(){ return 0.5+0.7*r(); }, 40);
+  for(var i=0;i<34;i++){ (function(){ var x=r()*W, y=r()*W, rad=5+r()*18, al=0.05+0.08*r();
+    wrapDraw(g,W,function(){ var gr=g.createRadialGradient(x,y,0,x,y,rad); gr.addColorStop(0,"rgba(236,214,176,"+al+")"); gr.addColorStop(1,"rgba(236,214,176,0)"); g.fillStyle=gr; g.fillRect(x-rad,y-rad,rad*2,rad*2); }); })(); }
+  return c.toDataURL("image/png");
+}
+function texWood(W,H,stops,seed,vert,rf,seams){
+  var r=rng(seed), c=mkc(W,H), g=c.getContext("2d"), im=g.createImageData(W,H), d=im.data;
+  var warp=lat(r,3,3), streak=lat(r,5,36), fine=lat(r,16,120), pore=lat(r,40,300);
+  for(var y=0;y<H;y++) for(var x=0;x<W;x++){
+    var a=vert? y/H : x/W, b=vert? x/W : y/H;
+    var ph=b*rf+(smp(warp,a,b)-.5)*2.6;
+    var ring=Math.pow(.5+.5*Math.sin(6.2832*ph),1.4);
+    var t=c01(.24+.36*ring+.24*smp(streak,a,b)+.15*smp(fine,a,b));
+    if(smp(pore,a,b)>.80) t*=.84;
+    var col, k=(y*W+x)*4;
+    if(t<.5){ var m=t*2; col=[lerp(stops[0][0],stops[1][0],m),lerp(stops[0][1],stops[1][1],m),lerp(stops[0][2],stops[1][2],m)]; }
+    else { var m2=(t-.5)*2; col=[lerp(stops[1][0],stops[2][0],m2),lerp(stops[1][1],stops[2][1],m2),lerp(stops[1][2],stops[2][2],m2)]; }
+    d[k]=col[0]; d[k+1]=col[1]; d[k+2]=col[2]; d[k+3]=255;
+  }
+  g.putImageData(im,0,0);
+  if(seams){ var n=seams, bw=W/n;
+    for(var i=0;i<n;i++){ g.fillStyle="rgba(0,0,0,"+(0.04+0.2*r())+")"; g.fillRect(i*bw,0,bw,H);
+      g.fillStyle="rgba(0,0,0,.85)"; g.fillRect(i*bw-1,0,3,H); g.fillStyle="rgba(255,225,185,.10)"; g.fillRect(i*bw+2,0,1,H); } }
+  return c.toDataURL("image/jpeg",0.9);
+}
+
+var REDUCED=!!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* ---------- themes (atmosphere shown in the page chrome) ---------- */
+var THEMES={
+  classic:{ name:"Classic Library", tag:"Polished mahogany, brass lamps and quiet grandeur", font:"'Cormorant Garamond', Georgia, serif", fw:700, wall:"#0a0705", glow:"255,214,160", pool:"255,224,176", poolA:.13 },
+  used:{ name:"Used Bookstore", tag:"Mismatched shelves, faded paperbacks, a handwritten sign or two", font:"'Special Elite', 'Courier New', monospace", fw:400, wall:"#201812", glow:"255,228,176", pool:"255,236,190", poolA:.12 },
+  wizard:{ name:"Magical Archive", tag:"Witchlight, carved oak and very old books", font:"'Cinzel', Georgia, serif", fw:800, wall:"#07050a", glow:"255,170,80", pool:"255,184,100", poolA:.30 }
+};
+
+/* ---------- typefaces ---------- */
+var LTY={
+  cin:{f:"'Cinzel', Georgia, serif", w:600, ls:.09, up:1, cap:19, lh:1.1},
+  cor:{f:"'Cormorant Garamond', Georgia, serif", w:700, ls:.03, up:0, cap:24, lh:1.08},
+  fel:{f:"'IM Fell English', Georgia, serif", w:400, ls:.03, up:0, cap:22, lh:1.1},
+  ply:{f:"'Playfair Display', Georgia, serif", w:700, ls:.01, up:0, cap:20, lh:1.1},
+  sla:{f:"'Alfa Slab One', Georgia, serif", w:400, ls:.02, up:1, cap:18, lh:1.05},
+  abr:{f:"'Abril Fatface', Georgia, serif", w:400, ls:.01, up:0, cap:22, lh:1.05},
+  typ:{f:"'Special Elite', 'Courier New', monospace", w:400, ls:.02, up:0, cap:17, lh:1.1},
+  cou:{f:"'Courier Prime', 'Courier New', monospace", w:700, ls:0, up:0, cap:17, lh:1.1},
+  cdc:{f:"'Cinzel Decorative', Georgia, serif", w:700, ls:.05, up:0, cap:19, lh:1.1},
+  unc:{f:"'Uncial Antiqua', Georgia, serif", w:400, ls:.04, up:0, cap:20, lh:1.1},
+  cav:{f:"'Caveat', cursive", w:700, ls:0, up:0, cap:24, lh:1.0}
+};
+
+/* ---------- per-theme shelf, binding and arrangement settings ---------- */
+var LLAB=["#2c1713","#17251b","#1b2139","#2d2319","#4d1c24"];
+var LCLS=["PR","PS","PQ","PT","PZ","QA","BF","DA","HD","N","E","F"];
+var SK={};
+SK.classic={
+  fade:"#8c7b60", wr:[.10,.40], lp:.095, cl:[5,13], end:[.30,.50,.70], leanL:.75, leanR:.5, slp:.30,
+  stk:{n:[2,3],th:[24,38],L:[130,230]}, fonts:["cin","cor","fel","ply"],
+  kinds:[["leather",.32],["ruled",.10],["cloth",.28],["paper",.17],["vellum",.13]],
+  h:function(r){ var f=r(); return f<.07?1:f<.14?.52+.12*r():.70+.26*Math.pow(r(),.8); },
+  label:function(r){ var n=100+Math.floor(r()*8800); return pick(LCLS,r)+" "+n+"–"+(n+40+Math.floor(r()*60)); },
+  k:{
+    leather:{tex:"leather",ts:118,pal:["#98382c","#7a4d2a","#bf8348","#3f6247","#324468","#5a4e43","#a14f2d","#7a2a3e"],ty:["cin","cor","fel"],
+      plans:[["p","b","e","b","T","b","e","b","p"],["p","b","T","b","A","b","e","b","p"],["p","d","T","d","e","p"],["p","b","e","b","e","b","T","b","e","b","p"],["p","b","T","b","e","b","e","p"]],
+      foilD:[["gilt",1]],foilL:[["gilt",1]],hl:[28,38],hs:[.22,.30],am:.30,label:.55,call:.38,gb:.5,dots:.28,thin:.12,mid:.58},
+    ruled:{tex:"leather",ts:118,pal:["#98382c","#7a4d2a","#3f6247","#324468","#5a4e43","#7a2a3e"],ty:["cin","cor","fel"],
+      plans:[["p","r","T","r","e","r","p"],["p","r","e","T","e","r","A","r","p"],["p","e","r","T","r","e","p"]],
+      foilD:[["gilt",1]],foilL:[["gilt",1]],hl:[28,38],hs:[.22,.30],am:.30,label:.55,call:.38,thin:.12,mid:.58},
+    cloth:{tex:"cloth",ts:200,pal:["#a9442f","#4a6e53","#3d527a","#66727d","#9a8640","#5c5650","#6e4561","#b09970","#2f5e63"],ty:["ply","cor","cin"],
+      plans:[["p","e","T","e","A","p"],["p","T","e","p"],["p","f","e","T","e","f","p"],["p","e","T","A","p"]],
+      foilD:[["gilt",.55],["blind",.25],["cream",.2]],foilL:[["blind",1]],hl:[36,44],hs:[.08,.13],am:.30,pl:.30,call:.38,thin:.12,mid:.58},
+    paper:{tex:"paper",ts:256,pal:["#e9dfc3","#bfca9f","#aebdc8","#dbb0a4","#dcc27e"],ty:["ply","fel","cor"],
+      plans:[["p","T","e","A","p"],["p","k","T","e","p"],["p","k","e","T","e","A","p"]],
+      foilD:[["cream",1]],foilL:[["ink",1]],band:["#7a2a22","#26402f","#1d2a45","#2a2420"],hl:[36,44],hs:[.05,.10],am:.30,call:.38,thin:.12,mid:.58},
+    vellum:{tex:"paper",ts:256,pal:["#ecdfb9","#dcc794"],ty:["fel"],plans:[["p","T","e","p"],["p","e","T","e","p"]],
+      foilD:[["ink",1]],foilL:[["ink",1]],hl:[36,44],hs:[.05,.10],am:.2,pl:.2,call:0,thin:.12,mid:.58}
+  },
+  woods:[{stops:[[26,12,8],[78,41,23],[132,82,48]],rf:7,seed:606,stopc:"#4a2b19",back:["#1d130d","#231710","#1a110b","#251811"],bs:"#050302",bl:"#4a321f"}]
+};
+var USED_PAL=["#c9a227","#c8553d","#3f7f9a","#8aa27c","#d49aa0","#e6dcc0","#7a5a3a","#4d5560","#e0a85c","#6f8fa8","#b45a3c","#a7a07a","#d8c48a","#9b7a9a"];
+SK.used={
+  fade:"#bba98a", wr:[.22,.55], lp:.12, cl:[3,9], end:[.22,.30,.64], leanL:.8, leanR:.55, slp:.45,
+  stk:{n:[2,5],th:[18,40],L:[120,240]}, fonts:["sla","abr","typ","cou","ply","cor","cav"],
+  kinds:[["paperback",.38],["mass",.10],["jacket",.22],["cloth",.22],["leather",.08]],
+  h:function(r){ var f=r(); return f<.10?1:f<.30?.45+.2*r():.62+.36*r(); },
+  label:function(r){ return pick(["Fiction A–F","Sci-Fi","Mystery","Travel","Poetry","Cookbooks","Local History","Staff Picks","Used – $2","Classics","Biography","Fiction G–M"],r); },
+  k:{
+    paperback:{tex:"paper",ts:256,pal:USED_PAL,ty:["sla","abr","typ","ply","cou","cor"],
+      plans:[["p","k","T","e","A","L","p"],["p","T","e","A","k","L","p"],["p","k","e","T","e","L","p"],["p","T","A","e","L","p"]],
+      foilD:[["white",.4],["cream",.3],["yel",.3]],foilL:[["ink",.45],["red",.3],["nav",.25]],band:["#b33a2a","#2d5a6a","#e0b53a","#2a2a30","#6a8a5a","#d8836e"],
+      hl:[38,46],hs:[.03,.07],am:.35,cr:3,st:.22,tear:.2,sf:.35,hm:.9,thin:.25,mid:.55,wr:[.30,.60]},
+    mass:{tex:"paper",ts:256,pal:USED_PAL,ty:["sla","abr","typ","cou"],
+      plans:[["p","k","T","A","L","p"],["p","T","e","L","p"]],
+      foilD:[["white",.4],["cream",.3],["yel",.3]],foilL:[["ink",.45],["red",.3],["nav",.25]],band:["#b33a2a","#2d5a6a","#e0b53a","#2a2a30"],
+      hl:[38,46],hs:[.03,.07],am:.4,cr:2,st:.2,tear:.2,sf:.4,hm:.72,thin:.6,mid:.4,wr:[.30,.60]},
+    jacket:{tex:"paper",ts:256,pal:["#d8c48a","#b9c4a1","#cdb9a0","#aebdc8","#e0bba0","#c7a98c","#a8b8a0","#d9c8b0"],ty:["abr","ply","cor","fel","sla"],
+      plans:[["p","k","T","e","A","p"],["p","T","e","A","e","k","p"],["p","e","T","e","A","L","p"]],
+      foilD:[["cream",.5],["yel",.2],["white",.3]],foilL:[["ink",.4],["red",.3],["nav",.3]],band:["#7a2a22","#26402f","#1d2a45","#b8862a"],
+      hl:[36,44],hs:[.05,.10],am:.35,cr:2,st:.18,tear:.3,sf:.3,hm:1,thin:.1,mid:.55,wr:[.25,.55]},
+    cloth:{tex:"cloth",ts:200,pal:["#a9674a","#6b8a6a","#5d7a9a","#8a8680","#b8a050","#7a5a6a","#b79c78","#4f7a7a"],ty:["ply","cor","typ","abr"],
+      plans:[["p","e","T","e","A","p"],["p","T","e","p"],["p","f","e","T","e","f","p"],["p","e","T","A","L","p"]],
+      foilD:[["gilt",.4],["cream",.3],["blind",.3]],foilL:[["blind",.6],["ink",.4]],hl:[36,44],hs:[.08,.13],am:.35,pl:.35,cr:1,st:.2,sf:.2,hm:1,thin:.1,mid:.55,wr:[.25,.55]},
+    leather:{tex:"leather",ts:118,pal:["#8a4a35","#5f4a38","#7a6a45","#4a5a48"],ty:["cor","fel","cin"],
+      plans:[["p","b","e","b","T","b","e","b","p"],["p","b","T","b","A","b","e","p"]],
+      foilD:[["gilt",1]],foilL:[["gilt",1]],hl:[28,38],hs:[.2,.28],am:.35,label:.4,st:.25,hm:1,thin:.1,mid:.55,wr:[.30,.60]}
+  },
+  woods:[
+    {stops:[[132,92,52],[196,152,98],[232,196,134]],rf:5,seed:811,stopc:"#8a6a40",back:["#6b5530","#625028","#6e5934","#5c4a26"],bs:"#1a1408",bl:"#8a7448"},
+    {stops:[[60,38,20],[122,82,44],[176,128,74]],rf:7,seed:812,stopc:"#5a3a1e",back:["#2f5a58","#2a504e","#33605e","#2c5452"],bs:"#081414",bl:"#4a8a86"},
+    {stops:[[26,56,50],[46,92,82],[74,124,110]],rf:3,seed:822,stopc:"#2e5c50",back:["#6a3a30","#623229","#6e4036","#5c2f27"],bs:"#1a0a08",bl:"#8a5a4a"},
+    {stops:[[30,18,12],[72,44,28],[118,78,50]],rf:8,seed:823,stopc:"#3a2418",back:["#4a3048","#432a41","#4f344d","#3e263c"],bs:"#100810",bl:"#6a4a68"}
+  ]
+};
+var WIZ_PAL=["#8a2c3a","#36704a","#2f3f78","#5a3470","#4a3e36","#a8602f","#2f6e72"];
+SK.wizard={
+  fade:"#5c4a38", wr:[.15,.45], lp:.105, cl:[6,14], end:[.28,.38,.50], leanL:.7, leanR:.5, slp:.22,
+  stk:{n:[2,3],th:[26,40],L:[140,230]}, fonts:["cin","cdc","unc","fel","cor"],
+  kinds:[["leather",.32],["ornate",.24],["clasp",.14],["vellum",.14],["cloth",.16]],
+  h:function(r){ var f=r(); return f<.10?1:f<.16?.55+.1*r():.72+.26*Math.pow(r(),.8); },
+  label:function(r){ return pick(["Alchemia","Astronomia","Herbarium","Bestiarium","Historia","Arcana","Cartographia","Lexicon","Cantica","Chimica","Runica","Elixiria","Grimoria","Oraculum","Lumina","Tempestas"],r); },
+  k:{
+    leather:{tex:"leather",ts:118,pal:WIZ_PAL,ty:["cin","cdc","cor","fel","unc"],
+      plans:[["p","b","e","b","T","b","e","b","p"],["p","b","T","b","A","b","e","b","p"],["p","d","T","d","e","p"]],
+      foilD:[["gilt",.75],["silver",.15],["cop",.10]],foilL:[["gilt",1]],hl:[28,38],hs:[.22,.30],am:.30,label:.5,gb:.6,dots:.3,mg:.10,thin:.1,mid:.55},
+    ornate:{tex:"leather",ts:118,pal:WIZ_PAL,ty:["cdc","cin","unc","fel"],orn:1,
+      plans:[["p","S","b","e","T","e","b","A","b","p"],["p","d","e","T","e","d","S","p"],["p","b","S","b","T","b","e","b","p"]],
+      foilD:[["gilt",.7],["silver",.2],["cop",.1]],foilL:[["gilt",1]],hl:[28,38],hs:[.24,.32],am:.30,label:.35,gb:.7,mg:.30,thin:.05,mid:.45},
+    clasp:{tex:"leather",ts:118,pal:WIZ_PAL,ty:["cin","cdc","unc"],wmin:46,
+      plans:[["p","m","e","T","e","m","p"],["p","m","T","A","m","e","p"]],
+      foilD:[["gilt",.8],["silver",.2]],foilL:[["gilt",1]],hl:[28,38],hs:[.22,.30],am:.30,label:.3,mg:.35,thin:0,mid:.3},
+    vellum:{tex:"paper",ts:256,pal:["#e4d4a8","#cdb782","#bfae86"],ty:["fel","unc"],
+      plans:[["p","T","e","p"],["p","e","T","e","p"],["p","T","S","e","p"]],
+      foilD:[["ink",1]],foilL:[["ink",1]],hl:[36,44],hs:[.05,.10],am:.35,mg:.30,thin:.1,mid:.55},
+    cloth:{tex:"cloth",ts:200,pal:["#5a3a55","#37563f","#3f4663","#6a5636"],ty:["cin","cor","cdc"],
+      plans:[["p","e","T","e","A","p"],["p","T","e","p"],["p","f","e","T","e","f","p"]],
+      foilD:[["gilt",.7],["silver",.3]],foilL:[["gilt",1]],hl:[36,44],hs:[.08,.13],am:.30,mg:.06,thin:.1,mid:.55}
+  },
+  woods:[{stops:[[26,16,11],[70,44,27],[122,82,50]],rf:8,seed:933,stopc:"#3a2415",back:["#26180f","#2c1c12","#22150d","#2e1e14"],bs:"#050302",bl:"#5a3e28"}]
+};
+
+/* ---------- small helpers ---------- */
+function h2r(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+function mixc(a,b,t){ var A=h2r(a),B=h2r(b); return "rgb("+Math.round(lerp(A[0],B[0],t))+","+Math.round(lerp(A[1],B[1],t))+","+Math.round(lerp(A[2],B[2],t))+")"; }
+function lum(c){ var m=c.match(/\d+/g); return (0.2126*m[0]+0.7152*m[1]+0.0722*m[2])/255; }
+function pick(arr,r){ return arr[Math.floor(r()*arr.length)]; }
+function wpick(list,r){ var t=0,i; for(i=0;i<list.length;i++) t+=list[i][1]; var x=r()*t; for(i=0;i<list.length;i++){ x-=list[i][1]; if(x<=0) return list[i][0]; } return list[list.length-1][0]; }
+function rr(a,r){ return a[0]+(a[1]-a[0])*r(); }
+function mctxInit(){ return document.createElement("canvas").getContext("2d"); }
+var mctx=mctxInit();
+function splitLines(words,n){
+  if(n===1) return [words.join(" ")];
+  var total=words.join(" ").length, target=total/n, out=[], cur="";
+  words.forEach(function(w){ if(cur && (cur+" "+w).length>target*1.05 && out.length<n-1){ out.push(cur); cur=w; } else cur=cur?cur+" "+w:w; });
+  out.push(cur); return out;
+}
+var TLC={}, TLFONT="";
+function tlen(txt,fs,ty){
+  var key=ty.f+"|"+ty.w+"|"+fs+"|"+txt, v=TLC[key]; if(v!==undefined) return v;
+  var s=ty.up?txt.toUpperCase():txt, f=ty.w+" "+fs+"px "+ty.f;
+  if(TLFONT!==f){ mctx.font=f; TLFONT=f; }
+  v=(mctx.measureText(s).width + s.length*fs*ty.ls)*1.04; TLC[key]=v; return v;
+}
+function fontCSS(ty,fs){ return "font-family:"+ty.f+";font-weight:"+ty.w+";font-size:"+fs+"px;letter-spacing:"+ty.ls+"em;line-height:"+ty.lh+";"+(ty.up?"text-transform:uppercase;":""); }
+function fitTitle(sh,ty,w0,avail,pad,lockW){
+  var words=sh.split(/\s+/), passes=[13,10];
+  for(var pi=0;pi<passes.length;pi++){
+    for(var w=w0; w<=(lockW?w0:104); w+=6){
+      var inner=w-pad;
+      for(var fs=Math.min(ty.cap,22); fs>=passes[pi]; fs--){
+        for(var n=1;n<=3;n++){
+          if(n*fs*ty.lh>inner) break;
+          var lines=splitLines(words,n); if(n>1 && lines.length<n) continue;
+          var len=Math.max.apply(null,lines.map(function(l){ return tlen(l,fs,ty); }));
+          if(len<=avail) return {w:w,fs:fs,lines:lines,len:len};
+        }
+      }
+    }
+  }
+  var ls=splitLines(words,Math.min(3,words.length)), mx=Math.max.apply(null,ls.map(function(l){ return tlen(l,10,ty); }));
+  return {w:lockW?w0:104,fs:10,lines:ls,len:Math.min(avail,mx)};
+}
+function tokH(t,m){ switch(t){ case "p":return 8; case "b":return 6; case "d":return 14; case "r":return 9; case "f":return 6; case "k":return 18; case "T":return m.tH; case "A":return m.aH; case "C":return 40; case "L":return 22; case "S":return 24; case "m":return 12; default:return 0; } }
+
+/* ---------- one book spine ---------- */
+var FOILC={gilt:"#d8b866",silver:"#d3dbe0",cop:"#86c8b2",cream:"#e9dcb6",white:"#f4eee0",yel:"#f1cf5a",ink:"#20160e",red:"#b3342a",nav:"#1d2a45",blind:"#20160e"};
+function buildSpec(i,flat){
+  var T=SK[S.theme], b=S.lib[i], r=rng(hash(b.t+"|"+b.a+"|"+S.theme)), sh=shorten(b.t), author=b.a||"";
+  var kind=wpick(T.kinds,r), K=T.k[kind];
+  var age=r(), baseHex=pick(K.pal,r), col=mixc(baseHex,T.fade,age*K.am), light=lum(col)>.52;
+  var ty=LTY[pick(K.ty,r)];
+  var maxH=flat?flat.maxL:LH.maxH;
+  var h0=flat?flat.L:Math.round(maxH*T.h(r)*(K.hm||1));
+  var u=r(), w0=flat?flat.th:Math.round(u<(K.thin||.12)?18+r()*10:u<(K.thin||.12)+(K.mid||.58)?30+r()*22:54+r()*30);
+  if(!flat && K.wmin) w0=Math.max(w0,K.wmin);
+  var fl=pick((light?K.foilL:K.foilD).reduce(function(a,f){ for(var q=0;q<Math.round(f[1]*20);q++) a.push(f[0]); return a; },[]),r);
+  var label=!!K.label && r()<K.label, pLabel=!!K.pl && r()<K.pl;
+  var callNo=!flat && !!K.call && w0>=30 && r()<K.call;
+  if(label) fl="gilt";
+  var rv=!flat && r()<.12;
+  var tokens=pick(K.plans,r).slice();
+  if(pLabel) tokens=["p","T","e","A","p"];
+  var aText=author, afs=w0<30?9:(w0<46?10:11), aMax=maxH*0.30;
+  if(author && tlen(author,afs,ty)>aMax){ var ln=author.split(/\s+/).pop(); aText=tlen(ln,afs,ty)<=aMax?ln:""; }
+  if(!aText) tokens=tokens.filter(function(t){ return t!=="A"; });
+  var aLen=aText?tlen(aText,afs,ty):0;
+  if(callNo) tokens.splice(tokens.length-1,0,"C");
+  if(tokens.indexOf("e")<0) tokens.splice(tokens.length-1,0,"e");
+  var tpad=label?18:pLabel?20:10, m={tH:0,aH:aLen+12};
+  function fixedOf(){ var f=0,e=0; tokens.forEach(function(t){ if(t==="e") e++; else if(t!=="T") f+=tokH(t,m); }); return {f:f,e:e}; }
+  var fx=fixedOf(), avail=maxH-fx.f-fx.e*12-tpad, drop=["C","L","S","A","m","k"];
+  while(avail<46){
+    var di=-1; for(var q=0;q<drop.length;q++){ if(tokens.indexOf(drop[q])>-1){ di=q; break; } }
+    if(di<0) break; tokens.splice(tokens.indexOf(drop[di]),1); fx=fixedOf(); avail=maxH-fx.f-fx.e*12-tpad;
+  }
+  var ft=fitTitle(sh,ty,w0,avail,label||pLabel?14:8,!!flat);
+  var w=ft.w; m.tH=Math.round(ft.len+tpad); fx=fixedOf();
+  var h=Math.round(Math.min(maxH,Math.max(h0,fx.f+m.tH+fx.e*12)));
+  var spare=h-fx.f-m.tH, ew=[], wsum=0;
+  tokens.forEach(function(t){ if(t==="e"){ var qq=.6+.9*r(); ew.push(qq); wsum+=qq; } });
+  var ei=0, y=0, parts=[], giltBand=r()<(K.gb||.5), dots=r()<(K.dots||0);
+  var lc=pick(LLAB,r), mxr=function(){ return Math.floor(r()*256); }, hasT=false;
+  var hand=(S.theme==="used")?LTY.cav:LTY.fel, giltVar=fl==="silver"?"#d3dbe0":fl==="cop"?"#86c8b2":"#c9a655";
+  function zone(top,ht,cls,lines,fs,tyy){ return '<div class="z" style="top:'+top+'px;height:'+ht+'px"><span class="tt '+cls+(rv?" rv":"")+'" style="'+fontCSS(tyy,fs)+'--mx:'+mxr()+'px;--my:'+mxr()+'px">'+lines+'</span></div>'; }
+  var printCls=(fl==="blind")?"blind":fl;
+  tokens.forEach(function(t){
+    var ht=t==="e"?Math.max(12,Math.round(spare*ew[ei]/wsum)):tokH(t,m);
+    if(t==="e") ei++;
+    if(t==="b"){ parts.push('<i class="bd" style="top:'+y+'px"></i>'); if(giltBand) parts.push('<i class="gl" style="top:'+(y-3)+'px"></i><i class="gl" style="top:'+(y+8)+'px"></i>'); }
+    else if(t==="d"){ parts.push('<i class="bd" style="top:'+y+'px"></i><i class="bd" style="top:'+(y+9)+'px"></i>'); }
+    else if(t==="r"){ parts.push('<i class="gl2" style="top:'+(y+1)+'px"></i><i class="gl" style="top:'+(y+6)+'px"></i>'); }
+    else if(t==="f"){ parts.push('<i class="fr" style="top:'+(y+2)+'px"></i>'); }
+    else if(t==="k"){ parts.push('<i class="kb" style="top:'+y+'px;height:'+ht+'px;background:'+pick(K.band||["#7a2a22"],r)+'"></i>'); }
+    else if(t==="m"){ parts.push('<i class="mt" style="top:'+y+'px;height:'+ht+'px"></i>'); }
+    else if(t==="S"){ parts.push('<i class="sy s'+(1+Math.floor(r()*3))+'" style="top:'+(y+Math.round((ht-16)/2))+'px"></i>'); }
+    else if(t==="L"){ parts.push('<i class="lg '+printCls+'" style="top:'+(y+4)+'px"></i>'); }
+    else if(t==="e" && ht>=30 && K.orn){ parts.push('<i class="or" style="top:'+(y+4)+'px;height:'+(ht-8)+'px"></i>'); }
+    else if(t==="e" && dots && ht>=34){ parts.push('<i class="dm" style="top:'+(y+Math.round(ht/2)-3)+'px"></i>'); }
+    else if(t==="T"){
+      var txt=ft.lines.map(esc).join("<br>"); hasT=true;
+      if(label){ parts.push('<div class="lab" style="top:'+y+'px;height:'+ht+'px;background-color:'+lc+'"><span class="tt gilt'+(rv?" rv":"")+'" style="'+fontCSS(ty,ft.fs)+'--mx:'+mxr()+'px;--my:'+mxr()+'px">'+txt+'</span></div>'); }
+      else if(pLabel){ parts.push('<div class="plab" style="top:'+y+'px;height:'+ht+'px;transform:rotate('+((r()-.5)*2).toFixed(2)+'deg)"><span class="tt ink'+(rv?" rv":"")+'" style="'+fontCSS(hand,Math.min(ft.fs+(hand===LTY.cav?3:0),20))+'--mx:'+mxr()+'px;--my:'+mxr()+'px">'+txt+'</span></div>'); }
+      else parts.push(zone(y,ht,printCls,txt,ft.fs,ty));
+    }
+    else if(t==="A"){ parts.push(zone(y,ht,pLabel?"ink":printCls,esc(aText),afs,ty)); }
+    else if(t==="C"){
+      var cl=pick(LCLS,r), num=100+Math.floor(r()*8900), cut="."+String.fromCharCode(65+Math.floor(r()*26))+(1+Math.floor(r()*99)), cw=Math.max(22,Math.min(30,w-8));
+      parts.push('<div class="cn" style="top:'+(y+2)+'px;height:'+(ht-4)+'px;left:'+Math.round((w-cw)/2)+'px;width:'+cw+'px;transform:rotate('+((r()-.5)*2.4).toFixed(2)+'deg)"><b>'+cl+'</b><b>'+num+'</b><b>'+cut+'</b></div>');
+    }
+    y+=ht;
+  });
+  /* wear details */
+  if(K.cr && !flat || K.cr && flat){ var nc=1+Math.floor(r()*K.cr); for(var c=0;c<nc;c++){ if(r()<.7) parts.push('<i class="cr" style="left:'+Math.round(4+r()*(w-8))+'px;top:'+Math.round(r()*h*.5)+'px;height:'+Math.round(h*(.15+.4*r()))+'px"></i>'); } }
+  if(K.tear && r()<K.tear){ parts.push('<i class="tr" style="background:'+pick(["#3a2a1c","#2f3a30","#4a3030","#e8dcc0"],r)+'"></i>'); }
+  if(K.sf && r()<K.sf){ parts.push('<i class="fd" style="opacity:'+(.5+.5*r()).toFixed(2)+'"></i>'); }
+  if(K.st && !flat && w>=26 && r()<K.st){ var sc=pick([["#e8c43a","#3a2a08"],["#e0663a","#fff4e6"],["#7bbf5a","#10300a"]],r), price=pick(["$1","$2","$3","$4","50¢"],r);
+    parts.push('<div class="ps" style="top:'+Math.max(30,Math.round(h-52-r()*16))+'px;left:'+Math.round(2+r()*Math.max(1,w-19))+'px;background:'+sc[0]+';color:'+sc[1]+';transform:rotate('+Math.round((r()-.5)*30)+'deg)">'+price+'</div>'); }
+  var hl=rr(K.hl,r), hs=rr(K.hs,r), wrr=rr(K.wr||T.wr,r)*(.6+.8*age);
+  var style="width:"+w+"px;height:"+h+"px;background-color:"+col+";background-image:var(--tx-"+K.tex+");background-size:"+K.ts+"px "+K.ts+"px;background-position:"+mxr()+"px "+mxr()+"px;--hl:"+hl.toFixed(0)+"%;--hs:"+hs.toFixed(2)+";--wr:"+wrr.toFixed(2)+";--sx:"+mxr()+"px;--sy:"+mxr()+"px;--gilt:"+giltVar+";";
+  var mg=!!K.mg && r()<K.mg;
+  return {w:w,h:h,inner:parts.join(""),style:style,lean:5+Math.floor(r()*6),mr:r()<.35?1:0,kind:kind,mg:mg,
+          col:col,tex:K.tex,cov:(fl==="blind"||fl==="ink")?(light?"#20160e":"#e9dcb6"):FOILC[fl],tyf:ty.f,tyw:ty.w};
+}
+function locSpec(i){ return specCache[i]||(specCache[i]=buildSpec(i,null)); }
+var lbW=0, stW=0;
+function lbHTML(i,sp,o,z){
+  var st=sp.style+"z-index:calc(var(--zb) - "+z+");margin-right:"+sp.mr+"px;"; lbW=sp.w+sp.mr;
+  if(o&&o.leanL){ var ml=Math.round(Math.min(o.nh,sp.h)*Math.tan(sp.lean*Math.PI/180)), mr1=Math.round(sp.w*0.1); st+="transform-origin:left bottom;--r:-"+sp.lean+"deg;margin-left:"+ml+"px;margin-right:"+mr1+"px;"; lbW=sp.w+ml+mr1; }
+  else if(o&&o.leanR){ var mr=Math.round(Math.min(o.nh,sp.h)*Math.tan(sp.lean*Math.PI/180)), ml1=Math.round(sp.w*0.1); st+="transform-origin:right bottom;--r:"+sp.lean+"deg;margin-right:"+(mr+1)+"px;margin-left:"+ml1+"px;"; lbW=sp.w+mr+1+ml1; }
+  return '<div class="lb k-'+sp.kind+(sp.mg?" mg":"")+(isNext(S.lib[i])?" next":"")+(S.lib[i].rec?" rec":"")+'" data-i="'+i+'" style="'+st+'" role="button" tabindex="-1" aria-label="'+esc(S.lib[i].t)+(S.lib[i].a?" by "+esc(S.lib[i].a):"")+'">'+sp.inner+(S.lib[i].rec?'<i class="rc"></i>':'')+'<span class="rib"></span></div>';
+}
+function stackHTML(ids,r,T){
+  var parts=[], maxW=0;
+  ids.forEach(function(i){
+    var th=Math.round(rr(T.stk.th,r)), L=Math.round(Math.min(LH.maxH*0.9,rr(T.stk.L,r)));
+    var sp=buildSpec(i,{th:th,L:L,maxL:Math.min(LH.maxH*0.92,270)}), jit=Math.round((r()-.5)*16);
+    parts.push({sp:sp,jit:jit,i:i}); maxW=Math.max(maxW,sp.h+Math.abs(jit));
+  });
+  var html='<div class="fs" style="width:'+maxW+'px">';
+  parts.forEach(function(p){
+    html+='<div class="fb" style="width:'+p.sp.h+'px;height:'+p.sp.w+'px;margin-left:'+(p.jit>0?p.jit:0)+'px"><div class="rot" style="width:'+p.sp.w+'px;height:'+p.sp.h+'px;transform:translateY('+p.sp.w+'px) rotate(-90deg)">'+
+      '<div class="lb k-'+p.sp.kind+(p.sp.mg?" mg":"")+(isNext(S.lib[p.i])?" next":"")+(S.lib[p.i].rec?" rec":"")+'" data-i="'+p.i+'" style="'+p.sp.style+'" role="button" tabindex="-1">'+p.sp.inner+(S.lib[p.i].rec?'<i class="rc"></i>':'')+'<span class="rib"></span></div></div></div>';
+  });
+  stW=maxW+12; return html+'</div>';
+}
+function labelHTML(r,T){
+  return '<div class="slw"><div class="sl" style="--sr:'+((r()-.5)*3).toFixed(1)+'deg"><span>'+esc(T.label(r))+'</span></div></div>';
+}
+function textLabelHTML(txt,r){
+  return '<div class="slw"><div class="sl" style="--sr:'+((r()-.5)*3).toFixed(1)+'deg"><span>'+esc(txt)+'</span></div></div>';
+}
+function locSequence(list,r,T){
+  var q=list.slice(), out=[], zc=0, leanRNext=false, tot=0, lastLab=-1e9;
+  function GP(wd){ wd=Math.round(wd); tot+=wd; return '<div class="gp" style="width:'+wd+'px"></div>'; }
+  while(q.length){
+    var size=Math.round(rr(T.cl,r)), cl=[]; while(cl.length<size && q.length) cl.push(q.shift());
+    var e=r(), ET=e<T.end[0]?"gap":e<T.end[1]?"bookend":e<T.end[2]?"stack":"none";
+    if(!q.length) ET="none";
+    var leanL=ET==="gap" && cl.length>=3 && r()<T.leanL;
+    if(!ORDERED && out.length && r()<T.slp) out.push(labelHTML(r,T));
+    cl.forEach(function(i,k){
+      var sp=locSpec(i), o=null;
+      if(ORDERED){ var lt=ORDLBL[i]!==undefined?ORDLBL[i]:(out.length===0?ORDGRP[i]:undefined); if(lt!==undefined && (out.length===0 || tot-lastLab>=9*String(lt).length+34)){ out.push(textLabelHTML(lt,r)); lastLab=tot; } }
+      if(k===0 && leanRNext && cl.length>=3) o={leanR:true,nh:locSpec(cl[1]).h};
+      else if(k===cl.length-1 && leanL) o={leanL:true,nh:locSpec(cl[k-1]).h};
+      out.push(lbHTML(i,sp,o,zc++)); tot+=lbW;
+    });
+    leanRNext=false;
+    if(ET==="gap"){ out.push(GP(26+r()*60)); leanRNext=r()<T.leanR; }
+    else if(ET==="bookend"){ out.push('<div class="be" style="height:'+Math.round(LH.maxH*(.55+.15*r()))+'px"></div>'); tot+=(S.theme==="used"?15:11); if(r()<.6){ out.push(GP(14+r()*40)); leanRNext=r()<.4; } }
+    else if(ET==="stack"){ var ids=q.splice(0,Math.min(q.length,Math.round(rr(T.stk.n,r)))); out.push(GP(8+r()*10)); out.push(stackHTML(ids,r,T)); tot+=stW; out.push(GP(10+r()*30)); leanRNext=r()<.4; }
+  }
+  return {html:out.join(""),w:tot};
+}
+
+/* ---------- render all shelves ---------- */
+function ensureTex(theme){
+  var st=document.documentElement.style;
+  function set(n,u){ st.setProperty("--tx-"+n,'url("'+u+'")'); }
+  if(!TXREADY){ TXREADY=true;
+    try{ set("leather",texLeather()); set("cloth",texCloth()); set("paper",texPaper()); set("wear",texWear()); set("scratch",texScratch()); }catch(e){} }
+}
+function woodURL(theme,v,tw){
+  var key=theme+"|"+v+"|"+tw; if(WOODC[key]) return WOODC[key];
+  var w=SK[theme].woods[v], u="";
+  try{ u=texWood(tw,40,w.stops,w.seed,false,Math.max(2,Math.round(w.rf*0.32)),0); }catch(e){}
+  return (WOODC[key]='url("'+u+'")');
+}
+function shelfRender(shelves,tiers,vw,idx,base,n){
+  var T=SK[S.theme]; ensureTex(S.theme); specCache={}; TLC={}; TLFONT="";
+  var LP=Math.round(Math.max(22,Math.min(44,tierH*T.lp))), F=Math.round(LP*0.68), SS=LP-F, BB=F+Math.round(SS*0.5);
+  LH={maxH:(tierH-LP-12)*0.96};
+  for(var t=0;t<tiers;t++){
+    var r=rng(S.seed+97*(t+1));
+    var list;
+    if(ORDERED){ var chunk=Math.ceil(n/tiers); if(n<tiers*10){ var sh=t*Math.floor(n/tiers)%n; list=base.slice(sh).concat(base.slice(0,sh)); } else list=base.slice(t*chunk,(t+1)*chunk); if(!list.length) list=base.slice(); }
+    else list=n<tiers*10?shuffle(idx,r):base.filter(function(_,k){ return k%tiers===t; });
+    var list0=list.slice(), sq=locSequence(list,rng(S.seed+97*(t+1)),T), guard=0;
+    while(sq.w<700 && guard++<60){ list=list.concat(list0); sq=locSequence(list,rng(S.seed+97*(t+1)),T); }
+    var seq=sq.html;
+    var wv=(t*3+(S.seed%T.woods.length))%T.woods.length, W=T.woods[wv];
+    var tier=document.createElement("div"); tier.className="tier tx";
+    var ts=tier.style; ts.position="absolute"; ts.left="0"; ts.right="0"; ts.top="0"; ts.height=tierH+"px"; ts.willChange="transform";
+    ts.setProperty("--sf",F+"px"); ts.setProperty("--ss",SS+"px"); ts.setProperty("--bb",BB+"px");
+    ts.setProperty("--wood","var(--tx-w"+wv+")"); ts.setProperty("--stopc",W.stopc);
+    ts.setProperty("--b1",W.back[0]); ts.setProperty("--b2",W.back[1]); ts.setProperty("--b3",W.back[2]); ts.setProperty("--b4",W.back[3]);
+    ts.setProperty("--bs",W.bs); ts.setProperty("--bl",W.bl);
+    ts.setProperty("--fl",(6+t*1.3).toFixed(1)+"s"); ts.setProperty("--fd",(-t*2.1).toFixed(1)+"s");
+    tier.innerHTML='<div class="rowx"><div class="back"></div><div class="floor"></div><div class="stop"></div><div class="bk"></div><div class="dent"></div><div class="sf"></div></div>';
+    shelves.appendChild(tier);
+    var row=tier.firstChild, bk=row.querySelector(".bk"), cw1=sq.w;
+    var reps=Math.max(1,Math.ceil(vw*1.05/cw1)), raw=cw1*reps;
+    var kt=Math.max(1,Math.round(raw/1024)), twi=Math.ceil(raw/kt), cw=kt*twi, rem=cw-raw;
+    var tw=twi;
+    ts.setProperty("--wood",woodURL(S.theme,wv,tw));
+    row.style.setProperty("--tw",(cw/kt)+"px"); row.style.setProperty("--dp",((cw/kt)/Math.max(1,Math.round((cw/kt)/16)))+"px");
+    var h="";
+    for(var a=0;a<reps*2;a++){ h+='<div class="cp" style="--zb:'+(60000-a*3000)+'">'+seq+'</div>'; if((a+1)%reps===0 && rem>0) h+='<div class="gp" style="width:'+rem+'px"></div>'; }
+    bk.innerHTML=h; row.style.width=(cw*2)+"px";
+    var o={row:row,cw:cw,x:-r()*cw,tier:tier,f:1};
+    /* hand the steady scan to the browser's compositor so it glides even when the page is busy */
+    o.dur=cw*1000; o.anim=null; row.style.transform="translate3d("+o.x.toFixed(2)+"px,0,0)";
+    rows.push(o);
+  }
+}
+
+/* ---------- theme and render entry points ---------- */
+function applyTheme(){
+  var th=THEMES[S.theme], st=document.documentElement.style;
+  st.setProperty("--wall",th.wall); st.setProperty("--font",th.font); st.setProperty("--fw",th.fw);
+  st.setProperty("--glow",th.glow); st.setProperty("--pool",th.pool); st.setProperty("--poolA",th.poolA);
+  st.setProperty("--light",S.light/100); $("#dim").style.display=S.light>=100?"none":"block";
+  document.body.dataset.skin=S.theme;
+  $("#splashTag").textContent=th.name+" · "+th.tag;
+}
+var rows=[], tierH=300, fontsReady={};
+var WAAPI=!!(Element.prototype.animate), steady=0;
+/* Steady gliding is handed to the browser's compositor (smooth on weak boards). Anything hands-on
+   (touch, drag, wheel, keys, slowing or speeding up) takes the shelves back into plain script control. */
+function rowX(o){
+  var x=o.x;
+  try{ var tf=getComputedStyle(o.row).transform; if(tf&&tf!=="none"){ var M=window.DOMMatrix||window.WebKitCSSMatrix; var m=new M(tf); if(isFinite(m.m41)) x=m.m41; } }catch(e){}
+  return x;
+}
+function detach(){
+  for(var k=0;k<rows.length;k++){ var o=rows[k]; if(!o.anim) continue;
+    var x=rowX(o); try{ o.anim.cancel(); }catch(e){} o.anim=null;
+    if(!isFinite(x)) x=0; while(x<=-o.cw) x+=o.cw; while(x>0) x-=o.cw; o.x=x;
+    o.row.style.transform="translate3d("+x.toFixed(2)+"px,0,0)"; }
+  steady=0;
+}
+function attach(rate){
+  if(!WAAPI) return false;
+  try{ for(var k=0;k<rows.length;k++){ var o=rows[k]; if(o.anim) continue;
+    o.anim=o.row.animate([{transform:"translate3d(0,0,0)"},{transform:"translate3d("+(-o.cw)+"px,0,0)"}],{duration:o.dur,iterations:Infinity,easing:"linear"});
+    o.anim.currentTime=(-o.x/o.cw)*o.dur; o.anim.playbackRate=rate*o.f; }
+    return true;
+  }catch(e){ detach(); WAAPI=false; return false; }
+}
+var ORDERED=false, ORDLBL={}, ORDGRP={};
+var BROAD=["Western & Frontier","Science Fiction","Fantasy","Young Adult & Children's","Classics & Literature","Literary Fiction","Historical Fiction & Adventure","Mystery & Thriller","History & Biography","True Crime & Las Vegas","Comics & Graphic Novels","Magazines","Religion & Theology","Humor","Sports","Education & Teaching","Nonfiction & Self-Help","Reference & Guides","Other","Unsorted"];
+function broadGenre(g){
+  g=String(g||"").trim(); if(!g) return "Unsorted";
+  var l=g.toLowerCase();
+  if(l.indexOf("graphic novel")>-1||l.indexOf("comics")>-1) return "Comics & Graphic Novels";
+  if(l.indexOf("magazine")>-1) return "Magazines";
+  if(l.indexOf("children")>-1||l.indexOf("young adult")>-1) return "Young Adult & Children's";
+  var p=l.split(/\s*&\s*|\s*\/\s*/)[0];
+  function is(){ for(var i=0;i<arguments.length;i++) if(p.indexOf(arguments[i])===0) return true; return false; }
+  if(is("western")) return "Western & Frontier";
+  if(is("sci-fi","science fiction","cyberpunk")) return "Science Fiction";
+  if(is("fantasy")) return "Fantasy";
+  if(is("classics","folklore")) return "Classics & Literature";
+  if(is("literary","contemporary","fiction")) return "Literary Fiction";
+  if(is("historical","adventure")) return "Historical Fiction & Adventure";
+  if(is("mystery","thriller","horror")) return "Mystery & Thriller";
+  if(is("true crime","las vegas")) return "True Crime & Las Vegas";
+  if(is("history","biography","memoir")) return "History & Biography";
+  if(is("religion","theology")) return "Religion & Theology";
+  if(is("humor")) return "Humor";
+  if(is("sports")) return "Sports";
+  if(is("education")) return "Education & Teaching";
+  if(is("reference")) return "Reference & Guides";
+  if(is("business","self-help","health","science","writing","philosophy","economics","politics","travel","journalism","nonfiction")) return "Nonfiction & Self-Help";
+  return "Other";
+}
+function groupOf(b){ return broadGenre(b.g); }
+function titleKey(t){ return String(t).toLowerCase().replace(/^(the|a|an)\s+/,"").replace(/^[^a-z0-9]+/,""); }
+function authorKey(b){ if(b.l) return b.l.toLowerCase(); var w=(b.a||"").trim().split(/\s+/); return (w.length>1?w[w.length-1]+" "+w.slice(0,-1).join(" "):(w[0]||"")).toLowerCase(); }
+function seriesName(b){ return b.s?b.s.replace(/\s*\((#|Part|Book)[^)]*\)\s*$/i,"").trim():""; }
+function cmpS(a,b){ a=String(a).toLowerCase(); b=String(b).toLowerCase(); return a<b?-1:a>b?1:0; }
+function visibleIdx(){
+  var q=(S.q||"").trim().toLowerCase(), out=[];
+  S.lib.forEach(function(b,i){
+    if(S.hideSamples && String(b.y||"").toLowerCase()==="sample") return;
+    if(S.genres && S.genres.indexOf(groupOf(b))<0) return;
+    if(q && (b.t+" "+(b.a||"")+" "+(b.s||"")).toLowerCase().indexOf(q)<0) return;
+    out.push(i);
+  });
+  return out;
+}
+function orderIdx(idx){
+  var m=S.sort, L=S.lib, cmp;
+  if(m==="author") cmp=function(a,b){ return cmpS(authorKey(L[a]),authorKey(L[b]))||cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
+  else if(m==="title") cmp=function(a,b){ return cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
+  else if(m==="genre") cmp=function(a,b){ return cmpS(groupOf(L[a]),groupOf(L[b]))||cmpS(authorKey(L[a]),authorKey(L[b]))||cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
+  else if(m==="series") cmp=function(a,b){ var x=seriesName(L[a]),y=seriesName(L[b]); if(!x!==!y) return x?-1:1; return cmpS(x,y)||cmpS(authorKey(L[a]),authorKey(L[b]))||cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
+  else return null;
+  return idx.slice().sort(cmp);
+}
+function groupLabel(b){
+  var m=S.sort;
+  if(m==="genre") return groupOf(b);
+  if(m==="author") return (authorKey(b)[0]||"#").toUpperCase();
+  if(m==="title") return (titleKey(b.t)[0]||"#").toUpperCase();
+  return seriesName(b)||"Standalone";
+}
+/* ---------- suggestions: built-in catalog (no internet needed) ---------- */
+var CATRAW={
+W:`Lonesome Dove|Larry McMurtry|Louis L'Amour;Ernest Haycox
+Blood Meridian|Cormac McCarthy
+All the Pretty Horses|Cormac McCarthy
+Shane|Jack Schaefer|Ernest Haycox;Louis L'Amour
+Monte Walsh|Jack Schaefer|Louis L'Amour
+True Grit|Charles Portis|Louis L'Amour
+The Virginian|Owen Wister|Louis L'Amour
+Riders of the Purple Sage|Zane Grey|Louis L'Amour
+Last of the Plainsmen|Zane Grey|Louis L'Amour
+The Searchers|Alan Le May|Louis L'Amour
+The Time It Never Rained|Elmer Kelton|Louis L'Amour
+The Good Old Boys|Elmer Kelton|Louis L'Amour
+Little Big Man|Thomas Berger
+The Sisters Brothers|Patrick deWitt
+Butcher's Crossing|John Williams
+Centennial|James A. Michener
+Hombre|Elmore Leonard|Louis L'Amour
+Valdez Is Coming|Elmore Leonard|Louis L'Amour
+Warlock|Oakley Hall
+The Son|Philipp Meyer
+Ride the Man Down|Luke Short|Ernest Haycox;Louis L'Amour
+The Big Sky|A. B. Guthrie Jr.|Louis L'Amour
+Destry Rides Again|Max Brand|Ernest Haycox;Louis L'Amour
+Appaloosa|Robert B. Parker
+The Revenant|Michael Punke
+Fools Crow|James Welch
+The Shootist|Glendon Swarthout|Louis L'Amour
+The Homesman|Glendon Swarthout
+The Ox-Bow Incident|Walter Van Tilburg Clark|Ernest Haycox
+Dances with Wolves|Michael Blake`,
+SF:`Hyperion|Dan Simmons|Frank Herbert
+Ender's Game|Orson Scott Card|Pierce Brown;Marie Lu
+Snow Crash|Neal Stephenson|William Gibson
+Cryptonomicon|Neal Stephenson
+The Three-Body Problem|Liu Cixin|James S. A. Corey
+A Canticle for Leibowitz|Walter M. Miller Jr.|Isaac Asimov
+The Forever War|Joe Haldeman|Robert A. Heinlein
+Stranger in a Strange Land|Robert A. Heinlein
+Starship Troopers|Robert A. Heinlein
+The Moon Is a Harsh Mistress|Robert A. Heinlein
+Rendezvous with Rama|Arthur C. Clarke|Isaac Asimov
+Childhood's End|Arthur C. Clarke|Isaac Asimov
+2001: A Space Odyssey|Arthur C. Clarke
+I, Robot|Isaac Asimov
+The Caves of Steel|Isaac Asimov
+Foundation and Empire|Isaac Asimov
+The Dispossessed|Ursula K. Le Guin
+The Lathe of Heaven|Ursula K. Le Guin
+The Martian Chronicles|Ray Bradbury
+Fahrenheit 451|Ray Bradbury
+Do Androids Dream of Electric Sheep?|Philip K. Dick|William Gibson
+The Man in the High Castle|Philip K. Dick
+Ubik|Philip K. Dick
+Slaughterhouse-Five|Kurt Vonnegut
+The Hitchhiker's Guide to the Galaxy|Douglas Adams
+Old Man's War|John Scalzi|Hugh Howey;James S. A. Corey
+Redshirts|John Scalzi
+Ancillary Justice|Ann Leckie
+A Fire Upon the Deep|Vernor Vinge
+Children of Time|Adrian Tchaikovsky
+Dark Matter|Blake Crouch|Hugh Howey;Andy Weir
+Recursion|Blake Crouch|Andy Weir
+The Long Way to a Small, Angry Planet|Becky Chambers
+All Systems Red|Martha Wells|Andy Weir
+Ready Player One|Ernest Cline|Pierce Brown;Marie Lu
+Contact|Carl Sagan
+The Andromeda Strain|Michael Crichton|Andy Weir
+Jurassic Park|Michael Crichton
+Blindsight|Peter Watts
+Altered Carbon|Richard K. Morgan|William Gibson
+Pandora's Star|Peter F. Hamilton|James S. A. Corey
+The Windup Girl|Paolo Bacigalupi
+Burning Chrome|William Gibson
+Count Zero|William Gibson
+Babel-17|Samuel R. Delany
+Lord of Light|Roger Zelazny
+Ringworld|Larry Niven|Isaac Asimov
+Gateway|Frederik Pohl
+Way Station|Clifford D. Simak
+The Stars My Destination|Alfred Bester
+More Than Human|Theodore Sturgeon
+Kindred|Octavia E. Butler
+Parable of the Sower|Octavia E. Butler
+The Sparrow|Mary Doria Russell
+Sea of Tranquility|Emily St. John Mandel
+Artemis|Andy Weir
+The War of the Worlds|H. G. Wells
+The Invisible Man|H. G. Wells
+Borne|Jeff VanderMeer
+Homo Deus|Yuval Noah Harari
+Semiosis|Sue Burke`,
+FA:`The Eye of the World|Robert Jordan|J.R.R. Tolkien
+The Way of Kings|Brandon Sanderson|J.R.R. Tolkien
+Mistborn: The Final Empire|Brandon Sanderson|Pierce Brown
+A Game of Thrones|George R. R. Martin|J.R.R. Tolkien
+The Blade Itself|Joe Abercrombie
+The Lies of Locke Lamora|Scott Lynch
+Assassin's Apprentice|Robin Hobb|Ursula K. Le Guin
+The Black Company|Glen Cook
+The Once and Future King|T. H. White|J.R.R. Tolkien
+The Princess Bride|William Goldman
+The Last Unicorn|Peter S. Beagle|Ursula K. Le Guin
+Jonathan Strange & Mr Norrell|Susanna Clarke
+American Gods|Neil Gaiman
+Neverwhere|Neil Gaiman
+The Ocean at the End of the Lane|Neil Gaiman
+Good Omens|Terry Pratchett and Neil Gaiman
+Guards! Guards!|Terry Pratchett
+The Color of Magic|Terry Pratchett
+The Wee Free Men|Terry Pratchett
+Gardens of the Moon|Steven Erikson
+The Fifth Season|N. K. Jemisin|Ursula K. Le Guin
+The Hundred Thousand Kingdoms|N. K. Jemisin
+Uprooted|Naomi Novik
+Spinning Silver|Naomi Novik
+Elric of Melniboné|Michael Moorcock
+The Coming of Conan the Cimmerian|Robert E. Howard
+Tigana|Guy Gavriel Kay
+The Lions of Al-Rassan|Guy Gavriel Kay
+Gideon the Ninth|Tamsyn Muir
+The Poppy War|R. F. Kuang|Marie Lu
+Kushiel's Dart|Jacqueline Carey
+The Dragonbone Chair|Tad Williams|J.R.R. Tolkien
+The Mists of Avalon|Marion Zimmer Bradley
+Watership Down|Richard Adams|J.R.R. Tolkien
+Dragonflight|Anne McCaffrey
+Magician|Raymond E. Feist
+The Sword of Shannara|Terry Brooks|J.R.R. Tolkien
+Storm Front|Jim Butcher
+The Bear and the Nightingale|Katherine Arden
+Lud-in-the-Mist|Hope Mirrlees
+Titus Groan|Mervyn Peake
+The Tombs of Atuan|Ursula K. Le Guin
+The Hero and the Crown|Robin McKinley
+Wise Man's Fear|Patrick Rothfuss
+The Starless Sea|Erin Morgenstern
+The Song of Achilles|Madeline Miller`,
+YA:`The Hunger Games|Suzanne Collins|Marie Lu;Pierce Brown
+Divergent|Veronica Roth|Marie Lu
+The Giver|Lois Lowry
+Number the Stars|Lois Lowry
+Hatchet|Gary Paulsen
+Holes|Louis Sachar
+The Outsiders|S. E. Hinton
+Tuck Everlasting|Natalie Babbitt
+A Wrinkle in Time|Madeleine L'Engle
+The Phantom Tollbooth|Norton Juster
+Bridge to Terabithia|Katherine Paterson
+Charlotte's Web|E. B. White
+Where the Red Fern Grows|Wilson Rawls
+The Book Thief|Markus Zusak
+Wonder|R. J. Palacio
+The Hate U Give|Angie Thomas
+The Lightning Thief|Rick Riordan
+Eragon|Christopher Paolini
+The Maze Runner|James Dashner|Marie Lu
+Scythe|Neal Shusterman|Amie Kaufman;Pierce Brown
+Unwind|Neal Shusterman|Marie Lu
+Skyward|Brandon Sanderson|Amie Kaufman
+Six of Crows|Leigh Bardugo|Marie Lu;Amie Kaufman
+Shadow and Bone|Leigh Bardugo|Marie Lu
+Cinder|Marissa Meyer|Marie Lu
+Ghost|Jason Reynolds
+Brown Girl Dreaming|Jacqueline Woodson
+Speak|Laurie Halse Anderson
+Out of My Mind|Sharon M. Draper
+Fish in a Tree|Lynda Mullaly Hunt
+Hello, Universe|Erin Entrada Kelly
+Wolf Hollow|Lauren Wolk
+Esperanza Rising|Pam Muñoz Ryan
+The Wednesday Wars|Gary D. Schmidt
+Okay for Now|Gary D. Schmidt
+Walk Two Moons|Sharon Creech
+Maniac Magee|Jerry Spinelli
+Stargirl|Jerry Spinelli
+The City of Ember|Jeanne DuPrau
+Redwall|Brian Jacques
+Hoot|Carl Hiaasen
+Miss Peregrine's Home for Peculiar Children|Ransom Riggs
+The Westing Game|Ellen Raskin
+Because of Winn-Dixie|Kate DiCamillo
+The Lion, the Witch and the Wardrobe|C. S. Lewis|J.R.R. Tolkien
+The Golden Compass|Philip Pullman
+Dear Martin|Nic Stone`,
+CL:`The Adventures of Huckleberry Finn|Mark Twain
+The Adventures of Tom Sawyer|Mark Twain
+The Call of the Wild|Jack London|Louis L'Amour
+White Fang|Jack London|Louis L'Amour
+Of Mice and Men|John Steinbeck
+The Grapes of Wrath|John Steinbeck
+East of Eden|John Steinbeck
+To Kill a Mockingbird|Harper Lee
+The Old Man and the Sea|Ernest Hemingway
+For Whom the Bell Tolls|Ernest Hemingway
+A Farewell to Arms|Ernest Hemingway
+The Sun Also Rises|Ernest Hemingway
+Heart of Darkness|Joseph Conrad
+The Red Badge of Courage|Stephen Crane
+The Scarlet Letter|Nathaniel Hawthorne
+The Last of the Mohicans|James Fenimore Cooper|Louis L'Amour
+Ivanhoe|Sir Walter Scott
+The Three Musketeers|Alexandre Dumas
+The Hunchback of Notre-Dame|Victor Hugo
+The Brothers Karamazov|Fyodor Dostoevsky
+The Idiot|Fyodor Dostoevsky
+The Death of Ivan Ilyich|Leo Tolstoy
+Lord of the Flies|William Golding
+Animal Farm|George Orwell
+The Catcher in the Rye|J. D. Salinger
+Catch-22|Joseph Heller
+Rebecca|Daphne du Maurier
+Brideshead Revisited|Evelyn Waugh
+A Passage to India|E. M. Forster
+Mrs Dalloway|Virginia Woolf
+The Stranger|Albert Camus
+The Plague|Albert Camus
+The Metamorphosis|Franz Kafka
+Dubliners|James Joyce
+Candide|Voltaire
+Gulliver's Travels|Jonathan Swift
+Robinson Crusoe|Daniel Defoe
+Silas Marner|George Eliot
+The Mill on the Floss|George Eliot
+Tess of the d'Urbervilles|Thomas Hardy
+Far from the Madding Crowd|Thomas Hardy
+Oliver Twist|Charles Dickens
+David Copperfield|Charles Dickens
+Bleak House|Charles Dickens
+Hard Times|Charles Dickens
+Northanger Abbey|Jane Austen
+Mansfield Park|Jane Austen
+Villette|Charlotte Brontë
+Their Eyes Were Watching God|Zora Neale Hurston
+Invisible Man|Ralph Ellison
+The Jungle Book|Rudyard Kipling
+Kim|Rudyard Kipling
+Othello|William Shakespeare
+King Lear|William Shakespeare
+Romeo and Juliet|William Shakespeare
+A Midsummer Night's Dream|William Shakespeare
+The Aeneid|Virgil
+Oedipus Rex|Sophocles
+Through the Looking-Glass|Lewis Carroll
+Strange Case of Dr Jekyll and Mr Hyde|Robert Louis Stevenson
+Around the World in Eighty Days|Jules Verne
+Journey to the Center of the Earth|Jules Verne
+Ficciones|Jorge Luis Borges
+Love in the Time of Cholera|Gabriel García Márquez`,
+LI:`Beloved|Toni Morrison
+The Road|Cormac McCarthy
+Gilead|Marilynne Robinson
+Housekeeping|Marilynne Robinson
+Life of Pi|Yann Martel
+The Kite Runner|Khaled Hosseini
+A Gentleman in Moscow|Amor Towles
+Cutting for Stone|Abraham Verghese
+All the Light We Cannot See|Anthony Doerr
+Never Let Me Go|Kazuo Ishiguro
+Klara and the Sun|Kazuo Ishiguro
+The Secret History|Donna Tartt
+The Goldfinch|Donna Tartt
+A Prayer for Owen Meany|John Irving
+The Shipping News|Annie Proulx|Larry McMurtry
+Plainsong|Kent Haruf|Larry McMurtry;Louis L'Amour
+Our Souls at Night|Kent Haruf
+Where the Crawdads Sing|Delia Owens
+Olive Kitteridge|Elizabeth Strout
+The Color Purple|Alice Walker
+Things Fall Apart|Chinua Achebe
+Americanah|Chimamanda Ngozi Adichie
+Atonement|Ian McEwan
+A Man Called Ove|Fredrik Backman
+Anxious People|Fredrik Backman
+Middlesex|Jeffrey Eugenides
+Pachinko|Min Jin Lee
+The Overstory|Richard Powers
+Demon Copperhead|Barbara Kingsolver
+Lincoln in the Bardo|George Saunders
+Cannery Row|John Steinbeck
+Stoner|John Williams
+Train Dreams|Denis Johnson|Larry McMurtry
+The Brief Wondrous Life of Oscar Wao|Junot Díaz
+Normal People|Sally Rooney
+The Light Between Oceans|M. L. Stedman
+A River Runs Through It|Norman Maclean|Louis L'Amour
+The Alchemist|Paulo Coelho
+The Glass Hotel|Emily St. John Mandel
+Death Comes for the Archbishop|Willa Cather
+My Ántonia|Willa Cather|Louis L'Amour`,
+HF:`The Pillars of the Earth|Ken Follett
+Wolf Hall|Hilary Mantel
+Gone with the Wind|Margaret Mitchell
+The Killer Angels|Michael Shaara
+Master and Commander|Patrick O'Brian
+Shōgun|James Clavell
+Gates of Fire|Steven Pressfield
+I, Claudius|Robert Graves
+King Solomon's Mines|H. Rider Haggard
+The Prisoner of Zenda|Anthony Hope
+Scaramouche|Rafael Sabatini
+Captain Blood|Rafael Sabatini
+The Scarlet Pimpernel|Baroness Orczy
+Kidnapped|Robert Louis Stevenson
+Beat to Quarters|C. S. Forester
+The Eagle of the Ninth|Rosemary Sutcliff
+Cold Mountain|Charles Frazier
+Johnny Tremain|Esther Forbes
+The Last Kingdom|Bernard Cornwell
+Sharpe's Rifles|Bernard Cornwell
+Hawaii|James A. Michener
+Roots|Alex Haley
+The Help|Kathryn Stockett
+Outlander|Diana Gabaldon
+Pompeii|Robert Harris
+Imperium|Robert Harris
+The Winds of War|Herman Wouk
+Mutiny on the Bounty|Charles Nordhoff and James Norman Hall
+Ben-Hur|Lew Wallace
+Drums Along the Mohawk|Walter D. Edmonds|Louis L'Amour`,
+MY:`The Adventures of Sherlock Holmes|Arthur Conan Doyle
+The Hound of the Baskervilles|Arthur Conan Doyle
+And Then There Were None|Agatha Christie
+Murder on the Orient Express|Agatha Christie
+The Maltese Falcon|Dashiell Hammett
+The Thin Man|Dashiell Hammett
+The Big Sleep|Raymond Chandler
+The Talented Mr. Ripley|Patricia Highsmith
+Gone Girl|Gillian Flynn
+The Girl with the Dragon Tattoo|Stieg Larsson
+The Silence of the Lambs|Thomas Harris
+The Day of the Jackal|Frederick Forsyth
+The Hunt for Red October|Tom Clancy
+The Bourne Identity|Robert Ludlum
+Killing Floor|Lee Child|Louis L'Amour
+The Lincoln Lawyer|Michael Connelly
+The Black Echo|Michael Connelly
+A Is for Alibi|Sue Grafton
+The Cuckoo's Calling|Robert Galbraith
+Big Little Lies|Liane Moriarty
+The Thursday Murder Club|Richard Osman
+In the Woods|Tana French
+Mystic River|Dennis Lehane
+Shutter Island|Dennis Lehane
+Presumed Innocent|Scott Turow
+A Time to Kill|John Grisham
+The Firm|John Grisham
+The Da Vinci Code|Dan Brown
+The Shining|Stephen King
+Misery|Stephen King
+Salem's Lot|Stephen King
+The Haunting of Hill House|Shirley Jackson
+Something Wicked This Way Comes|Ray Bradbury
+Interview with the Vampire|Anne Rice
+Rosemary's Baby|Ira Levin
+The Woman in Black|Susan Hill
+Open Season|C. J. Box|Louis L'Amour
+The Dry|Jane Harper
+A Simple Plan|Scott Smith
+No Country for Old Men|Cormac McCarthy|Louis L'Amour
+The Postman Always Rings Twice|James M. Cain
+The Thirty-Nine Steps|John Buchan
+The Spy Who Came in from the Cold|John le Carré
+Tinker Tailor Soldier Spy|John le Carré
+Gorky Park|Martin Cruz Smith
+The Godfather|Mario Puzo
+Casino Royale|Ian Fleming
+The Woman in White|Wilkie Collins`,
+HB:`Undaunted Courage|Stephen E. Ambrose|Louis L'Amour
+Band of Brothers|Stephen E. Ambrose
+Team of Rivals|Doris Kearns Goodwin
+1776|David McCullough
+John Adams|David McCullough
+The Johnstown Flood|David McCullough
+Truman|David McCullough
+The Wright Brothers|David McCullough
+Bury My Heart at Wounded Knee|Dee Brown|Louis L'Amour;Ernest Haycox
+Empire of the Summer Moon|S. C. Gwynne|Louis L'Amour
+Unbroken|Laura Hillenbrand
+Seabiscuit|Laura Hillenbrand
+The Guns of August|Barbara W. Tuchman
+A Distant Mirror|Barbara W. Tuchman
+Guns, Germs, and Steel|Jared Diamond
+Endurance|Alfred Lansing
+The Devil in the White City|Erik Larson
+Isaac's Storm|Erik Larson
+In the Heart of the Sea|Nathaniel Philbrick
+Mayflower|Nathaniel Philbrick
+The Boys in the Boat|Daniel James Brown
+Alexander Hamilton|Ron Chernow
+Grant|Ron Chernow
+Into Thin Air|Jon Krakauer
+Into the Wild|Jon Krakauer
+Educated|Tara Westover
+Born a Crime|Trevor Noah
+The Autobiography of Malcolm X|Malcolm X and Alex Haley
+Narrative of the Life of Frederick Douglass|Frederick Douglass
+Night|Elie Wiesel
+Man's Search for Meaning|Viktor E. Frankl
+The Diary of a Young Girl|Anne Frank
+Steve Jobs|Walter Isaacson
+Longitude|Dava Sobel
+The Warmth of Other Suns|Isabel Wilkerson
+Battle Cry of Freedom|James M. McPherson
+SPQR|Mary Beard
+Hidden Figures|Margot Lee Shetterly`,
+TC:`In Cold Blood|Truman Capote
+Helter Skelter|Vincent Bugliosi
+The Stranger Beside Me|Ann Rule
+Fear and Loathing in Las Vegas|Hunter S. Thompson
+Casino: Love and Honor in Las Vegas|Nicholas Pileggi
+Wiseguy|Nicholas Pileggi
+Bringing Down the House|Ben Mezrich
+I'll Be Gone in the Dark|Michelle McNamara
+Midnight in the Garden of Good and Evil|John Berendt
+The Executioner's Song|Norman Mailer
+Killers of the Flower Moon|David Grann
+The Lost City of Z|David Grann
+Black Hawk Down|Mark Bowden
+Mindhunter|John E. Douglas and Mark Olshaker
+Positively Fifth Street|James McManus
+Under and Alone|William Queen`,
+CO:`Maus|Art Spiegelman
+Persepolis|Marjane Satrapi
+Watchmen|Alan Moore and Dave Gibbons
+Saga, Vol. 1|Brian K. Vaughan
+American Born Chinese|Gene Luen Yang
+Smile|Raina Telgemeier
+New Kid|Jerry Craft
+March: Book One|John Lewis
+Bone: Out from Boneville|Jeff Smith
+The Sandman: Preludes & Nocturnes|Neil Gaiman
+Fun Home|Alison Bechdel
+Understanding Comics|Scott McCloud
+Blankets|Craig Thompson
+Nimona|ND Stevenson
+Amulet: The Stonekeeper|Kazu Kibuishi
+Hellboy: Seed of Destruction|Mike Mignola
+The Dark Knight Returns|Frank Miller
+Ms. Marvel: No Normal|G. Willow Wilson
+Roller Girl|Victoria Jamieson
+Dog Man|Dav Pilkey
+They Called Us Enemy|George Takei`,
+RT:`Mere Christianity|C. S. Lewis
+The Screwtape Letters|C. S. Lewis
+The Great Divorce|C. S. Lewis
+Confessions|Saint Augustine
+Introduction to the Devout Life|St. Francis de Sales
+The Imitation of Christ|Thomas à Kempis
+Orthodoxy|G. K. Chesterton
+The Everlasting Man|G. K. Chesterton
+The Seven Storey Mountain|Thomas Merton
+Story of a Soul|Thérèse of Lisieux
+The Interior Castle|Teresa of Ávila
+The Dark Night of the Soul|St. John of the Cross
+Introduction to Christianity|Joseph Ratzinger
+Jesus of Nazareth|Pope Benedict XVI
+The Cost of Discipleship|Dietrich Bonhoeffer
+The Return of the Prodigal Son|Henri J. M. Nouwen
+Silence|Shūsaku Endō
+The Power and the Glory|Graham Greene
+Rediscovering Catholicism|Matthew Kelly
+Catholicism: A Journey to the Heart of the Faith|Robert Barron
+The Way|Josemaría Escrivá
+The Practice of the Presence of God|Brother Lawrence
+Pensées|Blaise Pascal
+Abandonment to Divine Providence|Jean-Pierre de Caussade`,
+HU:`Me Talk Pretty One Day|David Sedaris
+Naked|David Sedaris
+Calypso|David Sedaris
+Bossypants|Tina Fey
+Three Men in a Boat|Jerome K. Jerome
+Cold Comfort Farm|Stella Gibbons
+A Confederacy of Dunces|John Kennedy Toole
+Is Everyone Hanging Out Without Me?|Mindy Kaling
+Lamb|Christopher Moore
+My Family and Other Animals|Gerald Durrell
+Right Ho, Jeeves|P. G. Wodehouse
+All Creatures Great and Small|James Herriot
+Cheaper by the Dozen|Frank B. Gilbreth Jr. and Ernestine Gilbreth Carey
+Born Standing Up|Steve Martin`,
+SP:`Moneyball|Michael Lewis
+The Blind Side|Michael Lewis
+Friday Night Lights|H. G. Bissinger
+Open|Andre Agassi
+Shoe Dog|Phil Knight
+Born to Run|Christopher McDougall
+A Season on the Brink|John Feinstein
+Eight Men Out|Eliot Asinof
+The Boys of Summer|Roger Kahn
+Ball Four|Jim Bouton
+Wooden|John Wooden
+The Natural|Bernard Malamud
+Eleven Rings|Phil Jackson`,
+ED:`Teach Like a Champion 3.0|Doug Lemov
+Teach Like a PIRATE|Dave Burgess
+Mindset|Carol S. Dweck
+The Book Whisperer|Donalyn Miller
+Readicide|Kelly Gallagher
+In the Middle|Nancie Atwell
+Notice & Note|Kylene Beers and Robert E. Probst
+Disrupting Thinking|Kylene Beers and Robert E. Probst
+Pedagogy of the Oppressed|Paulo Freire
+Lies My Teacher Told Me|James W. Loewen
+Make It Stick|Peter C. Brown, Henry L. Roediger III and Mark A. McDaniel
+Why Don't Students Like School?|Daniel T. Willingham
+The Explosive Child|Ross W. Greene
+Lost at School|Ross W. Greene
+Savage Inequalities|Jonathan Kozol
+Other People's Children|Lisa Delpit
+The Dreamkeepers|Gloria Ladson-Billings
+Visible Learning for Teachers|John Hattie
+The Teacher Wars|Dana Goldstein
+Choice Words|Peter H. Johnston
+Tools for Teaching|Fredric H. Jones`,
+NF:`Atomic Habits|James Clear
+The 7 Habits of Highly Effective People|Stephen R. Covey
+How to Win Friends and Influence People|Dale Carnegie
+Thinking, Fast and Slow|Daniel Kahneman
+Outliers|Malcolm Gladwell
+The Tipping Point|Malcolm Gladwell
+Quiet|Susan Cain
+Deep Work|Cal Newport
+The Power of Habit|Charles Duhigg
+Drive|Daniel H. Pink
+Grit|Angela Duckworth
+The Gifts of Imperfection|Brené Brown
+Daring Greatly|Brené Brown
+Cosmos|Carl Sagan
+A Brief History of Time|Stephen Hawking
+The Selfish Gene|Richard Dawkins
+Silent Spring|Rachel Carson
+A Walk in the Woods|Bill Bryson
+A Short History of Nearly Everything|Bill Bryson
+On Writing|Stephen King
+Bird by Bird|Anne Lamott
+Writing Down the Bones|Natalie Goldberg
+The Art of War|Sun Tzu
+Letters from a Stoic|Seneca
+The Immortal Life of Henrietta Lacks|Rebecca Skloot
+The Body Keeps the Score|Bessel van der Kolk
+Why We Sleep|Matthew Walker
+Freakonomics|Steven D. Levitt and Stephen J. Dubner
+Astrophysics for People in a Hurry|Neil deGrasse Tyson
+The Emperor of All Maladies|Siddhartha Mukherjee
+Braiding Sweetgrass|Robin Wall Kimmerer
+Essentialism|Greg McKeown
+The Last Lecture|Randy Pausch
+Tuesdays with Morrie|Mitch Albom
+I Am a Strange Loop|Douglas Hofstadter`,
+RF:`The Elements of Style|William Strunk Jr. and E. B. White
+On Writing Well|William Zinsser
+Eats, Shoots & Leaves|Lynne Truss
+The Sibley Guide to Birds|David Allen Sibley
+Salt, Fat, Acid, Heat|Samin Nosrat
+Joy of Cooking|Irma S. Rombauer
+Zen and the Art of Motorcycle Maintenance|Robert M. Pirsig`
+};
+var RECG={W:"Western & Frontier",SF:"Science Fiction",FA:"Fantasy",YA:"Young Adult & Children's",CL:"Classics & Literature",LI:"Literary Fiction",HF:"Historical Fiction & Adventure",MY:"Mystery & Thriller",HB:"History & Biography",TC:"True Crime & Las Vegas",CO:"Comics & Graphic Novels",RT:"Religion & Theology",HU:"Humor",SP:"Sports",ED:"Education & Teaching",NF:"Nonfiction & Self-Help",RF:"Reference & Guides"};
+var CATALOG=null, recCount=0;
+function nk(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,""); }
+function catalog(){
+  if(CATALOG) return CATALOG; CATALOG=[];
+  Object.keys(CATRAW).forEach(function(k){ CATRAW[k].split("\n").forEach(function(ln){ ln=ln.trim(); if(!ln) return; var p=ln.split("|"); if(p.length<2) return; CATALOG.push({t:p[0],a:p[1],g:RECG[k],sim:p[2]?p[2].split(";"):[]}); }); });
+  return CATALOG;
+}
+function pickRecs(own,N,seed){
+  var cat=catalog(), r=rng(seed>>>0), ot={}, oa={}, an={}, ag={}, gc={}, tot=0, W={}, g;
+  own.forEach(function(b){ ot[nk(shorten(b.t))]=1; var k=nk(b.a); if(k){ oa[k]=(oa[k]||0)+1; an[k]=b.a; } });
+  cat.forEach(function(c){ ag[nk(c.a)]=c.g; });
+  own.forEach(function(b){ var gg=b.g?broadGenre(b.g):ag[nk(b.a)]; if(gg&&gg!=="Unsorted"&&gg!=="Other"){ gc[gg]=(gc[gg]||0)+1; tot++; } });
+  if(tot<3){ ["Classics & Literature","Literary Fiction","Science Fiction","Fantasy","Mystery & Thriller","Historical Fiction & Adventure","History & Biography","Young Adult & Children's"].forEach(function(x){ W[x]=1/8; }); }
+  else for(g in gc) W[g]=gc[g]/tot;
+  var seen={}, main=[], pool=[];
+  cat.forEach(function(c){
+    var tk=nk(shorten(c.t)); if(ot[tk]||seen[tk]) return; seen[tk]=1;
+    var w=W[c.g]||0, s=Math.pow(w,.55), why="", ak=nk(c.a), jit=r();
+    if(oa[ak]){ s+=.9; why="you already own another book by "+an[ak]; }
+    else { var hit=c.sim.filter(function(x){ return oa[nk(x)]; }); if(hit.length){ s+=.7; why="you have books by "+an[nk(hit[0])]+", and readers of "+an[nk(hit[0])]+" often enjoy it"; } }
+    var o={t:c.t,a:c.a,g:c.g,rec:1,why:why,s:s+jit*.3,w:w};
+    if(!why && w>=.04){ o.why="your shelves are strong in "+c.g.toLowerCase(); }
+    if(!o.why){ o.why="it is a step outside your usual shelves ("+c.g.toLowerCase()+"), and a good way to find something new"; pool.push(o); } else main.push(o);
+  });
+  var nS=Math.min(pool.length,Math.round(N*.2)), nM=N-nS, out=[], gcount={}, acount={};
+  pool=shuffle(pool,r); var pg={}, strs=[];
+  pool.forEach(function(o){ if(strs.length<nS && (pg[o.g]||0)<3){ pg[o.g]=(pg[o.g]||0)+1; strs.push(o); } });
+  main.sort(function(a,b){ return b.s-a.s; });
+  [1,0].forEach(function(strict){
+    main.forEach(function(o){
+      if(out.length>=nM || o.picked) return;
+      var cap=strict?Math.max(3,Math.ceil(nM*o.w*1.4+2)):99, ac=nk(o.a);
+      if((gcount[o.g]||0)>=cap || (acount[ac]||0)>=(strict?2:3)) return;
+      o.picked=1; gcount[o.g]=(gcount[o.g]||0)+1; acount[ac]=(acount[ac]||0)+1; out.push(o);
+    });
+  });
+  var rest=pool.filter(function(o){ return strs.indexOf(o)<0; }), need=N-out.length-strs.length;
+  while(need>0 && rest.length){ strs.push(rest.shift()); need--; }
+  return out.concat(strs).map(function(o){ return {t:o.t,a:o.a,g:o.g,rec:1,why:o.why}; });
+}
+function applyRecs(){
+  var own=S.lib.filter(function(b){ return !b.rec; }); S.lib=own; recCount=0;
+  if(S.recs){ var rc=pickRecs(own,S.recN||50,S.recSeed||1); recCount=rc.length; S.lib=own.concat(rc); }
+}
+function render(){
+  applyRecs();
+  applyTheme();
+  var T=SK[S.theme];
+  if(!fontsReady[S.theme] && document.fonts && document.fonts.load){
+    var k0=S.theme; fontsReady[k0]=true;
+    Promise.all(T.fonts.map(function(q){ return document.fonts.load(LTY[q].w+" 16px "+LTY[q].f); }).concat([document.fonts.load("700 12px 'Courier Prime'"),document.fonts.load("700 12px 'Caveat'")])).then(function(){ if(S.theme===k0) render(); },function(){});
+  }
+  var vw=window.innerWidth, vh=window.innerHeight;
+  var vis=Math.max(2,Math.round(vh/(vw<700?250:310)));
+  tierH=vh/vis; var tiers=vis+2; scrollY=0; shownY=null;
+  var shelves=$("#shelves"); rows.forEach(function(o){ if(o.anim) try{ o.anim.cancel(); }catch(e){} }); shelves.innerHTML=""; rows=[];
+  var idx=visibleIdx(), empty=false;
+  if(!idx.length){ idx=S.lib.map(function(_,i){ return i; }); empty=true; toast("Nothing matches those filters, so showing everything."); }
+  var order=orderIdx(idx), n=idx.length;
+  ORDERED=!!order; ORDLBL={}; ORDGRP={};
+  var base=order||shuffle(idx,rng(S.seed+1));
+  if(ORDERED){ var prev=null; base.forEach(function(i){ var g=groupLabel(S.lib[i]); ORDGRP[i]=g; if(g!==prev){ ORDLBL[i]=g; prev=g; } }); }
+  shelfRender(shelves,tiers,vw,idx,base,n);
+  layoutTiers();
+  var filtered=!empty && n<S.lib.length;
+  var nOwn=S.lib.length-recCount;
+  $("#count").textContent=filtered?(n+" of "+S.lib.length+" books shown."):(nOwn+" book"+(nOwn===1?"":"s")+(recCount?" plus "+recCount+" suggestions":"")+" on the shelves.");
+  syncRec();
+  $("#shown").textContent=filtered?(n+" of "+S.lib.length+" books are on the shelves."):"";
+  var sb=$("#shuffle"); if(sb) sb.style.display=S.sort==="random"?"":"none";
+  renderNext(); scheduleMagic();
+}
+function renderNext(){
+  var el=$("#upnext");
+  if(!S.next.length){ el.textContent="Tap a book to pull it off the shelf and mark it."; return; }
+  el.innerHTML=S.next.slice(-5).reverse().map(function(k){ return "• "+esc(k.split("|")[0]); }).join("<br>")+
+    (S.next.length>5?"<br>and "+(S.next.length-5)+" more":"")+' <br><button class="btn" id="clearNext" style="margin-top:6px">Clear list</button>';
+  var c=$("#clearNext"); if(c) c.onclick=function(){ S.next=[]; save(); document.querySelectorAll(".lb.next").forEach(function(b){ b.classList.remove("next"); }); renderNext(); };
+}
+
+/* ---------- rare magical moments (Magical Archive only) ---------- */
+var magicT=null;
+function inView(el){ var b=el.getBoundingClientRect(); return b.left>60 && b.right<window.innerWidth-60 && b.top>0 && b.bottom<window.innerHeight; }
+function doMagic(){
+  if(paused||userPaused||document.hidden||REDUCED) return;
+  var c=[].slice.call(document.querySelectorAll(".lb.mg")).filter(inView); if(!c.length) return;
+  var el=c[Math.floor(Math.random()*c.length)], kind=Math.floor(Math.random()*5), sy=el.querySelector(".sy");
+  if(kind===3 && el.closest(".rot")) kind=4;
+  if(kind===1 && sy){ sy.classList.remove("glow"); void sy.offsetWidth; sy.classList.add("glow"); setTimeout(function(){ sy.classList.remove("glow"); },3400); }
+  else if(kind===2){
+    var bk=el.closest(".bk"); if(!bk) return;
+    var x=el.offsetLeft, yy=el.offsetTop;
+    var rot=el.closest(".rot"); if(rot){ var fb=rot.parentNode.getBoundingClientRect(), bb=bk.getBoundingClientRect(); x=fb.left-bb.left; yy=fb.top-bb.top; }
+    for(var i=0;i<6;i++){ var d=document.createElement("i"); d.className="dust"; d.style.left=Math.round(x+4+Math.random()*Math.max(8,el.offsetWidth-8))+"px"; d.style.top=Math.round(yy+2)+"px"; d.style.setProperty("--dx",Math.round((Math.random()-.5)*26)+"px"); d.style.animationDelay=(i*0.18).toFixed(2)+"s"; bk.appendChild(d); (function(n){ setTimeout(function(){ if(n.parentNode) n.parentNode.removeChild(n); },5000); })(d); }
+  } else if(kind===3){ el.classList.remove("lev"); void el.offsetWidth; el.classList.add("lev"); setTimeout(function(){ el.classList.remove("lev"); },5700);
+  } else if(kind===4){ el.classList.remove("shim"); void el.offsetWidth; el.classList.add("shim"); setTimeout(function(){ el.classList.remove("shim"); },4200);
+  } else { el.classList.remove("shiver"); void el.offsetWidth; el.classList.add("shiver"); setTimeout(function(){ el.classList.remove("shiver"); },1700); }
+}
+function scheduleMagic(){
+  clearTimeout(magicT); clearTimeout(wispT);
+  if(S.theme!=="wizard"||REDUCED) return;
+  magicT=setTimeout(function(){ doMagic(); scheduleMagic(); },9000+Math.random()*9000);
+  wispT=setTimeout(wispFly,7000+Math.random()*8000);
+}
+var wispT=null;
+function wispFly(){
+  if(S.theme!=="wizard"||REDUCED) return;
+  if(!document.hidden && $("#wisp").animate){
+    var W=window.innerWidth, H=window.innerHeight, dir=Math.random()<.5?1:-1, x0=dir>0?-40:W+40, x1=dir>0?W+40:-40, y0=H*(.2+.55*Math.random()), ph=Math.random()*6.28, kf=[];
+    for(var i=0;i<=10;i++){ var t=i/10; kf.push({transform:"translate("+(x0+(x1-x0)*t).toFixed(0)+"px,"+(y0+Math.sin(t*6.28*1.4+ph)*H*.13).toFixed(0)+"px)",opacity:(i===0||i===10)?0:(i===1||i===9)?.8:1}); }
+    try{ $("#wisp").animate(kf,{duration:24000+Math.random()*10000,easing:"linear"}); }catch(e){}
+  }
+  wispT=setTimeout(wispFly,38000+Math.random()*35000);
+}
+
+
+/* ---------- state ---------- */
+var KEY="infinity-library-v1";
+var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true };
+try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&typeof saved==="object"){ for(var k in saved){ S[k]=saved[k]; } } }catch(e){}
+if(!Array.isArray(S.lib)||!S.lib.length) S.lib=SAMPLE.slice();
+if(S.theme==="loc") S.theme="classic";
+if(!THEMES[S.theme]) S.theme="classic";
+function save(){ try{ var c={}; for(var k in S) c[k]=S[k]; c.lib=S.lib.filter(function(b){ return !b.rec; }); localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
+
+/* ---------- helpers ---------- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function hash(str){ var x=2166136261; for(var i=0;i<str.length;i++){ x^=str.charCodeAt(i); x=Math.imul(x,16777619); } return x>>>0; }
+function rng(seed){ var a=seed>>>0; return function(){ a=(a+0x6D2B79F5)>>>0; var t=a; t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; }; }
+function shuffle(arr,r){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(r()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function shorten(t){ return String(t).replace(/\s*[\(\[].*$/,"").split(/\s[:—–-]\s|:\s/)[0].trim() || String(t); }
+function bookKey(b){ return b.t+"|"+b.a; }
+function isNext(b){ return S.next.indexOf(bookKey(b))>-1; }
+var toastT; function toast(m){ var t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove("show"); },m.length>60?6000:2600); }
+
+
+/* ---------- motion: auto-scan plus drag, wheel and arrow keys ---------- */
+var paused=false, userPaused=false, cur=0, last=0;
+var drag=null, vx=0, vy=0, resumeAt=0, scrollY=0, shownY=null, suppress=false;
+function panX(dx){ for(var k=0;k<rows.length;k++){ var o=rows[k];
+  if(o.anim) detach();
+  o.x+=dx; while(o.x<=-o.cw) o.x+=o.cw; while(o.x>0) o.x-=o.cw; o.row.style.transform="translate3d("+o.x.toFixed(2)+"px,0,0)"; } }
+function layoutTiers(){
+  var N=rows.length, R=N*tierH; if(!N) return;
+  scrollY=((scrollY%R)+R)%R;
+  for(var k=0;k<N;k++){ var y=((((k*tierH-scrollY+tierH)%R)+R)%R)-tierH; rows[k].tier.style.transform="translate3d(0,"+y.toFixed(1)+"px,0)"; }
+  shownY=scrollY;
+}
+/* The script loop only runs while something is changing (a drag, a fling, speeding up or slowing down).
+   While the shelves simply glide, the browser's compositor moves them by itself, which keeps weak
+   devices such as classroom boards from stuttering. */
+var running=false;
+function kick(){ if(running) return; running=true; last=performance.now(); requestAnimationFrame(tick); }
+function heal(now){
+  /* self-healing: clear any state that could leave the shelves stuck */
+  if(paused && !$("#card").classList.contains("open") && now-openAt>1500) closeCard();
+  if(drag && now-drag.lt>8000) drag=null;
+  if(!isFinite(vx)) vx=0; if(!isFinite(vy)) vy=0; if(!isFinite(scrollY)) scrollY=0; if(!isFinite(cur)) cur=0;
+  if(resumeAt-now>5000) resumeAt=now;
+}
+function wantSpeed(now){ var manual=!!drag || now<resumeAt || Math.abs(vx)>8 || Math.abs(vy)>8; return (paused||userPaused||manual)?0:S.speed; }
+setInterval(function(){ var now=performance.now(); heal(now); if(cur!==wantSpeed(now) || shownY!==scrollY) kick(); },500);
+function tick(ts){
+  var dt=Math.min(0.25,(ts-last)/1000||0); last=ts; var now=performance.now();
+  heal(now);
+  var manual=!!drag || now<resumeAt || Math.abs(vx)>8 || Math.abs(vy)>8;
+  var target=wantSpeed(now);
+  cur+=(target-cur)*Math.min(1,dt*3.5); if(Math.abs(target-cur)<0.15) cur=target;
+  var gliding=rows.length && rows[0].anim;
+  if(gliding && (manual || cur!==target || drag)){ detach(); gliding=false; }
+  if(!gliding && !manual && !drag && cur===target && target>0.05 && vx===0 && vy===0){
+    if(++steady>=20 && attach(cur)) gliding=true;
+  } else if(!gliding) steady=0;
+  if(!gliding && cur>0.05){
+    for(var k=0;k<rows.length;k++){
+      var o=rows[k]; if(!isFinite(o.x)) o.x=0; o.x-=cur*dt;
+      if(o.x<=-o.cw) o.x+=o.cw;
+      o.row.style.transform="translate3d("+o.x.toFixed(2)+"px,0,0)";
+    }
+  }
+  if(!drag && (Math.abs(vx)>2 || Math.abs(vy)>2)){
+    if(Math.abs(vx)>2) panX(vx*dt);
+    if(Math.abs(vy)>2) scrollY-=vy*dt;
+    var f=Math.exp(-dt*3.2); vx*=f; vy*=f; if(Math.abs(vx)<=2) vx=0; if(Math.abs(vy)<=2) vy=0;
+  }
+  if(shownY!==scrollY) layoutTiers();
+  var busy=!gliding && (cur>0.05 || cur!==target) || manual || !!drag || vx!==0 || vy!==0;
+  if(busy) requestAnimationFrame(tick); else running=false;
+}
+["pointerdown","pointermove","wheel","keydown"].forEach(function(ev){ window.addEventListener(ev,function(){ kick(); },{passive:true,capture:true}); });
+(function(){
+  var stage=$("#stage"); stage.style.touchAction="none";
+  function cardOpen(){ return $("#card").classList.contains("open"); }
+  stage.addEventListener("pointerdown",function(e){
+    if(cardOpen()||e.button>0) return;
+    detach();
+    var t=performance.now();
+    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,lt:t,moved:false,axis:"xy",vx:0,vy:0};
+    vx=0; vy=0;
+  });
+  stage.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var tx=e.clientX-drag.sx, ty=e.clientY-drag.sy;
+    if(!drag.moved){
+      if(Math.hypot(tx,ty)<10) return;
+      drag.moved=true; drag.axis=Math.abs(tx)>1.4*Math.abs(ty)?"x":Math.abs(ty)>1.4*Math.abs(tx)?"y":"xy";
+      try{ stage.setPointerCapture(e.pointerId); }catch(_){}
+      drag.lx=e.clientX; drag.ly=e.clientY; drag.lt=performance.now(); return;
+    }
+    var now=performance.now(), dt=Math.max(1,now-drag.lt)/1000;
+    var dx=drag.axis==="y"?0:e.clientX-drag.lx, dy=drag.axis==="x"?0:e.clientY-drag.ly;
+    if(dx) panX(dx);
+    if(dy){ scrollY-=dy; layoutTiers(); }
+    drag.vx=0.75*drag.vx+0.25*(dx/dt); drag.vy=0.75*drag.vy+0.25*(dy/dt);
+    drag.lx=e.clientX; drag.ly=e.clientY; drag.lt=now;
+  });
+  function end(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var moved=drag.moved, d=drag; drag=null;
+    if(moved){
+      var age=performance.now()-d.lt; vx=age<120?d.vx:0; vy=age<120?d.vy:0;
+      vx=Math.max(-3000,Math.min(3000,vx)); vy=Math.max(-3000,Math.min(3000,vy));
+      resumeAt=performance.now()+3000; suppress=true; setTimeout(function(){ suppress=false; },80);
+      try{ stage.releasePointerCapture(e.pointerId); }catch(_){}
+    }
+  }
+  stage.addEventListener("pointerup",end); stage.addEventListener("pointercancel",end);
+  $("#shelves").addEventListener("click",function(e){ if(suppress){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+  stage.addEventListener("wheel",function(e){
+    if(cardOpen()) return; e.preventDefault();
+    panX(-e.deltaX); scrollY+=e.deltaY; layoutTiers(); resumeAt=performance.now()+3000;
+  },{passive:false});
+  function dropDrag(){ drag=null; }
+  window.addEventListener("blur",dropDrag);
+  document.addEventListener("visibilitychange",dropDrag);
+  stage.addEventListener("lostpointercapture",function(e){ if(e.target===stage&&drag&&drag.moved&&e.pointerId===drag.id) end(e); });
+  window.addEventListener("keydown",function(e){
+    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||cardOpen()) return;
+    var k=e.key, hit=true;
+    if(k==="ArrowLeft") vx+=700; else if(k==="ArrowRight") vx-=700; else if(k==="ArrowUp") vy+=500; else if(k==="ArrowDown") vy-=500; else hit=false;
+    if(hit){ e.preventDefault(); vx=Math.max(-3000,Math.min(3000,vx)); vy=Math.max(-3000,Math.min(3000,vy)); resumeAt=performance.now()+3000; }
+  });
+})();
+
+/* ---------- pulling a book ---------- */
+var pulledEl=null, pulledIdx=-1, openAt=0;
+function coverHTML(b){
+  var sp=locSpec(pulledIdx), ts=sp.tex==="cloth"?"120px":"200px";
+  return '<div class="cover" style="background-color:'+sp.col+';background-image:var(--tx-'+sp.tex+');background-size:'+ts+';background-blend-mode:multiply;color:'+sp.cov+';font-family:'+sp.tyf+';font-weight:'+sp.tyw+'"><div class="frame"><div class="ct">'+esc(b.t)+'</div><div class="orn">✦</div><div class="ca">'+esc(b.a||"")+'</div></div></div>';
+}
+function openCard(i,el){
+  var b=S.lib[i]; if(!b) return;
+  if(pulledEl&&pulledEl!==el) pulledEl.classList.remove("pulled");
+  paused=true; openAt=performance.now(); pulledIdx=i; pulledEl=el; el.classList.add("pulled");
+  setTimeout(function(){
+    if(pulledIdx!==i) return;
+    $("#coverWrap").innerHTML=coverHTML(b);
+    $("#cTitle").textContent=b.t; $("#cAuthor").textContent=(b.a?("by "+b.a):"")+(b.rec?(b.a?"  ·  ":"")+"✦ Suggested for you":"");
+    var cn=$("#cNote"); if(!cn.dataset.d) cn.dataset.d=cn.textContent;
+    cn.textContent=b.rec?("A suggestion: you might like this because "+b.why+". It isn't in your library yet, so the Kindle Store button opens a search for it. Buying or borrowing happens in the store."):cn.dataset.d;
+    $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next";
+    $("#cLook").href="https://www.amazon.com/s?k="+encodeURIComponent((b.t+" "+(b.a||"")).trim())+"&i=digital-text";
+    if(S.theme==="wizard"&&!REDUCED){ var cv=$("#coverWrap .cover"); if(cv) for(var q=0;q<14;q++){ var sk=document.createElement("i"); sk.className="spk"; sk.style.left=(-8+Math.random()*116).toFixed(0)+"%"; sk.style.top=(5+Math.random()*95).toFixed(0)+"%"; sk.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s"; cv.appendChild(sk); } }
+    $("#card").classList.add("open"); $("#cBack").focus({preventScroll:true});
+  },320);
+}
+function closeCard(){
+  $("#card").classList.remove("open");
+  if(pulledEl){ pulledEl.classList.remove("pulled"); }
+  pulledEl=null; pulledIdx=-1; paused=false; kick();
+}
+$("#shelves").addEventListener("click",function(e){ var b=e.target.closest(".book, .lb"); if(b) openCard(+b.dataset.i,b); });
+$("#cBack").onclick=closeCard;
+$("#card").addEventListener("click",function(e){ if(e.target.id==="card") closeCard(); });
+$("#cNext").onclick=function(){
+  var b=S.lib[pulledIdx]; if(!b) return; var k=bookKey(b), at=S.next.indexOf(k);
+  if(at>-1){ S.next.splice(at,1); toast("Removed from up next"); } else { S.next.push(k); toast("Added to up next"); }
+  save();
+  document.querySelectorAll('[data-i="'+pulledIdx+'"]').forEach(function(el){ el.classList.toggle("next",isNext(b)); });
+  $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next"; renderNext();
+};
+
+/* ---------- importing ---------- */
+function parseCSV(text,delim){
+  var rowsOut=[], row=[], cur="", q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===delim){ row.push(cur); cur=""; }
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n") i++; row.push(cur); cur=""; rowsOut.push(row); row=[]; }
+    else cur+=c;
+  }
+  if(cur.length||row.length){ row.push(cur); rowsOut.push(row); }
+  return rowsOut;
+}
+function flipName(n){ n=n.trim(); var m=n.match(/^([^,]+),\s*(.+)$/); return m?m[2].trim()+" "+m[1].trim():n; }
+function cleanAuthor(a){ a=String(a||"").trim(); if(!a) return ""; return flipName(a.split(/\s*;\s*/)[0]); }
+function parseBooks(text){
+  text=String(text||"").replace(/^\uFEFF/,"").trim(); if(!text) return [];
+  var firstLine=text.split(/\r?\n/)[0], out=[];
+  var delim = firstLine.indexOf("\t")>-1 ? "\t" : (firstLine.split(";").length>firstLine.split(",").length ? ";" : ",");
+  var header=parseCSV(firstLine,delim)[0]||[];
+  var ti=-1, ai=-1, hs=header.map(function(h){ return h.trim().toLowerCase().replace(/[^a-z ]/g,"").trim(); });
+  ["title","book title","name"].forEach(function(k){ if(ti<0) ti=hs.indexOf(k); });
+  if(ti<0) hs.forEach(function(x,i){ if(ti<0 && x.indexOf("title")>-1 && x.indexOf("subtitle")<0) ti=i; });
+  hs.forEach(function(x,i){ if(ai<0 && (x.indexOf("author")>-1 || x==="creator" || x==="writer")) ai=i; });
+  var gi=-1, yi=-1, si=-1;
+  hs.forEach(function(x,i){ if(gi<0 && (x.indexOf("genre")>-1 || x.indexOf("categor")>-1)) gi=i; if(yi<0 && (x==="type"||x==="format"||x==="content type")) yi=i; if(si<0 && x==="series") si=i; });
+  if(ti>-1 && hs[ti]==="name" && ai<0) ti=-1; /* a "Name" column with no author column is a roster, not books */
+  if(ti<0 && header.length>=3){ var bad=[]; bad.notBooks=true; return bad; } /* a spreadsheet with no Title column is not a book list */
+  if(ti>-1){
+    parseCSV(text,delim).slice(1).forEach(function(r){
+      var t=(r[ti]||"").trim(); if(!t) return;
+      var b={t:t,a:ai>-1?cleanAuthor(r[ai]):""};
+      if(ai>-1){ var raw=String(r[ai]||"").split(/\s*;\s*/)[0].trim(); if(raw.indexOf(",")>-1) b.l=raw; }
+      if(gi>-1 && (r[gi]||"").trim()) b.g=r[gi].trim();
+      if(yi>-1 && (r[yi]||"").trim()) b.y=r[yi].trim();
+      if(si>-1){ var sv=(r[si]||"").trim(); if(sv && !/^[—–-]+$/.test(sv)) b.s=sv; }
+      out.push(b);
+    });
+  } else {
+    text.split(/\r?\n/).forEach(function(line){
+      line=line.trim(); if(!line) return;
+      var m=line.match(/^(.*)\s+by\s+([^]+)$/i) || line.match(/^(.*?)\s+[—–|-]\s+(.+)$/);
+      if(m) out.push({t:m[1].trim().replace(/^["“]|["”]$/g,""),a:m[2].trim()}); else out.push({t:line.replace(/^["“]|["”]$/g,""),a:""});
+    });
+  }
+  var seen={}; return out.filter(function(b){ var k=bookKey(b).toLowerCase(); if(seen[k]||!b.t) return false; seen[k]=1; return true; });
+}
+function loadBooks(list,keepPrev){
+  if(list.notBooks){ toast("That file has no Title column, so it doesn't look like a book list. Your shelves were not changed."); return; }
+  if(!list.length){ toast("No titles found. Try one book per line."); return; }
+  if(!keepPrev) S.prev=S.lib.filter(function(b){ return !b.rec; });
+  S.lib=list; S.seed=Math.floor(Math.random()*1e6); S.genres=null; S.q=""; S.hideSamples=false; save(); buildFilters(); render(); syncRestore(); toast(list.length+" books loaded");
+}
+function syncRestore(){ var r=$("#restore"); if(r) r.style.display=(Array.isArray(S.prev)&&S.prev.length)?"":"none"; }
+$("#restore").onclick=function(){ if(!Array.isArray(S.prev)||!S.prev.length) return; var cur0=S.lib.filter(function(b){ return !b.rec; }); loadBooks(S.prev,true); S.prev=cur0; save(); syncRestore(); toast("Previous book list restored ("+S.lib.length+" books)"); };
+$("#load").onclick=function(){ loadBooks(parseBooks($("#paste").value)); };
+$("#file").onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return;
+  var rd=new FileReader(); rd.onload=function(){ loadBooks(parseBooks(rd.result)); }; rd.readAsText(f); e.target.value=""; };
+$("#sample").onclick=function(){ loadBooks(SAMPLE.slice()); };
+$("#shuffle").onclick=function(){ S.seed=Math.floor(Math.random()*1e6); save(); render(); };
+
+/* ---------- controls ---------- */
+var themesEl=$("#themes");
+Object.keys(THEMES).forEach(function(k){
+  var b=document.createElement("button"); b.className="chip"; b.textContent=THEMES[k].name; b.dataset.k=k;
+  b.onclick=function(){ S.theme=k; save(); render(); syncChips(); };
+  themesEl.appendChild(b);
+});
+function syncChips(){ themesEl.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed",c.dataset.k===S.theme?"true":"false"); }); }
+$("#speed").value=S.speed; $("#light").value=S.light;
+$("#speed").oninput=function(e){ S.speed=+e.target.value; save(); kick(); };
+$("#light").oninput=function(e){ S.light=+e.target.value; document.documentElement.style.setProperty("--light",S.light/100); $("#dim").style.display=S.light>=100?"none":"block"; save(); };
+function togglePanel(open){
+  var p=$("#panel"), on=(open===undefined)?!p.classList.contains("open"):open;
+  p.classList.toggle("open",on); $("#gear").setAttribute("aria-expanded",on?"true":"false");
+}
+$("#gear").onclick=function(){ togglePanel(); };
+
+var wakeLock=null;
+function goFull(){
+  var el=document.documentElement;
+  try{ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }catch(e){}
+  try{ if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(l){ wakeLock=l; }).catch(function(){}); }catch(e){}
+}
+$("#saver").onclick=function(){ togglePanel(false); goFull(); document.body.classList.add("idle"); };
+
+/* idle hide */
+var idleT;
+function wake(){
+  document.body.classList.remove("idle"); clearTimeout(idleT);
+  idleT=setTimeout(function(){
+    if(!$("#panel").classList.contains("open") && !$("#card").classList.contains("open")) document.body.classList.add("idle");
+  },4500);
+}
+["pointermove","pointerdown","keydown"].forEach(function(ev){ window.addEventListener(ev,wake,{passive:true}); });
+window.addEventListener("keydown",function(e){
+  if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if(e.key==="Escape"){ closeCard(); togglePanel(false); }
+  else if(e.key==="f"||e.key==="F") goFull();
+  else if(e.key===" "){ e.preventDefault(); setUserPaused(!userPaused); }
+});
+function setUserPaused(v){ userPaused=v; kick(); $("#pausedPill").classList.toggle("on",v); toast(v?"Paused":"Scanning"); }
+$("#pausedPill").onclick=function(){ setUserPaused(false); };
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden && document.fullscreenElement && navigator.wakeLock){ try{ navigator.wakeLock.request("screen").then(function(l){ wakeLock=l; }).catch(function(){}); }catch(e){} }
+});
+
+/* dust motes */
+(function(){
+  var box=$("#motes");
+  for(var i=0;i<14;i++){ var m=document.createElement("div"); m.className="mote";
+    m.style.left=Math.round(Math.random()*100)+"vw"; m.style.top=Math.round(25+Math.random()*70)+"vh";
+    m.style.animationDuration=(14+Math.random()*18).toFixed(1)+"s"; m.style.animationDelay=(-Math.random()*20).toFixed(1)+"s";
+    var s=(2+Math.random()*3).toFixed(1)+"px"; m.style.width=s; m.style.height=s; box.appendChild(m); }
+})();
+
+var rs; window.addEventListener("resize",function(){ clearTimeout(rs); rs=setTimeout(render,300); });
+/* ---------- arrange and filter panel ---------- */
+var SORTS=[["random","Random"],["author","Author"],["title","Title"],["genre","Genre"],["series","Series"]];
+function buildFilters(){
+  if(S.genres && S.genres.some(function(g){ return BROAD.indexOf(g)<0; })){ S.genres=null; save(); }
+  var sorts=$("#sorts"); sorts.innerHTML="";
+  var hasG=S.lib.some(function(b){ return b.g&&!b.rec; }), hasY=S.lib.some(function(b){ return b.y; }), hasS=S.lib.some(function(b){ return b.s; });
+  SORTS.forEach(function(p){
+    var b=document.createElement("button"); b.className="chip"; b.textContent=p[1]; b.dataset.k=p[0];
+    var need=(p[0]==="genre"&&!hasG)||(p[0]==="series"&&!hasS);
+    if(need) b.classList.add("off");
+    b.setAttribute("aria-pressed",S.sort===p[0]?"true":"false");
+    b.onclick=function(){ if(need){ toast('Genre and Series need your spreadsheet. Scroll down, tap "Upload CSV or TXT" and choose your book list file (or paste its text, header row included).'); return; } S.sort=p[0]; save(); buildFilters(); render(); };
+    sorts.appendChild(b);
+  });
+  var hint="Random is the default, so every pass through the library is a surprise.";
+  if(S.sort!=="random") hint="Shelves run in order from top to bottom, with a label where each "+(S.sort==="genre"?"genre":S.sort==="series"?"series":"letter")+" begins.";
+  if(!hasG||!hasS) hint+=" Genre and Series are dimmed because this list came from titles only. Load your spreadsheet (Upload CSV or TXT below, or paste its text with the header row) to turn them on.";
+  $("#sortHint").textContent=hint;
+  var hs=$("#hideSamples"); hs.setAttribute("aria-pressed",S.hideSamples?"true":"false"); hs.classList.toggle("off",!hasY);
+  $("#q").value=S.q||"";
+  var counts={}; S.lib.forEach(function(b){ var g=groupOf(b); counts[g]=(counts[g]||0)+1; });
+  var names=Object.keys(counts).sort(function(a,b){ return cmpS(a,b); });
+  var box=$("#genreBox"); box.style.display=hasG?"":"none";
+  $("#gcount").textContent="("+names.length+")";
+  var gl=$("#glist"); gl.innerHTML="";
+  names.forEach(function(g){
+    var lab=document.createElement("label"), cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!S.genres||S.genres.indexOf(g)>-1; cb.dataset.g=g;
+    var sp=document.createElement("span"); sp.textContent=g; var em=document.createElement("em"); em.textContent=counts[g];
+    lab.appendChild(cb); lab.appendChild(sp); lab.appendChild(em); gl.appendChild(lab);
+  });
+}
+function readGenres(){
+  var all=[].slice.call($("#glist").querySelectorAll("input")), on=all.filter(function(c){ return c.checked; }).map(function(c){ return c.dataset.g; });
+  S.genres=on.length===all.length?null:on; save(); render();
+}
+$("#glist").addEventListener("change",readGenres);
+$("#gAll").onclick=function(){ [].slice.call($("#glist").querySelectorAll("input")).forEach(function(c){ c.checked=true; }); readGenres(); };
+$("#gNone").onclick=function(){ [].slice.call($("#glist").querySelectorAll("input")).forEach(function(c){ c.checked=false; }); S.genres=[]; save(); render(); };
+$("#hideSamples").onclick=function(){ if(!S.lib.some(function(b){ return b.y; })){ toast('Hiding samples needs your spreadsheet, which has a Type column. Tap "Upload CSV or TXT" and choose your book list file.'); return; } S.hideSamples=!S.hideSamples; this.setAttribute("aria-pressed",S.hideSamples?"true":"false"); save(); render(); };
+var qT; $("#q").addEventListener("input",function(e){ clearTimeout(qT); var v=e.target.value; qT=setTimeout(function(){ S.q=v; save(); render(); },300); });
+
+/* ---------- adding books: photos and messy lists (Claude reads them when this page is open in Claude) ---------- */
+var SAMPLEFN=null, IMGLIM=null, rvCtl=null, rvItems=[], rvMode="";
+function ownBooks(){ return S.lib.filter(function(b){ return !b.rec; }); }
+function isSampleLib(){ var o=ownBooks(); return o.length===SAMPLE.length && o.every(function(b,i){ return b.t===SAMPLE[i].t; }); }
+function genreList(){ return BROAD.filter(function(g){ return g!=="Unsorted"; }).join(" | "); }
+function copyFor(code){
+  return ({not_granted:"Claude wasn't allowed to help with this. You can still paste a list or upload a file.",
+    sampling_disabled:"Claude isn't available on this account right now. You can still paste a list or upload a file.",
+    rate_limited:"Too many requests just now. Wait a minute and try again.",
+    image_rejected:"That photo couldn't be read. Try a different one (a JPG or PNG works best).",
+    session_expired:"Please sign in to Claude again and retry.",
+    prompt_too_large:"That list is too long to read at once. Paste it in smaller pieces.",
+    refused:"Claude couldn't use that input. Try a different photo or list."})[code]
+    || "Claude's answer didn't come through. Try again, or try a closer photo or a smaller list.";
+}
+function rvBusy(title,msg){
+  $("#rvT").textContent=title; $("#rvS").textContent=msg; $("#rvL").innerHTML=""; $("#rvAdd").style.display="none"; $("#rvAll").style.display="none"; $("#rvNone").style.display="none";
+  $("#rvX").textContent="Cancel"; $("#rv").classList.add("open");
+}
+function rvClose(){ if(rvCtl){ try{ rvCtl.abort(); }catch(e){} rvCtl=null; } $("#rv").classList.remove("open"); }
+function rvCount(){ var n=rvItems.filter(function(x){ return x.keep && x.t.trim(); }).length; $("#rvAdd").textContent="Add "+n+" book"+(n===1?"":"s"); $("#rvAdd").disabled=!n; }
+function rvShow(title,note,items){
+  rvItems=items; $("#rvT").textContent=title; $("#rvS").textContent=note;
+  var L=$("#rvL"); L.innerHTML="";
+  items.forEach(function(it){
+    var row=document.createElement("div"); row.className="rvr";
+    var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!it.keep; cb.setAttribute("aria-label","Include this book"); cb.onchange=function(){ it.keep=cb.checked; rvCount(); };
+    var t=document.createElement("input"); t.type="text"; t.value=it.t; t.setAttribute("aria-label","Title"); t.oninput=function(){ it.t=t.value; rvCount(); };
+    var a=document.createElement("input"); a.type="text"; a.value=it.a||""; a.placeholder="Author"; a.setAttribute("aria-label","Author"); a.oninput=function(){ it.a=a.value; };
+    row.appendChild(cb); row.appendChild(t); row.appendChild(a);
+    var tag=it.dup?"already in your list":(it.c==="low"?"not sure":""); if(tag){ var em=document.createElement("em"); em.textContent=tag; row.appendChild(em); }
+    L.appendChild(row);
+  });
+  ["rvAdd","rvAll","rvNone"].forEach(function(id){ $("#"+id).style.display=""; });
+  $("#rvX").textContent="Cancel"; rvCount(); $("#rv").classList.add("open");
+}
+function rvError(msg){
+  rvCtl=null; $("#rvT").textContent="That didn't work"; $("#rvS").textContent=msg; $("#rvL").innerHTML="";
+  ["rvAdd","rvAll","rvNone"].forEach(function(id){ $("#"+id).style.display="none"; }); $("#rvX").textContent="Close"; $("#rv").classList.add("open");
+}
+function normItems(arr){
+  if(!Array.isArray(arr)) arr=[];
+  var base=isSampleLib()?[]:ownBooks(), have={}, seen={}, out=[];
+  base.forEach(function(b){ have[nk(shorten(b.t))]=1; });
+  arr.forEach(function(x){
+    if(!x||typeof x!=="object") return;
+    var t=String(x.t||x.title||"").replace(/\s+/g," ").trim().slice(0,200); if(!t) return;
+    var k=nk(shorten(t)); if(!k||seen[k]) return; seen[k]=1;
+    var g=String(x.g||"").trim(); if(BROAD.indexOf(g)<0||g==="Unsorted") g="";
+    var s=String(x.s||"").trim().slice(0,120), c=String(x.c||"high").toLowerCase();
+    out.push({t:t,a:cleanAuthor(String(x.a||x.author||"").slice(0,120)),g:g,s:s,c:c,dup:!!have[k],keep:!have[k]&&c!=="low"});
+  });
+  return out;
+}
+function rvCommit(){
+  var base=isSampleLib()?[]:ownBooks(), seen={}, add=[];
+  base.forEach(function(b){ seen[nk(shorten(b.t))]=1; });
+  rvItems.forEach(function(x){
+    if(!x.keep||!x.t.trim()) return; var k=nk(shorten(x.t)); if(!k||seen[k]) return; seen[k]=1;
+    var b={t:x.t.trim(),a:cleanAuthor(x.a||"")}; if(x.g) b.g=x.g; if(x.s) b.s=x.s; add.push(b);
+  });
+  if(!add.length){ toast("Nothing new to add."); return; }
+  var wasSample=isSampleLib(); rvClose(); loadBooks(base.concat(add));
+  toast(add.length+" book"+(add.length===1?"":"s")+" "+(wasSample?"now on your shelves":"added")+(wasSample?"":". Tap Undo in Your books to take them back."));
+}
+$("#rvAdd").onclick=rvCommit; $("#rvX").onclick=rvClose;
+$("#rvAll").onclick=function(){ rvItems.forEach(function(x){ if(!x.dup) x.keep=true; }); rvShow($("#rvT").textContent,$("#rvS").textContent,rvItems); };
+$("#rvNone").onclick=function(){ rvItems.forEach(function(x){ x.keep=false; }); rvShow($("#rvT").textContent,$("#rvS").textContent,rvItems); };
+$("#rv").addEventListener("click",function(e){ if(e.target.id==="rv") rvClose(); });
+$("#addPaste").onclick=function(){
+  var l=parseBooks($("#paste").value); if(l.notBooks||!l.length){ toast("No titles found. Try one book per line, or use Clean up a messy list."); return; }
+  rvShow("Check your list","Untick anything that doesn't belong. These will be added to your current books.",normItems(l.map(function(b){ return {t:b.t,a:b.a,g:b.g?broadGenre(b.g):"",s:b.s||"",c:"high"}; })));
+};
+function jsonPrompt(intro){
+  return intro+"\nFor every book give these fields: \"t\" the title; \"a\" the author as First Last (empty string if you are not sure); \"s\" the series name if there is an obvious one, else an empty string; \"g\" the genre, exactly one of: "+genreList()+"; \"c\" your confidence that the title is right: \"high\", \"medium\" or \"low\".\nReply with only a JSON array, for example: [{\"t\":\"Dune\",\"a\":\"Frank Herbert\",\"s\":\"Dune\",\"g\":\"Science Fiction\",\"c\":\"high\"}]. If there are no books, reply with [].";
+}
+$("#photo").onchange=function(e){
+  var files=[].slice.call(e.target.files||[]); e.target.value=""; if(!files.length||!SAMPLEFN) return;
+  var max=(IMGLIM&&IMGLIM.maxCount)||4; if(files.length>max){ files=files.slice(0,max); toast("Using the first "+max+" photos."); }
+  rvBusy("Reading your photo"+(files.length>1?"s":""),"Claude is reading the spines. This can take up to a minute.");
+  var ctl=new AbortController(); rvCtl=ctl;
+  SAMPLEFN.json(jsonPrompt("The attached photos show a person's books: shelves of physical books (read each spine), book covers, or a screenshot or photo of a list of titles. List every book you can identify.\nRules: only include a book if you can read enough of its title to be sure; never guess or invent; skip anything unreadable. Give the author only if it is printed or you are confident who wrote that exact book. List a book once even if it appears twice. Keep the order the books appear."),
+    {images:files,signal:ctl.signal,modelTier:"default"}).then(function(arr){
+      if(rvCtl!==ctl) return; rvCtl=null; var items=normItems(arr);
+      if(!items.length){ rvError("Claude couldn't read any titles in that photo. Try standing closer, one shelf at a time, in good light."); return; }
+      rvShow("Books Claude found",items.length+" found. Fix any titles that are wrong and untick anything that isn't a book. Ones marked “not sure” start unticked.",items);
+    },function(err){ if(rvCtl!==ctl) return; if(err&&err.code==="cancelled") return; rvError(copyFor(err&&err.code)); });
+};
+$("#tidyBtn").onclick=function(){
+  var text=$("#paste").value.trim(); if(!text){ toast("Paste your list into the box first, then tap this."); return; }
+  if(!SAMPLEFN){ toast("This needs the page opened in Claude."); return; }
+  var lines=text.split(/\r?\n/), chunks=[], cur="";
+  lines.forEach(function(ln){ if(cur.length+ln.length>7000 && cur){ chunks.push(cur); cur=""; } cur+=ln+"\n"; }); if(cur.trim()) chunks.push(cur);
+  var ctl=new AbortController(), all=[], i=0; rvCtl=ctl;
+  rvBusy("Cleaning up your list","Starting…");
+  (function next(){
+    if(rvCtl!==ctl) return;
+    if(i>=chunks.length){ rvCtl=null; var items=normItems(all);
+      if(!items.length){ rvError("Claude didn't find any books in that text."); return; }
+      rvShow("Books Claude found",items.length+" books found. Genres were filled in by Claude, so fix anything that looks off. These will be added to your current books.",items); return; }
+    $("#rvS").textContent="Reading part "+(i+1)+" of "+chunks.length+"… this can take a minute each.";
+    SAMPLEFN.json(jsonPrompt("Below is text a person copied from a website, app, spreadsheet or email that lists their books. It may be messy: extra words, dates, prices, buttons, repeated lines. Extract each book that is actually in the text. Do not add books that are not in the text, and ignore anything that is not a book.")+"\n\nTEXT:\n"+chunks[i],{signal:ctl.signal,modelTier:"quick"}).then(function(arr){
+      if(rvCtl!==ctl) return; if(Array.isArray(arr)) all=all.concat(arr); i++; next();
+    },function(err){ if(rvCtl!==ctl) return; if(err&&err.code==="cancelled") return; rvError(copyFor(err&&err.code)); });
+  })();
+};
+(function(){
+  function off(){ var h=$("#aiOff"); if(h) h.style.display=""; }
+  try{
+    if(!window.claude||!window.claude.use){ off(); return; }
+    window.claude.use("sample").then(function(fn){
+      if(!fn){ off(); return; }
+      SAMPLEFN=fn; $("#tidyBtn").style.display="";
+      var p; try{ p=fn.limits(); }catch(e){ p=null; }
+      Promise.resolve(p).catch(function(){ return null; }).then(function(l){
+        IMGLIM=(l&&l.images)||null;
+        if(IMGLIM){ $("#photoBox").style.display=""; try{ $("#photo").accept=IMGLIM.mediaTypes.join(","); }catch(e){} }
+      });
+    },off);
+  }catch(e){ off(); }
+})();
+
+/* ---------- suggestions switch ---------- */
+function syncRec(){
+  var on=!!S.recs, t=$("#recToggle"); t.setAttribute("aria-pressed",on?"true":"false"); t.textContent=on?"Suggestions are on":"Add suggested books";
+  $("#recMore").style.display=on?"":"none"; $("#recOpts").style.display=on?"flex":"none";
+  [].forEach.call($("#recOpts").querySelectorAll("[data-n]"),function(c){ c.setAttribute("aria-pressed",(+c.dataset.n===(S.recN||50))?"true":"false"); });
+  $("#recMark").setAttribute("aria-pressed",S.recMark!==false?"true":"false");
+  document.body.classList.toggle("nomark",S.recMark===false);
+  $("#recHint").textContent=on?(recCount+" suggested books are mixed in among yours. Tap one to see why it was picked. They come from a built-in list of about 500 well-known books, matched to the genres and authors you already have, and none are books you own."):"Mixes in about 50 books you don't own yet, chosen to match the genres and authors on your shelves, plus a few from outside your usual reading. Your own books always stay.";
+}
+$("#recToggle").onclick=function(){ S.recs=!S.recs; if(S.recs) S.recSeed=Math.floor(Math.random()*1e6)+1; save(); render(); buildFilters(); toast(S.recs?(recCount+" suggested books added to your shelves"):"Suggestions removed"); };
+$("#recMore").onclick=function(){ S.recSeed=Math.floor(Math.random()*1e6)+1; save(); render(); buildFilters(); toast("New suggestions"); };
+[].forEach.call($("#recOpts").querySelectorAll("[data-n]"),function(c){ c.onclick=function(){ S.recN=+c.dataset.n; save(); render(); buildFilters(); }; });
+$("#recMark").onclick=function(){ S.recMark=!(S.recMark!==false); save(); syncRec(); };
+syncChips(); buildFilters(); render(); syncRestore(); wake(); kick();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
