@@ -229,6 +229,10 @@ textarea{ width:100%; height:88px; resize:vertical; background:rgba(0,0,0,.35); 
 #card.open{ display:flex; }
 .cardbox{ display:flex; gap:28px; align-items:center; max-width:min(820px,100%); max-height:100%; overflow:auto; background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:16px; padding:26px; animation: pop .35s cubic-bezier(.2,.8,.2,1); }
 @keyframes pop{ from{ transform:translateY(24px) scale(.96); opacity:0; } to{ transform:none; opacity:1; } }
+.teaser{ margin:12px 0 4px; max-width:44ch; font-size:14.5px; line-height:1.6; opacity:.95; }
+.teaser[hidden]{ display:none; }
+.teaser.load{ opacity:.55; font-style:italic; }
+.tsrc{ display:block; margin:5px 0 10px; font-size:11px; color:var(--ui-dim); font-style:normal; }
 .cover{ position:relative; flex:none; width:min(230px,36vw); aspect-ratio:2/3; border-radius:3px 9px 9px 3px; padding:12px; box-shadow: 8px 10px 26px rgba(0,0,0,.6), inset 5px 0 8px rgba(0,0,0,.35); }
 .frame{ height:100%; border:2px solid currentColor; outline:1px solid currentColor; outline-offset:-7px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; text-align:center; padding:22px 12px; }
 .ct{ font-size:clamp(17px,2.6vw,26px); line-height:1.15; font-weight:var(--fw,700); }
@@ -303,7 +307,7 @@ body.nomark .lb .rc{ display:none; }
     <p class="hint" id="recHint"></p>
     <h2>Show</h2>
     <input id="q" type="search" placeholder="Find a title, author or series" autocomplete="off">
-    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button></div>
+    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button><button class="chip" id="teaserToggle" aria-pressed="true">Book teasers</button></div>
     <details id="genreBox"><summary>Genres <span id="gcount"></span></summary>
       <div class="row2"><button class="btn" id="gAll">Show all</button><button class="btn" id="gNone">Hide all</button></div>
       <div id="glist"></div></details>
@@ -347,6 +351,7 @@ body.nomark .lb .rc{ display:none; }
     <div class="info">
       <h3 id="cTitle"></h3>
       <p class="by" id="cAuthor"></p>
+      <p class="teaser" id="cTeaser" hidden></p>
       <div class="row2" style="margin-top:0">
         <button class="btn primary" id="cNext"></button>
         <a class="btn" id="cLook" target="_blank" rel="noopener noreferrer">Find in Kindle Store</a>
@@ -1608,7 +1613,7 @@ function wispFly(){
 
 /* ---------- state ---------- */
 var KEY="infinity-library-v1";
-var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true };
+var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true };
 try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&typeof saved==="object"){ for(var k in saved){ S[k]=saved[k]; } } }catch(e){}
 if(!Array.isArray(S.lib)||!S.lib.length) S.lib=SAMPLE.slice();
 if(S.theme==="loc") S.theme="classic";
@@ -1741,6 +1746,66 @@ function coverHTML(b){
   var sp=locSpec(pulledIdx), ts=sp.tex==="cloth"?"120px":"200px";
   return '<div class="cover" style="background-color:'+sp.col+';background-image:var(--tx-'+sp.tex+');background-size:'+ts+';background-blend-mode:multiply;color:'+sp.cov+';font-family:'+sp.tyf+';font-weight:'+sp.tyw+'"><div class="frame"><div class="ct">'+esc(b.t)+'</div><div class="orn">✦</div><div class="ca">'+esc(b.a||"")+'</div></div></div>';
 }
+
+/* ---------- book teasers: a short description when you pull a book off the shelf ---------- */
+var TEASE_KEY="bookendless-teasers-v1", teaseCache={};
+try{ teaseCache=JSON.parse(localStorage.getItem(TEASE_KEY)||"{}")||{}; }catch(e){ teaseCache={}; }
+function saveTease(){ try{ var ks=Object.keys(teaseCache); if(ks.length>700){ ks.slice(0,ks.length-500).forEach(function(k){ delete teaseCache[k]; }); } localStorage.setItem(TEASE_KEY,JSON.stringify(teaseCache)); }catch(e){} }
+function plainText(h){ try{ var d=new DOMParser().parseFromString(String(h).replace(/<\s*br\s*\/?>/gi," ").replace(/<\/p>/gi," "),"text/html"); return (d.body.textContent||"").replace(/\s+/g," ").trim(); }catch(e){ return String(h).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim(); } }
+function trimTease(t){
+  t=plainText(t).replace(/^(\*+|#+)\s*/,"");
+  if(t.length<50) return "";
+  var parts=t.match(/[^.!?]+[.!?]+["')\]]*\s*/g)||[t], out="";
+  for(var i=0;i<parts.length;i++){ if((out+parts[i]).length>330 && out) break; out+=parts[i]; if(out.length>=190) break; }
+  out=out.trim();
+  if(out.length>360){ out=out.slice(0,340).replace(/\s+\S*$/,"")+"…"; }
+  return out;
+}
+function fetchJSON(url,ms){
+  var ctl=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },ms||7000);
+  return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){ clearTimeout(to); if(!r.ok) throw new Error("http"); return r.json(); },function(e){ clearTimeout(to); throw e; });
+}
+function teaseFromGoogle(title,author){
+  var q='intitle:"'+title+'"'+(author?'+inauthor:"'+author+'"':"");
+  return fetchJSON("https://www.googleapis.com/books/v1/volumes?q="+encodeURIComponent(q).replace(/%2B/g,"+")+"&maxResults=6&printType=books&langRestrict=en&fields=items(volumeInfo(title,authors,description))").then(function(j){
+    var want=nk(title), best="";
+    (j.items||[]).some(function(it){ var v=it.volumeInfo||{}; if(!v.description) return false;
+      var tt=nk(v.title); if(tt.indexOf(want)<0 && want.indexOf(tt)<0) return false;
+      var t=trimTease(v.description); if(t){ best=t; return true; } return false; });
+    return best?{t:best,s:"Google Books"}:null;
+  });
+}
+function teaseFromOpenLib(title,author){
+  return fetchJSON("https://openlibrary.org/search.json?limit=3&fields=key,title&title="+encodeURIComponent(title)+(author?"&author="+encodeURIComponent(author):"")).then(function(j){
+    var want=nk(title), d=(j.docs||[]).filter(function(x){ var tt=nk(x.title); return tt.indexOf(want)>=0 || want.indexOf(tt)>=0; })[0];
+    if(!d||!d.key) return null;
+    return fetchJSON("https://openlibrary.org"+d.key+".json").then(function(w){
+      var raw=w.description; if(raw&&raw.value) raw=raw.value; var t=raw?trimTease(raw):"";
+      return t?{t:t,s:"Open Library"}:null;
+    });
+  });
+}
+function lookupTease(b){
+  var title=shorten(b.t), author=String(b.a||"").split(/[,;&]| and /)[0].trim();
+  var key=nk(title)+"|"+nk(author), hit=teaseCache[key], WEEK=6048e5;
+  if(hit && (hit.t || Date.now()-hit.d<WEEK)) return Promise.resolve(hit.t?hit:null);
+  return teaseFromGoogle(title,author).catch(function(){ return null; }).then(function(r){
+    return r || teaseFromOpenLib(title,author).catch(function(){ return null; });
+  }).then(function(r){ teaseCache[key]=r?{t:r.t,s:r.s,d:Date.now()}:{t:"",d:Date.now()}; saveTease(); return r; });
+}
+function showTease(b,i){
+  var el=$("#cTeaser"); el.hidden=true; el.className="teaser"; el.textContent="";
+  if(S.teasers===false) return;
+  var key=nk(shorten(b.t))+"|"+nk(String(b.a||"").split(/[,;&]| and /)[0].trim()), hit=teaseCache[key];
+  function paint(r){ if(pulledIdx!==i) return; el.className="teaser"; el.textContent=""; if(!r){ el.hidden=true; return; }
+    el.appendChild(document.createTextNode(r.t)); var s=document.createElement("span"); s.className="tsrc"; s.textContent="Description from "+r.s; el.appendChild(s); el.hidden=false; }
+  if(hit && hit.t){ paint(hit); return; }
+  if(hit && !hit.t && Date.now()-hit.d<6048e5) return;
+  el.textContent="Looking up a teaser…"; el.className="teaser load"; el.hidden=false;
+  lookupTease(b).then(paint,function(){ paint(null); });
+}
+$("#teaserToggle").onclick=function(){ S.teasers=!(S.teasers!==false); save(); $("#teaserToggle").setAttribute("aria-pressed",S.teasers!==false?"true":"false"); };
+$("#teaserToggle").setAttribute("aria-pressed",S.teasers!==false?"true":"false");
 function openCard(i,el){
   var b=S.lib[i]; if(!b) return;
   if(pulledEl&&pulledEl!==el) pulledEl.classList.remove("pulled");
@@ -1755,6 +1820,7 @@ function openCard(i,el){
     $("#cLook").href="https://www.amazon.com/s?k="+encodeURIComponent((b.t+" "+(b.a||"")).trim())+"&i=digital-text";
     if(S.theme==="wizard"&&!REDUCED){ var cv=$("#coverWrap .cover"); if(cv) for(var q=0;q<14;q++){ var sk=document.createElement("i"); sk.className="spk"; sk.style.left=(-8+Math.random()*116).toFixed(0)+"%"; sk.style.top=(5+Math.random()*95).toFixed(0)+"%"; sk.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s"; cv.appendChild(sk); } }
     $("#card").classList.add("open"); $("#cBack").focus({preventScroll:true});
+    showTease(b,i);
   },320);
 }
 function closeCard(){
