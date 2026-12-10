@@ -298,6 +298,9 @@ body.nomark .lb .rc{ display:none; }
     <h2>Scan speed and light</h2>
     <label class="s">Speed <input id="speed" type="range" min="4" max="90" step="1"></label>
     <label class="s">Light <input id="light" type="range" min="25" max="100" step="1"></label>
+    <h2>Shelves on screen</h2>
+    <div class="chips" id="rowOpts"><button class="chip" data-r="0" aria-pressed="true">Auto</button><button class="chip" data-r="2" aria-pressed="false">2</button><button class="chip" data-r="3" aria-pressed="false">3</button><button class="chip" data-r="4" aria-pressed="false">4</button><button class="chip" data-r="5" aria-pressed="false">5</button><button class="chip" data-r="6" aria-pressed="false">6</button><button class="chip" data-r="8" aria-pressed="false">8</button></div>
+    <p class="hint">Fewer shelves make the books bigger. More shelves make them smaller, which suits a very large TV.</p>
     <h2>Arrange the shelves</h2>
     <div class="chips" id="sorts"></div>
     <p class="hint" id="sortHint">Random is the default, so every pass through the library is a surprise.</p>
@@ -807,8 +810,8 @@ function woodURL(theme,v,tw){
 }
 function shelfRender(shelves,tiers,vw,idx,base,n){
   var T=SK[S.theme]; ensureTex(S.theme); specCache={}; TLC={}; TLFONT="";
-  var LP=Math.round(Math.max(22,Math.min(44,tierH*T.lp))), F=Math.round(LP*0.68), SS=LP-F, BB=F+Math.round(SS*0.5);
-  LH={maxH:(tierH-LP-12)*0.96};
+  var LP=Math.round(Math.max(22,Math.min(44,REFH*T.lp))), F=Math.round(LP*0.68), SS=LP-F, BB=F+Math.round(SS*0.5);
+  LH={maxH:(REFH-LP-12)*0.96};
   for(var t=0;t<tiers;t++){
     var r=rng(S.seed+97*(t+1));
     var list;
@@ -828,17 +831,17 @@ function shelfRender(shelves,tiers,vw,idx,base,n){
     tier.innerHTML='<div class="rowx"><div class="back"></div><div class="floor"></div><div class="stop"></div><div class="bk"></div><div class="dent"></div><div class="sf"></div></div>';
     shelves.appendChild(tier);
     var row=tier.firstChild, bk=row.querySelector(".bk"), cw1=sq.w;
-    var reps=Math.max(1,Math.ceil(vw*1.05/cw1)), raw=cw1*reps;
+    var reps=Math.max(1,Math.ceil((vw/KS)*1.05/cw1)), raw=cw1*reps;
     var kt=Math.max(1,Math.round(raw/1024)), twi=Math.ceil(raw/kt), cw=kt*twi, rem=cw-raw;
     var tw=twi;
     ts.setProperty("--wood",woodURL(S.theme,wv,tw));
     row.style.setProperty("--tw",(cw/kt)+"px"); row.style.setProperty("--dp",((cw/kt)/Math.max(1,Math.round((cw/kt)/16)))+"px");
     var h="";
     for(var a=0;a<reps*2;a++){ h+='<div class="cp" style="--zb:'+(60000-a*3000)+'">'+seq+'</div>'; if((a+1)%reps===0 && rem>0) h+='<div class="gp" style="width:'+rem+'px"></div>'; }
-    bk.innerHTML=h; row.style.width=(cw*2)+"px";
+    bk.innerHTML=h; row.style.width=(cw*2)+"px"; row.style.height=REFH+"px"; row.style.bottom="auto"; row.style.transformOrigin="0 0";
     var o={row:row,cw:cw,x:-r()*cw,tier:tier,f:1};
     /* hand the steady scan to the browser's compositor so it glides even when the page is busy */
-    o.dur=cw*1000; o.anim=null; row.style.transform="translate3d("+o.x.toFixed(2)+"px,0,0)";
+    o.dur=cw*1000; o.anim=null; row.style.transform=rtf(o.x);
     rows.push(o);
   }
 }
@@ -852,27 +855,28 @@ function applyTheme(){
   document.body.dataset.skin=S.theme;
   $("#splashTag").textContent=th.name+" · "+th.tag;
 }
-var rows=[], tierH=300, fontsReady={};
+var rows=[], tierH=300, fontsReady={}, REFH=300, KS=1;
+function rtf(x){ return "scale("+KS+") translate3d("+x.toFixed(2)+"px,0,0)"; }
 var WAAPI=!!(Element.prototype.animate), steady=0;
 /* Steady gliding is handed to the browser's compositor (smooth on weak boards). Anything hands-on
    (touch, drag, wheel, keys, slowing or speeding up) takes the shelves back into plain script control. */
 function rowX(o){
   var x=o.x;
-  try{ var tf=getComputedStyle(o.row).transform; if(tf&&tf!=="none"){ var M=window.DOMMatrix||window.WebKitCSSMatrix; var m=new M(tf); if(isFinite(m.m41)) x=m.m41; } }catch(e){}
+  try{ var tf=getComputedStyle(o.row).transform; if(tf&&tf!=="none"){ var M=window.DOMMatrix||window.WebKitCSSMatrix; var m=new M(tf); if(isFinite(m.m41)) x=m.m41/KS; } }catch(e){}
   return x;
 }
 function detach(){
   for(var k=0;k<rows.length;k++){ var o=rows[k]; if(!o.anim) continue;
     var x=rowX(o); try{ o.anim.cancel(); }catch(e){} o.anim=null;
     if(!isFinite(x)) x=0; while(x<=-o.cw) x+=o.cw; while(x>0) x-=o.cw; o.x=x;
-    o.row.style.transform="translate3d("+x.toFixed(2)+"px,0,0)"; }
+    o.row.style.transform=rtf(x); }
   steady=0;
 }
 function attach(rate){
   if(!WAAPI) return false;
   try{ for(var k=0;k<rows.length;k++){ var o=rows[k]; if(o.anim) continue;
-    o.anim=o.row.animate([{transform:"translate3d(0,0,0)"},{transform:"translate3d("+(-o.cw)+"px,0,0)"}],{duration:o.dur,iterations:Infinity,easing:"linear"});
-    o.anim.currentTime=(-o.x/o.cw)*o.dur; o.anim.playbackRate=rate*o.f; }
+    o.anim=o.row.animate([{transform:"scale("+KS+") translate3d(0,0,0)"},{transform:"scale("+KS+") translate3d("+(-o.cw)+"px,0,0)"}],{duration:o.dur,iterations:Infinity,easing:"linear"});
+    o.anim.currentTime=(-o.x/o.cw)*o.dur; o.anim.playbackRate=rate*o.f/KS; }
     return true;
   }catch(e){ detach(); WAAPI=false; return false; }
 }
@@ -1548,8 +1552,8 @@ function render(){
     Promise.all(T.fonts.map(function(q){ return document.fonts.load(LTY[q].w+" 16px "+LTY[q].f); }).concat([document.fonts.load("700 12px 'Courier Prime'"),document.fonts.load("700 12px 'Caveat'")])).then(function(){ if(S.theme===k0) render(); },function(){});
   }
   var vw=window.innerWidth, vh=window.innerHeight; lastW=vw; lastH=vh;
-  var vis=Math.max(2,Math.round(vh/(vw<700?250:310)));
-  tierH=vh/vis; var tiers=vis+2; scrollY=0; shownY=null;
+  var vis=Math.max(2,Math.round(vh/(vw<700?250:310))); if(S.rows>=2 && S.rows<=12) vis=Math.round(S.rows);
+  tierH=vh/vis; KS=tierH/REFH; var tiers=vis+2; scrollY=0; shownY=null;
   var shelves=$("#shelves"); rows.forEach(function(o){ if(o.anim) try{ o.anim.cancel(); }catch(e){} }); shelves.innerHTML=""; rows=[];
   var idx=visibleIdx(), empty=false;
   if(!idx.length){ idx=S.lib.map(function(_,i){ return i; }); empty=true; toast("Nothing matches those filters, so showing everything."); }
@@ -1613,7 +1617,7 @@ function wispFly(){
 
 /* ---------- state ---------- */
 var KEY="infinity-library-v1";
-var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true };
+var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true, rows:0 };
 try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&typeof saved==="object"){ for(var k in saved){ S[k]=saved[k]; } } }catch(e){}
 if(!Array.isArray(S.lib)||!S.lib.length) S.lib=SAMPLE.slice();
 if(S.theme==="loc") S.theme="classic";
@@ -1637,7 +1641,7 @@ var paused=false, userPaused=false, cur=0, last=0;
 var drag=null, vx=0, vy=0, resumeAt=0, scrollY=0, shownY=null, suppress=false;
 function panX(dx){ for(var k=0;k<rows.length;k++){ var o=rows[k];
   if(o.anim) detach();
-  o.x+=dx; while(o.x<=-o.cw) o.x+=o.cw; while(o.x>0) o.x-=o.cw; o.row.style.transform="translate3d("+o.x.toFixed(2)+"px,0,0)"; } }
+  o.x+=dx/KS; while(o.x<=-o.cw) o.x+=o.cw; while(o.x>0) o.x-=o.cw; o.row.style.transform=rtf(o.x); } }
 function layoutTiers(){
   var N=rows.length, R=N*tierH; if(!N) return;
   scrollY=((scrollY%R)+R)%R;
@@ -1671,9 +1675,9 @@ function tick(ts){
   } else if(!gliding) steady=0;
   if(!gliding && cur>0.05){
     for(var k=0;k<rows.length;k++){
-      var o=rows[k]; if(!isFinite(o.x)) o.x=0; o.x-=cur*dt;
+      var o=rows[k]; if(!isFinite(o.x)) o.x=0; o.x-=cur*dt/KS;
       if(o.x<=-o.cw) o.x+=o.cw;
-      o.row.style.transform="translate3d("+o.x.toFixed(2)+"px,0,0)";
+      o.row.style.transform=rtf(o.x);
     }
   }
   if(!drag && (Math.abs(vx)>2 || Math.abs(vy)>2)){
@@ -1911,6 +1915,9 @@ Object.keys(THEMES).forEach(function(k){
 function syncChips(){ themesEl.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed",c.dataset.k===S.theme?"true":"false"); }); }
 $("#speed").value=S.speed; $("#light").value=S.light;
 $("#speed").oninput=function(e){ S.speed=+e.target.value; save(); kick(); };
+function syncRows(){ [].forEach.call($("#rowOpts").querySelectorAll("[data-r]"),function(c){ c.setAttribute("aria-pressed",(+c.dataset.r===(S.rows||0))?"true":"false"); }); }
+[].forEach.call($("#rowOpts").querySelectorAll("[data-r]"),function(c){ c.onclick=function(){ S.rows=+c.dataset.r; save(); syncRows(); render(); }; });
+syncRows();
 $("#light").oninput=function(e){ S.light=+e.target.value; document.documentElement.style.setProperty("--light",S.light/100); $("#dim").style.display=S.light>=100?"none":"block"; save(); };
 function togglePanel(open){
   var p=$("#panel"), on=(open===undefined)?!p.classList.contains("open"):open;
@@ -1938,6 +1945,15 @@ function wake(){
     if(!$("#panel").classList.contains("open") && !$("#card").classList.contains("open")) document.body.classList.add("idle");
   },4500);
 }
+/* first tap while the controls are hidden only wakes them; it must not pull a book off the shelf */
+var wokeByTap=false, wokeT;
+window.addEventListener("pointerdown",function(e){
+  wokeByTap=document.body.classList.contains("idle") && !$("#card").classList.contains("open") && !$("#panel").classList.contains("open");
+  clearTimeout(wokeT); if(wokeByTap) wokeT=setTimeout(function(){ wokeByTap=false; },900);
+},true);
+document.addEventListener("click",function(e){
+  if(wokeByTap){ wokeByTap=false; clearTimeout(wokeT); if(e.target && e.target.closest && e.target.closest("#ui")) return; e.stopImmediatePropagation(); e.preventDefault(); }
+},true);
 ["pointermove","pointerdown","keydown"].forEach(function(ev){ window.addEventListener(ev,wake,{passive:true}); });
 window.addEventListener("keydown",function(e){
   if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return;
