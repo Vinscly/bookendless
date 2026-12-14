@@ -217,6 +217,13 @@ body.lite .mote{ display:none !important; }
 body.lite #panel, body.lite #card, body.lite #rv{ backdrop-filter:none !important; }
 body.lite #panel{ background:rgba(16,13,20,.96); }
 body.lite[data-skin="wizard"] .tier::after{ animation:none !important; }
+body.lite #magic{ display:none !important; }
+body.lite .lb{ background-image:none !important; box-shadow:none; transition:none; }
+body.lite .lb::after{ display:none; }
+body.lite .lb .tt{ -webkit-mask-image:none; mask-image:none; }
+body.lite .lb .lab, body.lite .lb .plab, body.lite .lb .cn{ background-image:none !important; box-shadow:none; }
+body.lite .rowx .be{ box-shadow:none; }
+body.lite .rowx .be::after{ display:none; }
 #panel h2{ font-size:14px; margin:16px 0 8px; font-weight:600; color:var(--ui-fg); }
 #panel h2:first-child{ margin-top:0; }
 .chips{ display:flex; flex-wrap:wrap; gap:6px; }
@@ -1569,18 +1576,22 @@ function applyRecs(){
   var own=S.lib.filter(function(b){ return !b.rec; }); S.lib=own; recCount=0;
   if(S.recs){ var rc=pickRecs(own,S.recN||50,S.recSeed||1); recCount=rc.length; S.lib=own.concat(rc); }
 }
-var lastW=0, lastH=0;
+var lastW=0, lastH=0, softT;
+/* on slow screens, show the button press and a message first, then rebuild the shelves */
+function softRender(){ if(!liteOn()){ render(); return; } toast("Rebuilding the shelves… this can take a few seconds."); clearTimeout(softT); softT=setTimeout(render,120); }
 function render(){
   applyRecs();
   applyTheme();
   var T=SK[S.theme];
   if(!fontsReady[S.theme] && document.fonts && document.fonts.load){
     var k0=S.theme; fontsReady[k0]=true;
-    Promise.all(T.fonts.map(function(q){ return document.fonts.load(LTY[q].w+" 16px "+LTY[q].f); }).concat([document.fonts.load("700 12px 'Courier Prime'"),document.fonts.load("700 12px 'Caveat'")])).then(function(){ if(S.theme===k0) render(); },function(){});
+    var fp=Promise.all(T.fonts.map(function(q){ return document.fonts.load(LTY[q].w+" 16px "+LTY[q].f); }).concat([document.fonts.load("700 12px 'Courier Prime'"),document.fonts.load("700 12px 'Caveat'")]));
+    if(liteOn()){ var fdone=false, fgo=function(){ if(fdone) return; fdone=true; if(S.theme===k0) render(); }; fp.then(fgo,fgo); setTimeout(fgo,1500); return; }
+    fp.then(function(){ if(S.theme===k0) render(); },function(){});
   }
   var vw=window.innerWidth, vh=window.innerHeight; lastW=vw; lastH=vh;
-  var vis=Math.max(2,Math.round(vh/(vw<700?250:310))); if(S.rows>=2 && S.rows<=12) vis=Math.round(S.rows);
-  tierH=vh/vis; KS=tierH/REFH; var tiers=vis+2; scrollY=0; shownY=null;
+  var vis=Math.max(2,Math.round(vh/(vw<700?250:310))); if(S.rows>=2 && S.rows<=12) vis=Math.round(S.rows); else if(isTV && liteOn()) vis=Math.max(2,Math.min(vis,3));
+  tierH=vh/vis; KS=tierH/REFH; var tiers=vis+(liteOn()?1:2); scrollY=0; shownY=null;
   var shelves=$("#shelves"); rows.forEach(function(o){ if(o.anim) try{ o.anim.cancel(); }catch(e){} }); shelves.innerHTML=""; rows=[];
   var idx=visibleIdx(), empty=false;
   if(!idx.length){ idx=S.lib.map(function(_,i){ return i; }); empty=true; toast("Nothing matches those filters, so showing everything."); }
@@ -1626,13 +1637,13 @@ function doMagic(){
 }
 function scheduleMagic(){
   clearTimeout(magicT); clearTimeout(wispT);
-  if(S.theme!=="wizard"||REDUCED) return;
+  if(S.theme!=="wizard"||REDUCED||liteOn()) return;
   magicT=setTimeout(function(){ doMagic(); scheduleMagic(); },9000+Math.random()*9000);
   wispT=setTimeout(wispFly,7000+Math.random()*8000);
 }
 var wispT=null;
 function wispFly(){
-  if(S.theme!=="wizard"||REDUCED) return;
+  if(S.theme!=="wizard"||REDUCED||liteOn()) return;
   if(!document.hidden && $("#wisp").animate){
     var W=window.innerWidth, H=window.innerHeight, dir=Math.random()<.5?1:-1, x0=dir>0?-40:W+40, x1=dir>0?W+40:-40, y0=H*(.2+.55*Math.random()), ph=Math.random()*6.28, kf=[];
     for(var i=0;i<=10;i++){ var t=i/10; kf.push({transform:"translate("+(x0+(x1-x0)*t).toFixed(0)+"px,"+(y0+Math.sin(t*6.28*1.4+ph)*H*.13).toFixed(0)+"px)",opacity:(i===0||i===10)?0:(i===1||i===9)?.8:1}); }
@@ -1664,7 +1675,7 @@ var toastT; function toast(m){ var t=$("#toast"); t.textContent=m; t.classList.a
 
 
 /* ---------- motion: auto-scan plus drag, wheel and arrow keys ---------- */
-var paused=false, userPaused=false, cur=0, last=0;
+var paused=false, userPaused=false, cur=0, last=0, speedPreviewUntil=0;
 var drag=null, vx=0, vy=0, resumeAt=0, scrollY=0, shownY=null, suppress=false;
 function panX(dx){ for(var k=0;k<rows.length;k++){ var o=rows[k];
   if(o.anim) detach();
@@ -1687,7 +1698,7 @@ function heal(now){
   if(!isFinite(vx)) vx=0; if(!isFinite(vy)) vy=0; if(!isFinite(scrollY)) scrollY=0; if(!isFinite(cur)) cur=0;
   if(resumeAt-now>5000) resumeAt=now;
 }
-function wantSpeed(now){ var manual=!!drag || now<resumeAt || Math.abs(vx)>8 || Math.abs(vy)>8; return (paused||userPaused||manual)?0:S.speed; }
+function wantSpeed(now){ var manual=!!drag || now<resumeAt || Math.abs(vx)>8 || Math.abs(vy)>8; var hold=liteOn() && now>=speedPreviewUntil && document.getElementById("panel").classList.contains("open"); return (paused||userPaused||manual||hold)?0:S.speed; }
 setInterval(function(){ var now=performance.now(); heal(now); if(cur!==wantSpeed(now) || shownY!==scrollY) kick(); },500);
 function tick(ts){
   var dt=Math.min(0.25,(ts-last)/1000||0); last=ts; var now=performance.now();
@@ -1936,14 +1947,14 @@ $("#shuffle").onclick=function(){ S.seed=Math.floor(Math.random()*1e6); save(); 
 var themesEl=$("#themes");
 Object.keys(THEMES).forEach(function(k){
   var b=document.createElement("button"); b.className="chip"; b.textContent=THEMES[k].name; b.dataset.k=k;
-  b.onclick=function(){ S.theme=k; save(); render(); syncChips(); };
+  b.onclick=function(){ S.theme=k; save(); syncChips(); softRender(); };
   themesEl.appendChild(b);
 });
 function syncChips(){ themesEl.querySelectorAll(".chip").forEach(function(c){ c.setAttribute("aria-pressed",c.dataset.k===S.theme?"true":"false"); }); }
 $("#speed").value=S.speed; $("#light").value=S.light;
-$("#speed").oninput=function(e){ S.speed=+e.target.value; save(); kick(); };
+$("#speed").oninput=function(e){ S.speed=+e.target.value; speedPreviewUntil=performance.now()+3000; save(); kick(); };
 function syncRows(){ [].forEach.call($("#rowOpts").querySelectorAll("[data-r]"),function(c){ c.setAttribute("aria-pressed",(+c.dataset.r===(S.rows||0))?"true":"false"); }); }
-[].forEach.call($("#rowOpts").querySelectorAll("[data-r]"),function(c){ c.onclick=function(){ S.rows=+c.dataset.r; save(); syncRows(); render(); }; });
+[].forEach.call($("#rowOpts").querySelectorAll("[data-r]"),function(c){ c.onclick=function(){ S.rows=+c.dataset.r; save(); syncRows(); softRender(); }; });
 syncRows();
 $("#light").oninput=function(e){ S.light=+e.target.value; document.documentElement.style.setProperty("--light",S.light/100); $("#dim").style.display=S.light>=100?"none":"block"; save(); };
 function togglePanel(open){
