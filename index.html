@@ -203,6 +203,20 @@ body.idle #ui{ opacity:0; pointer-events:none; }
 #panel{ display:none; margin-top:10px; width:min(350px,calc(100vw - 24px)); max-height:calc(100vh - 100px); max-height:calc(100dvh - 100px); overflow:auto;
   background:var(--ui-bg); border:1px solid var(--ui-line); border-radius:14px; padding:16px; backdrop-filter:blur(8px); }
 #panel.open{ display:block; }
+#pscroll{ display:none; position:absolute; right:100%; margin-right:10px; top:60px; flex-direction:column; gap:12px; }
+#pscroll button{ width:58px; height:58px; border-radius:50%; border:1px solid var(--ui-line); background:var(--ui-bg); color:var(--ui-fg); font-size:24px; cursor:pointer; }
+body.tv #panel.open ~ #pscroll{ display:flex; }
+body.tv #panel{ width:min(460px,calc(100vw - 100px)); }
+body.tv .chip, body.tv .btn{ padding:10px 16px; font-size:15px; }
+body.tv #panel h2{ font-size:16px; }
+body.tv button:focus-visible, body.tv summary:focus-visible, body.tv input:focus-visible{ outline-width:4px; }
+summary:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+/* lighter effects: for TVs, sticks and other slow screens */
+body.lite #glow{ animation:none !important; }
+body.lite .mote{ display:none !important; }
+body.lite #panel, body.lite #card, body.lite #rv{ backdrop-filter:none !important; }
+body.lite #panel{ background:rgba(16,13,20,.96); }
+body.lite[data-skin="wizard"] .tier::after{ animation:none !important; }
 #panel h2{ font-size:14px; margin:16px 0 8px; font-weight:600; color:var(--ui-fg); }
 #panel h2:first-child{ margin-top:0; }
 .chips{ display:flex; flex-wrap:wrap; gap:6px; }
@@ -321,7 +335,8 @@ body.nomark .lb .rc{ display:none; }
     <p class="hint" id="recHint"></p>
     <h2>Show</h2>
     <input id="q" type="search" placeholder="Find a title, author or series" autocomplete="off">
-    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button><button class="chip" id="teaserToggle" aria-pressed="true">Book teasers</button></div>
+    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button><button class="chip" id="teaserToggle" aria-pressed="true">Book teasers</button><button class="chip" id="liteToggle" aria-pressed="false">Lighter effects</button></div>
+    <p class="hint">Lighter effects turns off the glow, floating dust and blur. It helps on TVs and streaming sticks. Drag the shelves with the remote’s pointer, or on a TV use the arrow keys and Select.</p>
     <details id="genreBox"><summary>Genres <span id="gcount"></span></summary>
       <div class="row2"><button class="btn" id="gAll">Show all</button><button class="btn" id="gNone">Hide all</button></div>
       <div id="glist"></div></details>
@@ -357,6 +372,7 @@ body.nomark .lb .rc{ display:none; }
     </div>
     <p class="hint">Drag the shelves in any direction to look around, or use the mouse wheel or arrow keys. Scanning resumes a few seconds after you let go. Keys: F full screen, Space pause, Esc close.</p>
   </div>
+  <div id="pscroll"><button id="pUp" type="button" aria-label="Scroll the settings up">▲</button><button id="pDown" type="button" aria-label="Scroll the settings down">▼</button></div>
 </div>
 
 <div id="card" role="dialog" aria-modal="true" aria-label="Book details">
@@ -1748,7 +1764,7 @@ function tick(ts){
   document.addEventListener("visibilitychange",dropDrag);
   stage.addEventListener("lostpointercapture",function(e){ if(e.target===stage&&drag&&drag.moved&&e.pointerId===drag.id) end(e); });
   window.addEventListener("keydown",function(e){
-    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||cardOpen()) return;
+    if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)||cardOpen()||$("#panel").classList.contains("open")) return;
     var k=e.key, hit=true;
     if(k==="ArrowLeft") vx+=700; else if(k==="ArrowRight") vx-=700; else if(k==="ArrowUp") vy+=500; else if(k==="ArrowDown") vy-=500; else hit=false;
     if(hit){ e.preventDefault(); vx=Math.max(-3000,Math.min(3000,vx)); vy=Math.max(-3000,Math.min(3000,vy)); resumeAt=performance.now()+3000; }
@@ -1944,7 +1960,7 @@ function goFull(){
 }
 var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 var isStandalone=!!(window.navigator.standalone) || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-$("#saver").onclick=function(){ togglePanel(false); goFull(); document.body.classList.add("idle");
+$("#saver").onclick=function(){ togglePanel(false); goFull(); if(isTV) keepAwake(); document.body.classList.add("idle");
   if(isIOS && !isStandalone) setTimeout(function(){ toast("Full screen on iPhone: tap Share, then Add to Home Screen."); },700);
 };
 
@@ -1965,7 +1981,55 @@ window.addEventListener("pointerdown",function(e){
 document.addEventListener("click",function(e){
   if(wokeByTap){ wokeByTap=false; clearTimeout(wokeT); if(e.target && e.target.closest && e.target.closest("#ui")) return; e.stopImmediatePropagation(); e.preventDefault(); }
 },true);
-["pointermove","pointerdown","keydown"].forEach(function(ev){ window.addEventListener(ev,wake,{passive:true}); });
+/* ignore tiny pointer jitter (TV remotes' cursors can report moves while sitting still), so the controls do not keep flashing */
+var lastPX=-1, lastPY=-1;
+["pointermove","pointerdown","keydown"].forEach(function(ev){ window.addEventListener(ev,function(e){
+  if(e.type==="pointermove"){ var dx=e.clientX-lastPX, dy=e.clientY-lastPY; if(lastPX>=0 && dx*dx+dy*dy<36) return; lastPX=e.clientX; lastPY=e.clientY; }
+  wake();
+},{passive:true}); });
+
+/* TVs and streaming sticks */
+var isTV=/Silk|AFT[A-Z0-9]|SMART-?TV|Tizen|Web0S|WebOS|Android.*TV|CrKey|HbbTV|VIDAA/i.test(navigator.userAgent) || /[?&]tv\b/.test(location.search);
+if(isTV) document.body.classList.add("tv");
+function liteOn(){ return S.lite===undefined ? isTV : !!S.lite; }
+function applyLite(){ document.body.classList.toggle("lite",liteOn()); $("#liteToggle").setAttribute("aria-pressed",liteOn()?"true":"false"); }
+$("#liteToggle").onclick=function(){ S.lite=!liteOn(); save(); applyLite(); };
+applyLite();
+function panelScroll(d){ var p=$("#panel"), amt=Math.round(p.clientHeight*0.7)*d; try{ p.scrollBy({top:amt,behavior:"smooth"}); }catch(e){ p.scrollTop+=amt; } }
+$("#pUp").onclick=function(){ panelScroll(-1); };
+$("#pDown").onclick=function(){ panelScroll(1); };
+function navList(){
+  var all=[].slice.call($("#ui").querySelectorAll("#gear, #panel button, #panel summary, #panel input:not([hidden]):not([type=file]), #panel textarea, #pscroll button"));
+  return all.filter(function(el){ return el.offsetParent!==null && !el.disabled; });
+}
+function moveFocus(dir){
+  var l=navList(); if(!l.length) return;
+  var i=l.indexOf(document.activeElement); i=(i<0)?(dir>0?0:l.length-1):(i+dir+l.length)%l.length;
+  l[i].focus(); try{ l[i].scrollIntoView({block:"nearest"}); }catch(e){}
+}
+/* remote control: Select opens the settings; arrows move between buttons; Select presses them */
+window.addEventListener("keydown",function(e){
+  if($("#card").classList.contains("open")) return;
+  var k=e.key, open=$("#panel").classList.contains("open");
+  if(!open){
+    if((k==="Enter"||k==="ContextMenu"||k==="Select") && (!document.activeElement||document.activeElement===document.body)){ e.preventDefault(); togglePanel(true); moveFocus(1); moveFocus(1); }
+    return;
+  }
+  var t=e.target, tag=t&&t.tagName, ty=t&&t.type;
+  if(tag==="TEXTAREA"||(tag==="INPUT"&&/^(search|text)$/.test(ty))) return;
+  var range=(tag==="INPUT"&&ty==="range");
+  if(k==="ArrowDown"||k==="ArrowUp"||(!range&&(k==="ArrowLeft"||k==="ArrowRight"))){ e.preventDefault(); moveFocus((k==="ArrowDown"||k==="ArrowRight")?1:-1); }
+});
+/* try to stop the TV's own screensaver from taking over: a tiny silent looping video counts as "something is playing" */
+var napV=null;
+function keepAwake(){
+  try{
+    if(!napV){ napV=document.createElement("video"); napV.muted=true; napV.loop=true; napV.setAttribute("playsinline",""); napV.setAttribute("muted","");
+      napV.style.cssText="position:fixed;left:0;bottom:0;width:160px;height:90px;opacity:.02;pointer-events:none;z-index:0";
+      napV.src=(napV.canPlayType&&napV.canPlayType('video/mp4; codecs="avc1.42E01E"'))?"data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAN5bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAqN0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAKAAAABaAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAQAAABAAAAAAIbbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABxm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAYZzdGJsAAAAwnN0c2QAAAAAAAAAAQAAALJhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAKAAWgBIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAOGF2Y0MBZAAM/+EAG2dkAAyscgRCjfkwEQAAAwABAAADAAoPFCmEYAEABmjoQ7LIsP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAY6AAAGOgAAAAYc3R0cwAAAAAAAAABAAAABQAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAADhjdHRzAAAAAAAAAAUAAAABAAAQAAAAAAEAACgAAAAAAQAAEAAAAAABAAAAAAAAAAEAAAgAAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAFAAAAAQAAAChzdHN6AAAAAAAAAAAAAAAFAAAC7AAAAA0AAAAMAAAADAAAAAwAAAAUc3RjbwAAAAAAAAABAAADqQAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAwAAAACGZyZWUAAAMlbWRhdAAAArwGBf//uNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0xIHJlZj0xNiBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MTMzIG1lPXVtaCBzdWJtZT0xMCBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0xIG1lX3JhbmdlPTI0IGNocm9tYV9tZT0xIHRyZWxsaXM9MiA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0tMiB0aHJlYWRzPTMgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9OCBiX3B5cmFtaWQ9MiBiX2FkYXB0PTIgYl9iaWFzPTAgZGlyZWN0PTMgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj01IHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NjAgcmM9Y3JmIG1idHJlZT0xIGNyZj00MC4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAKGWIgQAJ//7eI8CmHkdF1XPG+eAyA7TsmSDxb+cHDyXXSgEdABlxLSsAAAAJQZoIjYv/AAjYAAAACEGeEEcS/w2JAAAACAGeGCaL/w6oAAAACAGeGG1L/w6p":"data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJlEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggJP7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECPQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYgmXa77C4C50ZyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAvrwgDgibCBoLqBWpqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYgmXa77C4C50WfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDEuMDAwMDAwMDAwAB9DtnVAqueBAKO9gQAAgFAFAJ0BKqAAWgAARwiFhYiFhIgCAgAGKA8IdVSa7iHVUmu4h1VJruIdVSa7iHVUmu4hvAD+/6tQgKOYgQDIABECAAEQEAAYABhYL/QACICBAAAAo5iBAZAAEQIAARAQABgAGFgv9AAIgIEAAACjmIECWAARAgABEBAAGAAYWC/0AAiAgQAAAKOYgQMgABECAAEQEAAYABhYL/QACICBAAAAHFO7a5G7j7OBALeK94EB8YIBn/CBAw=="; document.body.appendChild(napV); }
+    var pr=napV.play(); if(pr&&pr.catch) pr.catch(function(){});
+  }catch(e){}
+}
 window.addEventListener("keydown",function(e){
   if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if(e.key==="Escape"){ closeCard(); togglePanel(false); }
