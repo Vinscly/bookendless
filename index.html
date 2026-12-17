@@ -381,7 +381,7 @@ body.lite .lb .pt{ display:none; }
     <p class="hint" id="recHint"></p>
     <h2>Show</h2>
     <input id="q" type="search" placeholder="Find a title, author or series" autocomplete="off">
-    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button><button class="chip" id="teaserToggle" aria-pressed="true">Book teasers</button><button class="chip" id="liteToggle" aria-pressed="false">Lighter effects</button></div>
+    <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button><button class="chip" id="teaserToggle" aria-pressed="true">Book teasers</button><button class="chip" id="tidyToggle" aria-pressed="false">All titles one way</button><button class="chip" id="liteToggle" aria-pressed="false">Lighter effects</button></div>
     <p class="hint">Lighter effects turns off the glow, floating dust and blur. It helps on TVs and streaming sticks. Drag the shelves with the remote’s pointer, or on a TV use the arrow keys and Select.</p>
     <details id="genreBox"><summary>Genres <span id="gcount"></span></summary>
       <div class="row2"><button class="btn" id="gAll">Show all</button><button class="btn" id="gNone">Hide all</button></div>
@@ -785,6 +785,7 @@ function buildSpec(i,flat){
   var callNo=!flat && !!K.call && w0>=30 && r()<K.call;
   if(label) fl=(S.theme==="romantasy"&&fl==="rose")?"rose":"gilt";
   var rv=!flat && r()<.12;
+  if(S.tidy) rv=false; /* "All titles one way": every spine reads top to bottom */
   var tokens=pick(K.plans,r).slice();
   if(pLabel) tokens=["p","T","e","A","p"];
   var aText=author, afs=w0<30?9:(w0<46?10:11), aMax=maxH*0.30;
@@ -1751,7 +1752,7 @@ function wispFly(){
 
 /* ---------- state ---------- */
 var KEY="infinity-library-v1";
-var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true, rows:0 };
+var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true, tidy:false, rows:0 };
 try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&typeof saved==="object"){ for(var k in saved){ S[k]=saved[k]; } } }catch(e){}
 if(!Array.isArray(S.lib)||!S.lib.length) S.lib=SAMPLE.slice();
 if(S.theme==="loc") S.theme="classic";
@@ -1944,6 +1945,8 @@ function showTease(b,i){
 }
 $("#teaserToggle").onclick=function(){ S.teasers=!(S.teasers!==false); save(); $("#teaserToggle").setAttribute("aria-pressed",S.teasers!==false?"true":"false"); };
 $("#teaserToggle").setAttribute("aria-pressed",S.teasers!==false?"true":"false");
+$("#tidyToggle").onclick=function(){ S.tidy=!S.tidy; save(); $("#tidyToggle").setAttribute("aria-pressed",S.tidy?"true":"false"); toast(S.tidy?"Every spine title now reads the same way.":"Spines are back to their mixed, lived-in look."); softRender(); };
+$("#tidyToggle").setAttribute("aria-pressed",S.tidy?"true":"false");
 function openCard(i,el){
   var b=S.lib[i]; if(!b) return;
   if(pulledEl&&pulledEl!==el) pulledEl.classList.remove("pulled");
