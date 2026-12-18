@@ -340,6 +340,23 @@ body.lite .lb .pt{ display:none; }
 .cover::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(135deg,rgba(255,255,255,.14),transparent 40%,rgba(0,0,0,.32)); }
 .cover .frame{ position:relative; z-index:1; }
 
+/* ---------- The Gothic Library: candlelight, moonlight, carved oak ---------- */
+[data-skin="gothic"]{ --accent:#c9a45c; --ts1:.86; --ts2:.44; --v1:38%; --v2:.82; }
+[data-skin="gothic"] .tier::after{ animation: flick var(--fl,7s) ease-in-out infinite alternate; animation-delay:var(--fd,0s);
+  background: radial-gradient(ellipse 40% 95% at 24% 0%, rgba(var(--pool),var(--poolA)), transparent 74%), radial-gradient(ellipse 28% 80% at 80% 6%, rgba(140,165,228,.11), transparent 70%); }
+[data-skin="gothic"] #glow{ background:radial-gradient(ellipse at 84% 0%, rgba(150,175,235,.13), transparent 52%), radial-gradient(ellipse at 20% 100%, rgba(120,20,40,.10), transparent 55%), radial-gradient(ellipse at 60% 40%, rgba(90,60,150,.06), transparent 50%);
+  animation: moonc 46s ease-in-out infinite alternate; }
+@keyframes moonc{ 0%{ opacity:.55; transform:translateX(-3%); } 38%{ opacity:1; } 58%{ opacity:.62; } 100%{ opacity:.95; transform:translateX(3%); } }
+[data-skin="gothic"] .mote{ background:rgba(255,200,130,.7); box-shadow:0 0 4px rgba(255,176,96,.5); }
+[data-skin="gothic"] .sl{ background:linear-gradient(180deg,#8a6a3c,#4a3318 50%,#6b4f2a); border-radius:2px 2px 9px 9px; box-shadow:0 1px 2px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,225,170,.32), inset 0 0 0 1px rgba(0,0,0,.5); font:600 10px/1 'Cinzel',serif; letter-spacing:.16em; text-transform:uppercase; color:#16100a; text-shadow:0 1px 0 rgba(255,225,170,.3); }
+[data-skin="gothic"] .lb .rib{ top:0; right:20%; width:9px; height:54px; background:linear-gradient(90deg,#3a0714,#7a1428 45%,#3a0714); clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%); box-shadow:0 0 6px 1px rgba(150,80,200,.35); }
+[data-skin="gothic"] .rowx .be{ background:linear-gradient(90deg,#030201,#33261a 28%,#6e5a3c 40%,#1a120b 62%,#030201); }
+[data-skin="gothic"] .rowx .dent{ display:block; height:calc(var(--sf) * .26);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' preserveAspectRatio='none'%3E%3Cpath d='M2 12V7Q2 2 12 .5Q22 2 22 7V12M12 .5V12' fill='none' stroke='%23b08a4e' stroke-opacity='.5' stroke-width='.9'/%3E%3C/svg%3E") 0 0 / 26px 100% repeat-x, linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.5)); }
+[data-skin="gothic"] .lb .lab{ outline-color:rgba(176,138,78,.55); }
+[data-skin="gothic"] .cover{ box-shadow:8px 10px 26px rgba(0,0,0,.65), 0 0 44px rgba(255,170,90,.28), 0 0 80px rgba(110,130,210,.10), inset 5px 0 8px rgba(0,0,0,.35); }
+body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
+@media (prefers-reduced-motion: reduce){ [data-skin="gothic"] .tier::after{ animation:none !important; } }
 </style>
 </head>
 <body>
@@ -396,7 +413,7 @@ body.lite .lb .pt{ display:none; }
     <textarea id="paste" placeholder="Paste titles, one per line:&#10;Dune - Frank Herbert&#10;The Hobbit by J.R.R. Tolkien"></textarea>
     <div class="row2">
       <button class="btn primary" id="addPaste">Add to my books</button>
-      <button class="btn" id="load">Replace my books</button>
+      <button class="btn" id="load">Replace all my books</button>
       <button class="btn" id="tidyBtn" style="display:none">Clean up a messy list</button>
       <label class="btn" style="cursor:pointer">Upload CSV or TXT<input id="file" type="file" hidden></label>
       <button class="btn" id="sample">Use sample shelves</button>
@@ -588,7 +605,8 @@ var THEMES={
   classic:{ name:"Classic Library", tag:"Polished mahogany, brass lamps and quiet grandeur", font:"'Cormorant Garamond', Georgia, serif", fw:700, wall:"#0a0705", glow:"255,214,160", pool:"255,224,176", poolA:.13 },
   used:{ name:"Used Bookstore", tag:"Mismatched shelves, faded paperbacks, a handwritten sign or two", font:"'Special Elite', 'Courier New', monospace", fw:400, wall:"#201812", glow:"255,228,176", pool:"255,236,190", poolA:.12 },
   wizard:{ name:"Magical Archive", tag:"Witchlight, carved oak and very old books", font:"'Cinzel', Georgia, serif", fw:800, wall:"#07050a", glow:"255,170,80", pool:"255,184,100", poolA:.30 },
-  romantasy:{ name:"Romantasy", tag:"Moonlit spines, rose-gold foil, thorns and crowns", font:"'Cinzel Decorative', Georgia, serif", fw:700, wall:"#0b0610", glow:"255,176,196", pool:"240,178,206", poolA:.22 }
+  romantasy:{ name:"Romantasy", tag:"Moonlit spines, rose-gold foil, thorns and crowns", font:"'Cinzel Decorative', Georgia, serif", fw:700, wall:"#0b0610", glow:"255,176,196", pool:"240,178,206", poolA:.22 },
+  gothic:{ name:"The Gothic Library", tag:"Candlelight, moonlit tracery and very old leather", font:"'Cinzel', Georgia, serif", fw:800, wall:"#05060a", glow:"255,176,96", pool:"255,186,106", poolA:.26 }
 };
 
 /* ---------- typefaces ---------- */
@@ -726,6 +744,36 @@ SK.romantasy={
   ]
 };
 
+var GOTH_PAL=["#4a1420","#5a1626","#141c3a","#1a2347","#14301f","#193626","#232328","#2c2c32","#3b2616","#2f1d12","#4a3020"];
+SK.gothic={
+  fade:"#241e1a", wr:[.14,.44], lp:.10, cl:[6,14], end:[.28,.40,.56], leanL:.7, leanR:.5, slp:.2,
+  stk:{n:[2,3],th:[26,40],L:[140,230]}, fonts:["cin","fel","cdc","cor","unc"],
+  kinds:[["leather",.34],["ornate",.30],["clasp",.10],["cloth",.18],["vellum",.08]],
+  h:function(r){ var f=r(); return f<.10?1:f<.17?.54+.1*r():.72+.26*Math.pow(r(),.8); },
+  label:function(r){ return pick(["Tales of Mystery","Gothic Romance","Moorland Tales","Sermons","Annals","Poems & Verse","Natural Philosophy","Memoirs","Ghost Stories","Chronicles","Letters","Folios"],r); },
+  k:{
+    leather:{tex:"leather",ts:118,pal:GOTH_PAL,ty:["cin","fel","cdc","cor"],
+      plans:[["p","b","e","b","T","b","e","b","p"],["p","b","T","b","A","b","e","b","p"],["p","d","T","d","e","p"]],
+      foilD:[["agild",.62],["tarn",.26],["brz",.12]],foilL:[["gilt",1]],hl:[28,38],hs:[.18,.26],am:.40,label:.4,gb:.6,dots:.3,mg:.10,thin:.1,mid:.55},
+    ornate:{tex:"leather",ts:118,pal:GOTH_PAL,ty:["cdc","cin","fel","unc"],orn:1,
+      plans:[["p","S","b","e","T","e","b","A","b","p"],["p","d","e","T","e","d","S","p"],["p","b","S","b","T","b","e","b","p"]],
+      foilD:[["agild",.6],["tarn",.28],["brz",.12]],foilL:[["gilt",1]],hl:[28,38],hs:[.20,.28],am:.40,label:.3,gb:.7,mg:.30,thin:.05,mid:.45},
+    clasp:{tex:"leather",ts:118,pal:GOTH_PAL,ty:["cin","cdc","unc"],wmin:46,
+      plans:[["p","m","e","T","e","m","p"],["p","m","T","A","m","e","p"]],
+      foilD:[["agild",.7],["tarn",.3]],foilL:[["gilt",1]],hl:[28,38],hs:[.18,.26],am:.40,label:.25,mg:.35,thin:0,mid:.3},
+    vellum:{tex:"paper",ts:256,pal:["#b9a67c","#a69470","#988868"],ty:["fel","unc"],
+      plans:[["p","T","e","p"],["p","e","T","e","p"],["p","T","S","e","p"]],
+      foilD:[["ink",1]],foilL:[["ink",1]],hl:[36,44],hs:[.05,.10],am:.45,mg:.30,thin:.1,mid:.55},
+    cloth:{tex:"cloth",ts:200,pal:["#3f1822","#1d2646","#1f3a2a","#2b2b31","#40291a"],ty:["cin","cor","cdc","fel"],
+      plans:[["p","e","T","e","A","p"],["p","T","e","p"],["p","f","e","T","e","f","p"]],
+      foilD:[["agild",.6],["tarn",.4]],foilL:[["gilt",1]],hl:[36,44],hs:[.08,.13],am:.40,mg:.06,thin:.1,mid:.55}
+  },
+  woods:[
+    {stops:[[10,7,5],[40,25,16],[84,54,34]],rf:8,seed:1401,stopc:"#21140e",back:["#100906","#150c08","#0e0705","#170e09"],bs:"#030201",bl:"#3d2a1a"},
+    {stops:[[24,9,8],[64,24,17],[108,50,34]],rf:8,seed:1402,stopc:"#26110d",back:["#1a0b09","#200d0a","#170908","#220f0b"],bs:"#040101",bl:"#5a2a1e"}
+  ]
+};
+
 /* ---------- small helpers ---------- */
 function h2r(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
 function mixc(a,b,t){ var A=h2r(a),B=h2r(b); return "rgb("+Math.round(lerp(A[0],B[0],t))+","+Math.round(lerp(A[1],B[1],t))+","+Math.round(lerp(A[2],B[2],t))+")"; }
@@ -770,7 +818,7 @@ function fitTitle(sh,ty,w0,avail,pad,lockW){
 function tokH(t,m){ switch(t){ case "p":return 8; case "b":return 6; case "d":return 14; case "r":return 9; case "f":return 6; case "k":return 18; case "T":return m.tH; case "A":return m.aH; case "C":return 40; case "L":return 22; case "S":return 24; case "m":return 12; default:return 0; } }
 
 /* ---------- one book spine ---------- */
-var FOILC={gilt:"#d8b866",silver:"#d3dbe0",cop:"#86c8b2",cream:"#e9dcb6",white:"#f4eee0",yel:"#f1cf5a",ink:"#20160e",red:"#b3342a",nav:"#1d2a45",blind:"#20160e",rose:"#ecb7a6",plum:"#3a1636",moon:"#dfe3f2"};
+var FOILC={gilt:"#d8b866",silver:"#d3dbe0",cop:"#86c8b2",cream:"#e9dcb6",white:"#f4eee0",yel:"#f1cf5a",ink:"#20160e",red:"#b3342a",nav:"#1d2a45",blind:"#20160e",rose:"#ecb7a6",plum:"#3a1636",moon:"#dfe3f2",tarn:"#b4b9bd",brz:"#b08a4e",agild:"#cdaa5e"};
 function buildSpec(i,flat){
   var T=SK[S.theme], b=S.lib[i], r=rng(hash(b.t+"|"+b.a+"|"+S.theme)), sh=shorten(b.t), author=b.a||"";
   var kind=wpick(T.kinds,r), K=T.k[kind];
@@ -808,7 +856,7 @@ function buildSpec(i,flat){
   tokens.forEach(function(t){ if(t==="e"){ var qq=.6+.9*r(); ew.push(qq); wsum+=qq; } });
   var ei=0, y=0, parts=[], giltBand=r()<(K.gb||.5), dots=r()<(K.dots||0);
   var lc=pick(LLAB,r), mxr=function(){ return Math.floor(r()*256); }, hasT=false;
-  var hand=(S.theme==="used")?LTY.cav:LTY.fel, giltVar=fl==="silver"||fl==="moon"?"#d3dbe0":fl==="cop"?"#86c8b2":fl==="rose"?"#e2a594":fl==="plum"?"#5a2650":"#c9a655";
+  var hand=(S.theme==="used")?LTY.cav:LTY.fel, giltVar=fl==="silver"||fl==="moon"?"#d3dbe0":fl==="tarn"?"#a9aeb2":fl==="brz"?"#a8844a":fl==="agild"?"#c4a25a":fl==="cop"?"#86c8b2":fl==="rose"?"#e2a594":fl==="plum"?"#5a2650":"#c9a655";
   function zone(top,ht,cls,lines,fs,tyy){ return '<div class="z" style="top:'+top+'px;height:'+ht+'px"><span class="tt '+cls+(rv?" rv":"")+'" style="'+fontCSS(tyy,fs)+'--mx:'+mxr()+'px;--my:'+mxr()+'px">'+lines+'</span></div>'; }
   var printCls=(fl==="blind")?"blind":fl;
   tokens.forEach(function(t){
@@ -2036,7 +2084,17 @@ function loadBooks(list,keepPrev){
 }
 function syncRestore(){ var r=$("#restore"); if(r) r.style.display=(Array.isArray(S.prev)&&S.prev.length)?"":"none"; }
 $("#restore").onclick=function(){ if(!Array.isArray(S.prev)||!S.prev.length) return; var cur0=S.lib.filter(function(b){ return !b.rec; }); loadBooks(S.prev,true); S.prev=cur0; save(); syncRestore(); toast("Previous book list restored ("+S.lib.length+" books)"); };
-$("#load").onclick=function(){ loadBooks(parseBooks($("#paste").value)); };
+var loadArm=null;
+function loadReset(){ clearTimeout(loadArm); loadArm=null; $("#load").textContent="Replace all my books"; }
+$("#load").onclick=function(){
+  var l=parseBooks($("#paste").value), have=isSampleLib()?0:ownBooks().length;
+  if(!l.notBooks && l.length && have>l.length && !loadArm){
+    $("#load").textContent="Tap again: replace "+have+" books with "+l.length;
+    toast("This replaces your whole list. To keep your books and add these, tap “Add to my books”.");
+    loadArm=setTimeout(loadReset,7000); return;
+  }
+  loadReset(); loadBooks(l);
+};
 $("#file").onchange=function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return;
   var rd=new FileReader(); rd.onload=function(){ loadBooks(parseBooks(rd.result)); }; rd.readAsText(f); e.target.value=""; };
 $("#sample").onclick=function(){ loadBooks(SAMPLE.slice()); };
@@ -2280,6 +2338,7 @@ $("#rvAll").onclick=function(){ rvItems.forEach(function(x){ if(!x.dup) x.keep=t
 $("#rvNone").onclick=function(){ rvItems.forEach(function(x){ x.keep=false; }); rvShow($("#rvT").textContent,$("#rvS").textContent,rvItems); };
 $("#rv").addEventListener("click",function(e){ if(e.target.id==="rv") rvClose(); });
 $("#addPaste").onclick=function(){
+  loadReset();
   var l=parseBooks($("#paste").value); if(l.notBooks||!l.length){ toast("No titles found. Try one book per line, or use Clean up a messy list."); return; }
   rvShow("Check your list","Untick anything that doesn't belong. These will be added to your current books.",normItems(l.map(function(b){ return {t:b.t,a:b.a,g:b.g?broadGenre(b.g):"",s:b.s||"",c:"high"}; })));
 };
