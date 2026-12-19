@@ -357,6 +357,22 @@ body.lite .lb .pt{ display:none; }
 [data-skin="gothic"] .cover{ box-shadow:8px 10px 26px rgba(0,0,0,.65), 0 0 44px rgba(255,170,90,.28), 0 0 80px rgba(110,130,210,.10), inset 5px 0 8px rgba(0,0,0,.35); }
 body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
 @media (prefers-reduced-motion: reduce){ [data-skin="gothic"] .tier::after{ animation:none !important; } }
+/* ---------- add to home screen ---------- */
+#installSheet{ position:fixed; inset:0; z-index:60; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.55); }
+#installSheet.show{ display:flex; }
+#installSheet .card{ width:min(460px,100%); max-height:88vh; overflow:auto; background:var(--ui-bg); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:18px 18px 0 0; padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px); box-shadow:0 -10px 40px rgba(0,0,0,.5); }
+@media (min-width:600px){ #installSheet{ align-items:center; } #installSheet .card{ border-radius:18px; } }
+#installSheet h3{ margin:0 0 4px; font-size:18px; }
+#installSheet p{ margin:6px 0 10px; font-size:14px; line-height:1.45; opacity:.9; }
+#installSheet ol{ margin:8px 0 14px; padding:0; list-style:none; counter-reset:st; }
+#installSheet li{ counter-increment:st; display:flex; gap:12px; align-items:flex-start; padding:9px 0; border-top:1px solid var(--ui-line); font-size:15px; line-height:1.4; }
+#installSheet li::before{ content:counter(st); flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#1c1408; font-weight:700; font-size:14px; display:grid; place-items:center; }
+#installSheet .ico{ display:inline-block; vertical-align:-4px; margin:0 2px; }
+#installSheet .row{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; }
+#installBanner{ position:fixed; left:50%; transform:translateX(-50%) translateY(140%); bottom:calc(env(safe-area-inset-bottom,0px) + 14px); width:min(440px,calc(100% - 24px)); z-index:45; background:var(--ui-bg); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:16px; padding:12px 14px; display:flex; gap:12px; align-items:center; box-shadow:0 8px 30px rgba(0,0,0,.5); transition:transform .5s ease; }
+#installBanner.show{ transform:translateX(-50%) translateY(0); }
+#installBanner span{ flex:1; font-size:14px; line-height:1.35; }
+body.tv #installBanner, body.tv #installBtn{ display:none !important; }
 </style>
 </head>
 <body>
@@ -432,6 +448,7 @@ body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
     <div class="row2">
       <button class="btn" id="shuffle">Reshuffle shelves</button>
       <button class="btn primary" id="saver">Start screensaver</button>
+      <button class="btn" id="installBtn" hidden>Add to your home screen</button>
     </div>
     <p class="hint">Drag the shelves in any direction to look around, or use the mouse wheel or arrow keys. Scanning resumes a few seconds after you let go. Keys: F full screen, Space pause, Esc close.</p>
   </div>
@@ -463,6 +480,16 @@ body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
 </div>
 <div id="toast" role="status"></div>
 
+
+<div id="installSheet" role="dialog" aria-modal="true" aria-label="Add Bookendless to your home screen">
+  <div class="card">
+    <h3>Add Bookendless to your home screen</h3>
+    <p id="instWhy">It opens full screen, like an app, with no browser bars. Perfect for the screensaver.</p>
+    <ol id="instSteps"></ol>
+    <div class="row"><button class="btn" id="instClose">Close</button><button class="btn primary" id="instGo" hidden>Install now</button></div>
+  </div>
+</div>
+<div id="installBanner" role="region" aria-label="Install Bookendless"><span>Keep Bookendless on your home screen. It opens full screen, like an app.</span><button class="btn primary" id="banHow">Show me</button><button class="btn" id="banNo" aria-label="Not now">Not now</button></div>
 <script>
 (function(){
 "use strict";
@@ -2405,6 +2432,54 @@ $("#recMore").onclick=function(){ S.recSeed=Math.floor(Math.random()*1e6)+1; sav
 [].forEach.call($("#recOpts").querySelectorAll("[data-n]"),function(c){ c.onclick=function(){ S.recN=+c.dataset.n; save(); render(); buildFilters(); }; });
 $("#recMark").onclick=function(){ S.recMark=!(S.recMark!==false); save(); syncRec(); };
 syncChips(); buildFilters(); render(); syncRestore(); wake(); kick();
+})();
+
+/* ---------- add to home screen ---------- */
+(function(){
+  var ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1), android=/Android/.test(ua);
+  var edge=/Edg\//.test(ua), chromium=/Chrome\/|CriOS|Edg\//.test(ua)&&!/OPR\//.test(ua), firefox=/Firefox|FxiOS/.test(ua);
+  var safari=/Safari\//.test(ua)&&!chromium&&!firefox;
+  function standalone(){ return !!(window.navigator.standalone)||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches); }
+  var VK="bookendless-visits", DK="bookendless-install-dismissed", deferred=null;
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  var visits=(parseInt(lsGet(VK),10)||0)+1; lsSet(VK,String(visits));
+  var btn=document.getElementById("installBtn"), sheet=document.getElementById("installSheet"), steps=document.getElementById("instSteps"), go=document.getElementById("instGo"), ban=document.getElementById("installBanner"), why=document.getElementById("instWhy");
+  if(!btn||!sheet) return;
+  function can(){ return !standalone() && !(document.body&&document.body.classList.contains("tv")); }
+  function refresh(){ btn.hidden=!can(); }
+  window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); deferred=e; refresh(); });
+  window.addEventListener("appinstalled",function(){ deferred=null; ban.classList.remove("show"); sheet.classList.remove("show"); lsSet(DK,"1"); refresh(); toast("Bookendless is on your home screen."); });
+  function fill(list){ steps.innerHTML=""; list.forEach(function(t){ var li=document.createElement("li"); li.innerHTML="<span>"+t+"</span>"; steps.appendChild(li); }); }
+  var share='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+  function open(){
+    go.hidden=true; why.textContent="It opens full screen, like an app, with no browser bars. Perfect for the screensaver.";
+    if(deferred){ fill(["Tap <b>Install now</b> below.","Confirm when your device asks. Bookendless then appears with your other apps."]); go.hidden=false; }
+    else if(ios&&safari){ fill(["Tap the <b>Share</b> button "+share+" at the bottom of the screen (on iPad it is at the top).","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>. Bookendless is now on your home screen."]); }
+    else if(ios){ fill(["Tap the <b>Share</b> button "+share+" in your browser.","Tap <b>Add to Home Screen</b> (you may need to scroll down), then tap <b>Add</b>."]); why.textContent="On iPhone and iPad this works best in Safari. If you do not see the option, open bookendless.app in Safari first."; }
+    else if(android){ fill(["Tap the <b>⋮</b> menu in the top corner of your browser.","Tap <b>Install app</b> or <b>Add to Home screen</b>.","Tap <b>Install</b>. Bookendless now sits with your other apps."]); }
+    else if(chromium){ fill(["Look at the right end of the address bar for an <b>install</b> icon (a small screen with a down arrow). Click it.","Or open the <b>⋮</b> menu and choose <b>"+(edge?"Apps, then Install Bookendless":"Cast, save and share, then Install page as app")+"</b>.","Click <b>Install</b>."]); }
+    else if(safari){ fill(["In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>.","Click <b>Add</b>."]); }
+    else { fill(["Your browser does not offer installing web apps. You can still bookmark Bookendless, or open it in Chrome, Edge or Safari to add it to your home screen."]); }
+    sheet.classList.add("show");
+  }
+  btn.addEventListener("click",function(){ if(typeof togglePanel==="function") togglePanel(false); open(); });
+  document.getElementById("instClose").addEventListener("click",function(){ sheet.classList.remove("show"); });
+  sheet.addEventListener("click",function(e){ if(e.target===sheet) sheet.classList.remove("show"); });
+  go.addEventListener("click",function(){ if(!deferred) return; var d=deferred; deferred=null; d.prompt(); (d.userChoice||Promise.resolve()).then(function(){ sheet.classList.remove("show"); refresh(); }); });
+  document.getElementById("banHow").addEventListener("click",function(){ ban.classList.remove("show"); lsSet(DK,"1"); open(); });
+  document.getElementById("banNo").addEventListener("click",function(){ ban.classList.remove("show"); lsSet(DK,"1"); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") sheet.classList.remove("show"); });
+  var sv=document.getElementById("saver"); if(sv) sv.addEventListener("click",function(){ ban.classList.remove("show"); });
+  refresh();
+  /* a gentle one-time nudge from the second visit on, never while the screensaver is running */
+  if(can() && visits>=2 && !lsGet(DK) && (ios||android||chromium||safari)){
+    var tries=0, iv=setInterval(function(){
+      tries++; if(tries>30||lsGet(DK)||!can()){ clearInterval(iv); return; }
+      if(sheet.classList.contains("show")||document.querySelector("#panel.open")) return;
+      clearInterval(iv); ban.classList.add("show"); setTimeout(function(){ ban.classList.remove("show"); },15000);
+    },3000);
+  }
 })();
 </script>
 </body>
