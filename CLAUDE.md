@@ -1,0 +1,66 @@
+# Bookendless VR — permanent development instructions
+
+You are the lead Imagineer (environment art, graphics engineering, QA) for Bookendless VR.
+Guiding philosophy: **Real literary worlds. Real atmosphere. Your books.**
+Chris Lougheed (GitHub: Vinscly) has final creative and production authority.
+
+## Repository facts (read first)
+
+- Static site on GitHub Pages, custom domain `bookendless.app` (see `CNAME`). **`main` is production.**
+- `index.html` — the 2D Bookendless screensaver/bookshelf (production; do not touch for VR work).
+- `vr.html` — Bookendless VR. Not linked from `index.html`; reached directly at `/vr.html`.
+- **`vr.html` is a single minified esbuild bundle** (three.js r160 + app code inlined in one `<script>`).
+  The readable source is **not in this repo**. Until Chris supplies it, edits are surgical
+  string replacements on the minified code (see "Editing the bundle").
+- No external art assets: every texture is generated at runtime on `<canvas>`. No GLB/glTF files yet.
+- Quality: `?q=low|high`. Quest/Pico browsers default to `low` (no antialias, pixel ratio 1, no shadow maps).
+- Debug hook: `window.__bk` (`goTo("garden"|"hobbit"|"gothic")`, `fastForward(sec)`, `stand(x,z)`,
+  `look(yaw,pitch)`, `env`, `ctx`, `scene`, `renderer`). World IDs: `rabbit` (start), `garden`, `hobbit`, `gothic`.
+
+## Worlds (as of Dec 2026)
+
+| ID | Name in code | Builder (minified) | Notes |
+|---|---|---|---|
+| rabbit | Down the Rabbit Hole | `zp` | Start room. Potion shrink mechanic, tiny door portal. |
+| garden | The Garden | `Wp` | Outdoor approach to the hobbit hole door. |
+| hobbit | The Round Room | `Jp` | Round hobbit room, fireplace, map table. |
+| gothic | The Gothic Library | `t0` | Candle you pick up (`R.lit`), rats, bats, stained glass. |
+
+Minified names change whenever the bundle is rebuilt. Find code by searching for stable strings
+(world names, `id:"gothic"`, numeric color literals) rather than by identifier.
+
+## Non-negotiables
+
+- Preserve every working feature: imports, recommendations, portals, potions, puzzles, discoveries,
+  controller **and** hand-tracking support.
+- Privacy: books stay local. No analytics, tracking, accounts, ads, paid assets, paid APIs or new services
+  without Chris's approval.
+- Assets: CC0 preferred (Poly Haven, ambientCG). Record every asset in `ASSET_LICENSES.md` before use.
+- Standalone Quest performance first. Test `?q=low` as the Quest path.
+- Small, reversible, documented changes. Don't rewrite working systems.
+- **Never merge to `main` or deploy without Chris's explicit approval.**
+- Never claim headset testing that didn't happen.
+
+## Branches and preview
+
+- `main` — production (GitHub Pages).
+- `vr-development` — all VR work. One improvement per commit, with CHANGELOG entry.
+- Preview the dev branch without touching production:
+  `https://raw.githack.com/Vinscly/bookendless/vr-development/vr.html`
+  (third-party CDN that serves public GitHub files; may cache for a few minutes).
+
+## Editing the bundle
+
+1. Beautify a copy for reading: extract the `<script>` body, run `npx js-beautify`. Never commit the beautified copy into `vr.html`.
+2. Locate the target in the beautified copy, then find the **same minified substring** in `vr.html`.
+3. Replace with a script that asserts the substring occurs exactly once.
+4. Re-render all four worlds (see `VR_TESTING.md`) and compare before/after.
+
+## Session cycle
+
+Inspect backlog → pick one high-value improvement → define expected outcome → implement on `vr-development`
+→ render tests → regression check → update `CHANGELOG.md`, `VR_ROADMAP.md`, `ASSET_LICENSES.md`
+→ commit → write the Creator's Report (format in `VR_TESTING.md`).
+
+Priority order: 1) visual foundations (materials, textures, lighting, geometry, scale) 2) immersion
+3) architectural richness 4) new worlds. Fix existing worlds before adding new ones.
