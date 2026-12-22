@@ -1,5 +1,21 @@
 # Changelog — Bookendless VR
 
+## 2026-12-22 — vr-development
+
+### Gothic Library: tarnished brass candlestick (experimental, awaiting headset check)
+- **What:** Retuned the candlestick's brass material (used only by the candlestick base and handle):
+  colour `#A88434` → darker, warmer `#7A5A22`; roughness .5 → .7 (tarnish); metalness .85 → .9;
+  environment reflection .8 → 1.6 (keeps it visible in moonlight now that the base colour is darker).
+- **Why:** Once lit, the candle flame sits ~10–20 cm above the brass, so the base rendered as a glowing
+  white-yellow blob (roadmap #2). It now reads as warm, aged gold metal while lit and carried.
+- **Result (desktop render):** Lit/carried: base goes from clipped white-yellow to amber-gold with visible shading.
+  Unlit: essentially unchanged (still findable on the table). Other worlds and other Gothic views: unchanged
+  apart from normal animation noise.
+- **Files:** `vr.html` (one material literal in the Gothic builder).
+- **Performance:** None. Same material count, no new lights, textures or geometry.
+- **Assets:** None.
+- **Report images:** `vr-reports/2026-12-22/`.
+
 ## 2026-12-21 — vr-development
 
 ### Gothic Library: moonlit base lighting (experimental, awaiting headset check)

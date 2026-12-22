@@ -15,8 +15,8 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | # | Improvement | World | Impact | Diff. | Quest cost | Risk | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | Moonlit base lighting so the library is navigable before the candle is lit (was ~1% brightness, 3 of 4 views black) | Gothic | H | 1 | None | L | **Done** (vr-development) |
-| 2 | Tone down blown-out brass candlestick (renders as glowing white-yellow blob) — lower emissive / env intensity, add tarnish roughness | Gothic | M | 1 | None | L | Next |
-| 3 | Rabbit Hole reading lamp renders as a flat overexposed white sphere — fabric shade with warm falloff, visible bulb glow inside | Rabbit | H | 2 | Low | L | |
+| 2 | Tone down blown-out brass candlestick (renders as glowing white-yellow blob) — lower emissive / env intensity, add tarnish roughness | Gothic | M | 1 | None | L | **Done** 2026-12-22 (vr-development) |
+| 3 | Rabbit Hole reading lamp renders as a flat overexposed white sphere — fabric shade with warm falloff, visible bulb glow inside | Rabbit | H | 2 | Low | L | Next |
 | 4 | Earthen walls and exposed roots between/above shelves; today the room reads as a cylinder of shelves | Rabbit | H | 3 | Low–Med | M | |
 | 5 | Hobbit doorway opening is a flat white disc — sky/garden view or graded glow instead | Hobbit | M | 2 | Low | L | |
 | 6 | Round green door: add wood-plank grain/roughness variation, aged brass knob (currently flat saturated green) | Garden/Hobbit | M | 2 | None | L | |
