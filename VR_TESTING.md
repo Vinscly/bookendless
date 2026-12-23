@@ -12,6 +12,12 @@ Serve the repo locally (`python3 -m http.server 8765`) and use headless Chrome (
    (Garden differs slightly frame to frame because grass and particles animate).
 5. Fail the check on any page error in the console.
 
+## Hand-tracking mesh check (when touching hands)
+
+`tools/render_hand_test.js <page> <q> <outprefix>` (served from the repo root on port 8765) builds a fake 25-joint
+WebXR hand, runs it through `__bk.tracked` (the app's own tracked-hand mesh) in front of the camera, and saves
+4 views (back, side, palm, fingertips). Fingers must look solid from every view.
+
 ## What desktop renders cannot tell us
 
 - Real Quest frame rate and thermal behavior.

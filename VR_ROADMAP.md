@@ -30,6 +30,21 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | 14 | Fireplace: uneven animated firelight on the room (intensity flicker), ember glow on hearth | Hobbit | M | 2 | Low | L | |
 | 15 | Shelf collision feel: verify in headset that players can stand close enough to read spines without being pushed back | All | M | 2 | None | M | Needs headset |
 
+## Chris's Quest feedback (2026-12-22, first headset pass)
+
+| Item | Status |
+|---|---|
+| Hand-tracking fingers hollow (inside-out) | **Done** 2026-12-22 |
+| Gothic: floating artifact by candlestick (misplaced wick) | **Done** 2026-12-22 |
+| Gothic: rat whiskers too bright | **Done** (removed) 2026-12-22 |
+| Gothic: bottom 3 shelves glow (book tops) | **Done** 2026-12-22 |
+| Gothic: a little too bright overall | **Done** (moonlight −30%) 2026-12-22 — recheck in headset |
+| Gothic: basin ripples spill past rim | **Done** 2026-12-22 |
+| Hands showed the plain fabric texture on first entry, correct after reload | Open — likely texture load timing; needs repro |
+| Cobwebs stand out (bright) | Open — same problem as whiskers; candidate next |
+
+Chris liked: Rabbit Hole table, Gothic candle lighting the books, rats, water basin, tarnished candlestick.
+
 ## Performance notes from the audit
 
 - Gothic Library: ~154 meshes, ~127k triangles, 112 standard materials, real-time point-light shadow on the
