@@ -1,5 +1,18 @@
 # Changelog — Bookendless VR
 
+## 2026-12-23 — vr-development
+
+### Rabbit Hole: floating globe lanterns no longer render as flat white discs
+- **Problem (roadmap #3):** the 4 floating lantern globes (brass cap, slow bob) used an unlit material at 1.6× brightness, so after tone
+  mapping each one was a flat, clipped white circle with no roundness.
+- **Fix:** same material, plus a small shader tweak: the globe is brightest where it faces you (hot core, like a bulb behind frosted glass)
+  and falls off to warm amber at the edges. Light colour, light intensity, halo sprite, bobbing and positions unchanged.
+- **Not changed:** the table reading lamp's cone shade (rest of roadmap #3) and every other world.
+- **Performance:** None that matters: a few extra shader instructions on 4 small spheres; one extra shader program. No textures, lights or geometry.
+- **Assets:** None.
+- **Test:** all four worlds at `q=high`/`q=low` plus Gothic candle views, before vs after: no page errors; only the Rabbit Hole lantern view
+  changed (other views within normal animation noise). Image: `vr-reports/2026-12-23/rabbit_lantern_globes_before_after.png`.
+
 ## 2026-12-22 — vr-development
 
 ### Gothic Library: Gwenn, Arthur's mantle of invisibility, hanging on a peg (no portal yet)
