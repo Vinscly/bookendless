@@ -373,6 +373,16 @@ body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
 #installBanner.show{ transform:translateX(-50%) translateY(0); }
 #installBanner span{ flex:1; font-size:14px; line-height:1.35; }
 body.tv #installBanner, body.tv #installBtn{ display:none !important; }
+/* labels: coloured dots near the foot of the spine, chips on the card and in the panel */
+.lb .lt{ position:absolute; z-index:8; left:50%; bottom:10px; transform:translateX(-50%); display:flex; flex-direction:column; gap:4px; pointer-events:none; }
+.lb .lt i{ display:block; width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1.5px rgba(255,246,226,.9), 0 1px 3px rgba(0,0,0,.75); }
+.tags{ display:flex; flex-wrap:wrap; gap:6px; margin:-8px 0 8px; }
+.tags .chip, #labelOpts .chip{ display:inline-flex; align-items:center; gap:6px; }
+.ldot{ display:inline-block; flex:none; width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
+.chip[aria-pressed="true"] .ldot{ box-shadow:0 0 0 1.5px #1c1408; }
+.lnew{ display:flex; gap:6px; flex-wrap:wrap; width:100%; }
+.lnew input, #labelEditBox input[type=text]{ flex:1 1 140px; min-width:0; background:rgba(0,0,0,.35); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:999px; padding:7px 12px; font:14px system-ui,sans-serif; }
+#labelEditBox .lrow{ display:flex; gap:6px; align-items:center; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -416,6 +426,11 @@ body.tv #installBanner, body.tv #installBtn{ display:none !important; }
     <input id="q" type="search" placeholder="Find a title, author or series" autocomplete="off">
     <div class="row2"><button class="chip" id="hideSamples" aria-pressed="false">Hide samples</button><button class="chip" id="teaserToggle" aria-pressed="true">Book teasers</button><button class="chip" id="tidyToggle" aria-pressed="false">All titles one way</button><button class="chip" id="liteToggle" aria-pressed="false">Lighter effects</button></div>
     <p class="hint">Lighter effects turns off the glow, floating dust and blur. It helps on TVs and streaming sticks. Drag the shelves with the remote’s pointer, or on a TV use the arrow keys and Select.</p>
+    <h2>Labels</h2>
+    <div class="chips" id="labelOpts"></div>
+    <p class="hint" id="labelHint"></p>
+    <div class="row2"><button class="btn" id="labelEdit" aria-expanded="false">Edit labels</button></div>
+    <div id="labelEditBox" hidden></div>
     <details id="genreBox"><summary>Genres <span id="gcount"></span></summary>
       <div class="row2"><button class="btn" id="gAll">Show all</button><button class="btn" id="gNone">Hide all</button></div>
       <div id="glist"></div></details>
@@ -461,6 +476,7 @@ body.tv #installBanner, body.tv #installBtn{ display:none !important; }
     <div class="info">
       <h3 id="cTitle"></h3>
       <p class="by" id="cAuthor"></p>
+      <div class="tags" id="cTags" aria-label="Labels for this book"></div>
       <p class="teaser" id="cTeaser" hidden></p>
       <div class="row2" style="margin-top:0">
         <button class="btn primary" id="cNext"></button>
@@ -931,7 +947,7 @@ function lbHTML(i,sp,o,z){
   var st=sp.style+"z-index:calc(var(--zb) - "+z+");margin-right:"+sp.mr+"px;"; lbW=sp.w+sp.mr;
   if(o&&o.leanL){ var ml=Math.round(Math.min(o.nh,sp.h)*Math.tan(sp.lean*Math.PI/180)), mr1=Math.round(sp.w*0.1); st+="transform-origin:left bottom;--r:-"+sp.lean+"deg;margin-left:"+ml+"px;margin-right:"+mr1+"px;"; lbW=sp.w+ml+mr1; }
   else if(o&&o.leanR){ var mr=Math.round(Math.min(o.nh,sp.h)*Math.tan(sp.lean*Math.PI/180)), ml1=Math.round(sp.w*0.1); st+="transform-origin:right bottom;--r:"+sp.lean+"deg;margin-right:"+(mr+1)+"px;margin-left:"+ml1+"px;"; lbW=sp.w+mr+1+ml1; }
-  return '<div class="lb k-'+sp.kind+(sp.mg?" mg":"")+(isNext(S.lib[i])?" next":"")+(S.lib[i].rec?" rec":"")+'" data-i="'+i+'" style="'+st+'" role="button" tabindex="-1" aria-label="'+esc(S.lib[i].t)+(S.lib[i].a?" by "+esc(S.lib[i].a):"")+'">'+sp.inner+(S.lib[i].rec?'<i class="rc"></i>':'')+'<span class="rib"></span></div>';
+  return '<div class="lb k-'+sp.kind+(sp.mg?" mg":"")+(isNext(S.lib[i])?" next":"")+(S.lib[i].rec?" rec":"")+'" data-i="'+i+'" style="'+st+'" role="button" tabindex="-1" aria-label="'+esc(S.lib[i].t)+(S.lib[i].a?" by "+esc(S.lib[i].a):"")+'">'+sp.inner+(S.lib[i].rec?'<i class="rc"></i>':'')+tagHTML(S.lib[i])+'<span class="rib"></span></div>';
 }
 function stackHTML(ids,r,T){
   var parts=[], maxW=0;
@@ -943,7 +959,7 @@ function stackHTML(ids,r,T){
   var html='<div class="fs" style="width:'+maxW+'px">';
   parts.forEach(function(p){
     html+='<div class="fb" style="width:'+p.sp.h+'px;height:'+p.sp.w+'px;margin-left:'+(p.jit>0?p.jit:0)+'px"><div class="rot" style="width:'+p.sp.w+'px;height:'+p.sp.h+'px;transform:translateY('+p.sp.w+'px) rotate(-90deg)">'+
-      '<div class="lb k-'+p.sp.kind+(p.sp.mg?" mg":"")+(isNext(S.lib[p.i])?" next":"")+(S.lib[p.i].rec?" rec":"")+'" data-i="'+p.i+'" style="'+p.sp.style+'" role="button" tabindex="-1">'+p.sp.inner+(S.lib[p.i].rec?'<i class="rc"></i>':'')+'<span class="rib"></span></div></div></div>';
+      '<div class="lb k-'+p.sp.kind+(p.sp.mg?" mg":"")+(isNext(S.lib[p.i])?" next":"")+(S.lib[p.i].rec?" rec":"")+'" data-i="'+p.i+'" style="'+p.sp.style+'" role="button" tabindex="-1">'+p.sp.inner+(S.lib[p.i].rec?'<i class="rc"></i>':'')+tagHTML(S.lib[p.i])+'<span class="rib"></span></div></div></div>';
   });
   stW=maxW+12; return html+'</div>';
 }
@@ -1100,6 +1116,7 @@ function visibleIdx(){
     if(S.hideSamples && String(b.y||"").toLowerCase()==="sample") return;
     if(S.genres && S.genres.indexOf(groupOf(b))<0) return;
     if(q && (b.t+" "+(b.a||"")+" "+(b.s||"")).toLowerCase().indexOf(q)<0) return;
+    if(S.lf && tagsOf(b).indexOf(S.lf)<0) return;
     out.push(i);
   });
   return out;
@@ -1742,7 +1759,7 @@ function render(){
   tierH=vh/vis; KS=tierH/REFH; var tiers=vis+(liteOn()?1:2); scrollY=0; shownY=null;
   var shelves=$("#shelves"); rows.forEach(function(o){ if(o.anim) try{ o.anim.cancel(); }catch(e){} }); shelves.innerHTML=""; rows=[];
   var idx=visibleIdx(), empty=false;
-  if(!idx.length){ idx=S.lib.map(function(_,i){ return i; }); empty=true; toast("Nothing matches those filters, so showing everything."); }
+  if(!idx.length){ idx=S.lib.map(function(_,i){ return i; }); empty=true; toast(S.lf&&!labelCount(S.lf)?("No books are labelled “"+S.lf+"” yet, so showing everything. Tap a book to give it a label."):"Nothing matches those filters, so showing everything."); }
   var order=orderIdx(idx), n=idx.length;
   ORDERED=!!order; ORDLBL={}; ORDGRP={};
   var base=order||shuffle(idx,rng(S.seed+1));
@@ -1827,11 +1844,15 @@ function wispFly(){
 
 /* ---------- state ---------- */
 var KEY="infinity-library-v1";
-var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true, tidy:false, rows:0 };
+var S={ theme:"classic", speed:26, light:100, seed:Math.floor(Math.random()*1e6), lib:null, next:[], sort:"random", hideSamples:false, genres:null, q:"", recs:false, recN:50, recSeed:1, recMark:true, teasers:true, tidy:false, rows:0, labels:null, tags:{}, lf:"" };
 try{ var saved=JSON.parse(localStorage.getItem(KEY)||"null"); if(saved&&typeof saved==="object"){ for(var k in saved){ S[k]=saved[k]; } } }catch(e){}
 if(!Array.isArray(S.lib)||!S.lib.length) S.lib=SAMPLE.slice();
 if(S.theme==="loc") S.theme="classic";
 if(!THEMES[S.theme]) S.theme="classic";
+var LCOLS=["#4f8fd8","#4fae6a","#e0b13a","#c4574a","#9a6ad0","#3fb3b0","#e07a3a","#d070a0","#8a9aa8","#9fbf3f"];
+if(!Array.isArray(S.labels)) S.labels=[{n:"To Be Read",c:LCOLS[0]},{n:"Read",c:LCOLS[1]},{n:"Liked It",c:LCOLS[2]},{n:"Didn’t Like It",c:LCOLS[3]}];
+if(!S.tags||typeof S.tags!=="object"||Array.isArray(S.tags)) S.tags={};
+if(typeof S.lf!=="string"||!S.labels.some(function(l){ return l.n===S.lf; })) S.lf="";
 function save(){ try{ var c={}; for(var k in S) c[k]=S[k]; c.lib=S.lib.filter(function(b){ return !b.rec; }); localStorage.setItem(KEY, JSON.stringify(c)); }catch(e){} }
 
 /* ---------- helpers ---------- */
@@ -2033,6 +2054,7 @@ function openCard(i,el){
     var cn=$("#cNote"); if(!cn.dataset.d) cn.dataset.d=cn.textContent;
     cn.textContent=b.rec?("A suggestion: you might like this because "+b.why+". It isn't in your library yet, so the Kindle Store button opens a search for it. Buying or borrowing happens in the store."):cn.dataset.d;
     $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next";
+    renderCardTags();
     $("#cLook").href="https://www.amazon.com/s?k="+encodeURIComponent((b.t+" "+(b.a||"")).trim())+"&i=digital-text";
     if((S.theme==="wizard"||S.theme==="romantasy")&&!REDUCED){ var cv=$("#coverWrap .cover"); if(cv) for(var q=0;q<14;q++){ var sk=document.createElement("i"); sk.className="spk"; sk.style.left=(-8+Math.random()*116).toFixed(0)+"%"; sk.style.top=(5+Math.random()*95).toFixed(0)+"%"; sk.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s"; cv.appendChild(sk); } }
     $("#card").classList.add("open"); $("#cBack").focus({preventScroll:true});
@@ -2054,6 +2076,106 @@ $("#cNext").onclick=function(){
   document.querySelectorAll('[data-i="'+pulledIdx+'"]').forEach(function(el){ el.classList.toggle("next",isNext(b)); });
   $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next"; renderNext();
 };
+
+/* ---------- labels: To Be Read, Read, Liked It… plus your own (saved in this browser, keyed by title|author) ---------- */
+function labelIdx(n){ for(var i=0;i<S.labels.length;i++) if(S.labels[i].n===n) return i; return -1; }
+function tagsOf(b){ var t=S.tags[bookKey(b)]; return Array.isArray(t)?t.filter(function(n){ return labelIdx(n)>-1; }).sort(function(x,y){ return labelIdx(x)-labelIdx(y); }):[]; }
+function labelCount(n){ return S.lib.filter(function(b){ return tagsOf(b).indexOf(n)>-1; }).length; }
+function tagHTML(b){ var t=tagsOf(b); if(!t.length) return ""; return '<span class="lt">'+t.slice(0,4).map(function(n){ return '<i style="background:'+S.labels[labelIdx(n)].c+'"></i>'; }).join("")+'</span>'; }
+function refreshTagDom(){
+  document.querySelectorAll(".lb[data-i]").forEach(function(el){
+    var b=S.lib[+el.dataset.i]; if(!b) return; var old=el.querySelector(".lt"); if(old) old.remove();
+    var h=tagHTML(b); if(h){ var rib=el.querySelector(".rib"); if(rib) rib.insertAdjacentHTML("beforebegin",h); else el.insertAdjacentHTML("beforeend",h); }
+  });
+}
+function setTag(b,n,on){
+  var k=bookKey(b), t=(Array.isArray(S.tags[k])?S.tags[k]:[]).filter(function(x){ return x!==n; });
+  if(on) t.push(n);
+  if(t.length) S.tags[k]=t; else delete S.tags[k];
+  save(); refreshTagDom(); buildLabels();
+}
+function cleanLabel(v){ return String(v||"").replace(/\s+/g," ").trim().slice(0,28); }
+function addLabel(v){
+  v=cleanLabel(v); if(!v) return null;
+  for(var i=0;i<S.labels.length;i++) if(S.labels[i].n.toLowerCase()===v.toLowerCase()) return S.labels[i].n;
+  var used=S.labels.map(function(l){ return l.c; }), c=LCOLS.filter(function(x){ return used.indexOf(x)<0; })[0]||LCOLS[S.labels.length%LCOLS.length];
+  S.labels.push({n:v,c:c}); save(); return v;
+}
+function renameLabel(oldN,v){
+  v=cleanLabel(v); if(!v||v===oldN) return false;
+  if(S.labels.some(function(l){ return l.n!==oldN && l.n.toLowerCase()===v.toLowerCase(); })){ toast("You already have a label called “"+v+"”."); return false; }
+  S.labels[labelIdx(oldN)].n=v;
+  for(var k in S.tags){ S.tags[k]=S.tags[k].map(function(x){ return x===oldN?v:x; }); }
+  if(S.lf===oldN) S.lf=v;
+  save(); return true;
+}
+function deleteLabel(n){
+  var i=labelIdx(n); if(i<0) return; S.labels.splice(i,1);
+  for(var k in S.tags){ S.tags[k]=S.tags[k].filter(function(x){ return x!==n; }); if(!S.tags[k].length) delete S.tags[k]; }
+  var wasF=S.lf===n; if(wasF) S.lf="";
+  save(); buildLabels(); if(wasF) render(); else refreshTagDom(); renderCardTags();
+}
+function renderCardTags(){
+  var box=$("#cTags"), b=S.lib[pulledIdx]; if(!box) return; box.innerHTML=""; if(!b) return;
+  var mine=tagsOf(b);
+  S.labels.forEach(function(l){
+    var c=document.createElement("button"); c.className="chip"; c.type="button";
+    c.setAttribute("aria-pressed",mine.indexOf(l.n)>-1?"true":"false");
+    c.innerHTML='<span class="ldot" style="background:'+l.c+'"></span>'; c.appendChild(document.createTextNode(l.n));
+    c.onclick=function(){ var now=tagsOf(b).indexOf(l.n)<0; setTag(b,l.n,now); renderCardTags(); toast(now?("Labelled “"+l.n+"”"):("Removed “"+l.n+"”")); };
+    box.appendChild(c);
+  });
+  var add=document.createElement("button"); add.className="chip"; add.type="button"; add.textContent="+ New label";
+  add.onclick=function(){
+    var w=document.createElement("div"); w.className="lnew";
+    w.innerHTML='<input type="text" maxlength="28" placeholder="Name your label" aria-label="New label name"><button class="btn primary" type="button">Add</button><button class="btn" type="button">Cancel</button>';
+    var inp=w.querySelector("input"), bs=w.querySelectorAll("button");
+    function commit(){ var n=addLabel(inp.value); if(!n){ inp.focus(); return; } setTag(b,n,true); renderCardTags(); toast("Labelled “"+n+"”"); }
+    bs[0].onclick=commit; bs[1].onclick=renderCardTags;
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); commit(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); renderCardTags(); } });
+    box.replaceChild(w,add); inp.focus();
+  };
+  box.appendChild(add);
+}
+var labelEditing=false, labelArm=null;
+function buildLabels(){
+  var el=$("#labelOpts"); if(!el) return; el.innerHTML="";
+  var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All books"; all.setAttribute("aria-pressed",S.lf?"false":"true");
+  all.onclick=function(){ if(!S.lf) return; S.lf=""; save(); buildLabels(); render(); };
+  el.appendChild(all);
+  S.labels.forEach(function(l){
+    var n=labelCount(l.n), c=document.createElement("button"); c.className="chip"; c.type="button";
+    c.setAttribute("aria-pressed",S.lf===l.n?"true":"false");
+    c.innerHTML='<span class="ldot" style="background:'+l.c+'"></span>'; c.appendChild(document.createTextNode(l.n+(n?" · "+n:"")));
+    c.onclick=function(){ S.lf=S.lf===l.n?"":l.n; save(); buildLabels(); render(); if(S.lf && labelCount(l.n)) toast("Showing only “"+l.n+"”"); };
+    el.appendChild(c);
+  });
+  var used=S.lib.some(function(b){ return tagsOf(b).length; });
+  $("#labelHint").textContent=S.lf?("Showing only books labelled “"+S.lf+"”. Tap All books to see everything."):(used?"Tap a label to show only those books. Tap a book to change its labels.":"Tap any book on the shelf to give it a label, like To Be Read or Liked It. It gets a coloured dot on its spine. Then tap a label here to show only those books.");
+  var ed=$("#labelEdit"); ed.textContent=labelEditing?"Done editing":"Edit labels"; ed.setAttribute("aria-expanded",labelEditing?"true":"false");
+  var box=$("#labelEditBox"); box.hidden=!labelEditing; box.innerHTML="";
+  if(!labelEditing) return;
+  S.labels.forEach(function(l){
+    var r=document.createElement("div"); r.className="lrow";
+    r.innerHTML='<span class="ldot" style="background:'+l.c+'"></span><input type="text" maxlength="28" aria-label="Rename label"><button class="btn" type="button">Delete</button>';
+    var inp=r.querySelector("input"), del=r.querySelector("button"); inp.value=l.n;
+    inp.addEventListener("change",function(){ if(renameLabel(l.n,inp.value)){ buildLabels(); renderCardTags(); if(S.lf) render(); else refreshTagDom(); toast("Label renamed"); } else inp.value=l.n; });
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } });
+    del.onclick=function(){
+      var n=labelCount(l.n);
+      if(labelArm!==l.n && n){ labelArm=l.n; del.textContent="Tap again to delete"; toast("This takes “"+l.n+"” off "+n+" book"+(n===1?"":"s")+". The books stay on your shelves."); return; }
+      labelArm=null; deleteLabel(l.n); toast("Label deleted");
+    };
+    box.appendChild(r);
+  });
+  var r=document.createElement("div"); r.className="lrow";
+  r.innerHTML='<input type="text" maxlength="28" placeholder="New label, e.g. Favourites" aria-label="New label name"><button class="btn primary" type="button">Add label</button>';
+  var ni=r.querySelector("input"), nb=r.querySelector("button");
+  function addIt(){ var v=cleanLabel(ni.value); if(!v) return; if(S.labels.some(function(l){ return l.n.toLowerCase()===v.toLowerCase(); })){ toast("You already have that label."); return; } addLabel(v); buildLabels(); renderCardTags(); toast("Label added. Tap a book to use it."); }
+  nb.onclick=addIt; ni.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); addIt(); } });
+  box.appendChild(r);
+}
+$("#labelEdit").onclick=function(){ labelEditing=!labelEditing; labelArm=null; buildLabels(); };
 
 /* ---------- importing ---------- */
 function parseCSV(text,delim){
@@ -2107,7 +2229,7 @@ function loadBooks(list,keepPrev){
   if(list.notBooks){ toast("That file has no Title column, so it doesn't look like a book list. Your shelves were not changed."); return; }
   if(!list.length){ toast("No titles found. Try one book per line."); return; }
   if(!keepPrev) S.prev=S.lib.filter(function(b){ return !b.rec; });
-  S.lib=list; S.seed=Math.floor(Math.random()*1e6); S.genres=null; S.q=""; S.hideSamples=false; save(); buildFilters(); render(); syncRestore(); toast(list.length+" books loaded");
+  S.lib=list; S.seed=Math.floor(Math.random()*1e6); S.genres=null; S.q=""; S.hideSamples=false; S.lf=""; save(); buildFilters(); render(); syncRestore(); toast(list.length+" books loaded");
 }
 function syncRestore(){ var r=$("#restore"); if(r) r.style.display=(Array.isArray(S.prev)&&S.prev.length)?"":"none"; }
 $("#restore").onclick=function(){ if(!Array.isArray(S.prev)||!S.prev.length) return; var cur0=S.lib.filter(function(b){ return !b.rec; }); loadBooks(S.prev,true); S.prev=cur0; save(); syncRestore(); toast("Previous book list restored ("+S.lib.length+" books)"); };
@@ -2272,6 +2394,7 @@ function buildFilters(){
   if(S.sort!=="random") hint="Shelves run in order from top to bottom, with a label where each "+(S.sort==="genre"?"genre":S.sort==="series"?"series":"letter")+" begins.";
   if(!hasG||!hasS) hint+=" Genre and Series are dimmed because this list came from titles only. Load your spreadsheet (Upload CSV or TXT below, or paste its text with the header row) to turn them on.";
   $("#sortHint").textContent=hint;
+  buildLabels();
   var hs=$("#hideSamples"); hs.setAttribute("aria-pressed",S.hideSamples?"true":"false"); hs.classList.toggle("off",!hasY);
   $("#q").value=S.q||"";
   var counts={}; S.lib.forEach(function(b){ var g=groupOf(b); counts[g]=(counts[g]||0)+1; });
