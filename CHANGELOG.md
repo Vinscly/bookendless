@@ -2,6 +2,16 @@
 
 ## 2026-12-22 — vr-development
 
+### Gothic Library: Middle Welsh passage about Arthur's mantle Gwenn (right alcove nearest the fireplace)
+- **Requested by Chris** (idea from his granddaughter). The open book directly across from the Monkey's Paw book
+  (right side facing out from the fireplace; x ≈ 7.05, z = 8) now shows the Middle Welsh from *Breuddwyd Rhonabwy*
+  (Red Book of Hergest, c. 1400; public domain), with the manuscript punctuation exactly as Chris supplied it:
+  left: "Gwenn oed enw y llenn. ac vn o genedueu y llenn oed. y dyn ydottit ynygylch. nywelei neb euo ac euo awelei bawp."
+  right: "Ac ny thrigyei liw arnei vyth. namyn y lliw ehun." No translation, title or attribution in-world.
+- Same parchment and hand as the Monkey's Paw book. The page code is now one shared function; the Monkey's Paw pages render
+  as before (pixel-compared). The Nemo ledger (right alcove nearest the basin) and every other book are unchanged.
+- **Test:** `q=high`/`q=low`, moonlight and candle: legible. All four worlds: no page errors.
+
 ### Gothic Library: Monkey's Paw passage in the open book (Easter egg, text only)
 - **Requested by Chris.** The open book on the desk in the **left alcove nearest the fireplace** (facing out from the
   fireplace; x ≈ −7.05, z = 8) now shows, on aged parchment with darkened page edges:
