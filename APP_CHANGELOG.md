@@ -1,5 +1,18 @@
 # Changelog — Bookendless app (index.html)
 
+## 2026-12-23 — branch `app-reorder` (not on main)
+
+### Move books by hand ("My order")
+- **Requested by Chris.** Press and hold any book on the shelf (about half a second), slide it, let go. A glowing line shows
+  where it will land; slide to a screen edge to scroll the shelves while holding. The book glows briefly in its new spot.
+- The first move switches "Arrange the shelves" to a new **My order** option, starting from the order you were looking at.
+  Author/Title/Genre/Series/Random still work, and My order is kept for when you come back to it.
+- Saved in this browser (as title + author). Books added later go at the end of My order.
+- Quick taps still open the book card; quick swipes still scroll the shelves. Scanning pauses while you hold a book.
+- **Tested** (headless Chrome, iPhone-size screen, mouse input): move within a shelf and to another shelf, small and 80-book
+  libraries, reload keeps the order, tap and swipe unchanged. No page errors. **Not tested on a real touchscreen.**
+
+
 ## 2026-12-23 — branch `app-sorting-labels` (not on main)
 
 ### Labels: rename/delete right on the book card; spine markers match each library style

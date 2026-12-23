@@ -34,7 +34,7 @@ html,body{ height:100%; margin:0; background:#000; overflow:hidden; color:var(--
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
 body.idle{ cursor:none; }
 
-#stage{ position:fixed; inset:0; background:var(--wall); }
+#stage{ position:fixed; inset:0; background:var(--wall); -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
 #shelves{ position:absolute; inset:0; display:flex; flex-direction:column; }
 .tier{ position:relative; flex:1; overflow:hidden; background:#0a0705; }
 .tier::before{ content:""; position:absolute; inset:0 0 auto 0; height:64px; z-index:3; pointer-events:none;
@@ -373,6 +373,13 @@ body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
 #installBanner.show{ transform:translateX(-50%) translateY(0); }
 #installBanner span{ flex:1; font-size:14px; line-height:1.35; }
 body.tv #installBanner, body.tv #installBtn{ display:none !important; }
+/* moving books by hand: press and hold a spine, slide, let go */
+.lb.lifted{ opacity:.22; }
+#liftGhost{ position:fixed; left:0; top:0; z-index:60; pointer-events:none; will-change:transform; filter:drop-shadow(0 18px 22px rgba(0,0,0,.65)) drop-shadow(0 0 18px rgba(var(--pool),.45)); }
+#liftGhost .lb{ margin:0 !important; --y:0px; --s:1; --r:-4deg; transition:none; }
+#liftMark{ position:fixed; left:0; top:0; z-index:59; width:4px; margin-left:-2px; border-radius:3px; pointer-events:none; display:none; background:rgb(var(--glow)); box-shadow:0 0 10px 3px rgba(var(--glow),.75); }
+@keyframes movedGlow{ 0%,100%{ box-shadow:3px 0 5px -1px rgba(0,0,0,.55); } 35%{ box-shadow:0 0 0 2px rgba(var(--glow),.9), 0 0 22px 6px rgba(var(--glow),.6); } }
+.lb.moved{ animation:movedGlow 1.6s ease-in-out 1; }
 /* labels: coloured dots near the foot of the spine, chips on the card and in the panel */
 .lb .lt{ position:absolute; z-index:8; left:50%; bottom:10px; transform:translateX(-50%); display:flex; flex-direction:column; gap:4px; pointer-events:none; }
 .lb .lt i{ display:block; width:10px; height:10px; border-radius:50%; background:var(--c); box-shadow:0 0 0 1.5px rgba(255,246,226,.9), 0 1px 3px rgba(0,0,0,.75); }
@@ -512,6 +519,7 @@ body.lite .lb .lt i{ filter:none; background:var(--c); }
   </div>
 </div>
 <div id="toast" role="status"></div>
+<div id="liftGhost" hidden></div><div id="liftMark"></div>
 
 
 <div id="installSheet" role="dialog" aria-modal="true" aria-label="Add Bookendless to your home screen">
@@ -1143,6 +1151,7 @@ function orderIdx(idx){
   if(m==="author") cmp=function(a,b){ return cmpS(authorKey(L[a]),authorKey(L[b]))||cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
   else if(m==="title") cmp=function(a,b){ return cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
   else if(m==="genre") cmp=function(a,b){ return cmpS(groupOf(L[a]),groupOf(L[b]))||cmpS(authorKey(L[a]),authorKey(L[b]))||cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
+  else if(m==="mine"){ var rk=myRank(); cmp=function(a,b){ var x=rk[bookKey(L[a])], y=rk[bookKey(L[b])]; x=x===undefined?1e9+a:x; y=y===undefined?1e9+b:y; return x-y; }; }
   else if(m==="series") cmp=function(a,b){ var x=seriesName(L[a]),y=seriesName(L[b]); if(!x!==!y) return x?-1:1; return cmpS(x,y)||cmpS(authorKey(L[a]),authorKey(L[b]))||cmpS(titleKey(L[a].t),titleKey(L[b].t)); };
   else return null;
   return idx.slice().sort(cmp);
@@ -1780,7 +1789,7 @@ function render(){
   var order=orderIdx(idx), n=idx.length;
   ORDERED=!!order; ORDLBL={}; ORDGRP={};
   var base=order||shuffle(idx,rng(S.seed+1));
-  if(ORDERED){ var prev=null; base.forEach(function(i){ var g=groupLabel(S.lib[i]); ORDGRP[i]=g; if(g!==prev){ ORDLBL[i]=g; prev=g; } }); }
+  if(ORDERED && S.sort!=="mine"){ var prev=null; base.forEach(function(i){ var g=groupLabel(S.lib[i]); ORDGRP[i]=g; if(g!==prev){ ORDLBL[i]=g; prev=g; } }); }
   shelfRender(shelves,tiers,vw,idx,base,n);
   layoutTiers();
   var filtered=!empty && n<S.lib.length;
@@ -1886,7 +1895,7 @@ var toastT; function toast(m){ var t=$("#toast"); t.textContent=m; t.classList.a
 
 /* ---------- motion: auto-scan plus drag, wheel and arrow keys ---------- */
 var paused=false, userPaused=false, cur=0, last=0, speedPreviewUntil=0;
-var drag=null, vx=0, vy=0, resumeAt=0, scrollY=0, shownY=null, suppress=false;
+var lifting=null, drag=null, vx=0, vy=0, resumeAt=0, scrollY=0, shownY=null, suppress=false;
 function panX(dx){ for(var k=0;k<rows.length;k++){ var o=rows[k];
   if(o.anim) detach();
   o.x+=dx/KS; while(o.x<=-o.cw) o.x+=o.cw; while(o.x>0) o.x-=o.cw; o.row.style.transform=rtf(o.x); } }
@@ -1908,7 +1917,7 @@ function heal(now){
   if(!isFinite(vx)) vx=0; if(!isFinite(vy)) vy=0; if(!isFinite(scrollY)) scrollY=0; if(!isFinite(cur)) cur=0;
   if(resumeAt-now>5000) resumeAt=now;
 }
-function wantSpeed(now){ var manual=!!drag || now<resumeAt || Math.abs(vx)>8 || Math.abs(vy)>8; var hold=liteOn() && now>=speedPreviewUntil && document.getElementById("panel").classList.contains("open"); return (paused||userPaused||manual||hold)?0:S.speed; }
+function wantSpeed(now){ var manual=!!drag || !!lifting || now<resumeAt || Math.abs(vx)>8 || Math.abs(vy)>8; var hold=liteOn() && now>=speedPreviewUntil && document.getElementById("panel").classList.contains("open"); return (paused||userPaused||manual||hold)?0:S.speed; }
 setInterval(function(){ var now=performance.now(); heal(now); if(cur!==wantSpeed(now) || shownY!==scrollY) kick(); },500);
 function tick(ts){
   var dt=Math.min(0.25,(ts-last)/1000||0); last=ts; var now=performance.now();
@@ -1947,12 +1956,18 @@ function tick(ts){
     var t=performance.now();
     drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,lx:e.clientX,ly:e.clientY,lt:t,moved:false,axis:"xy",vx:0,vy:0};
     vx=0; vy=0;
+    holdCancel();
+    var bk=e.target&&e.target.closest?e.target.closest(".lb[data-i]"):null;
+    if(bk && !lifting){ var h={el:bk,id:e.pointerId,x:e.clientX,y:e.clientY}; h.t=setTimeout(function(){ if(hold===h) startLift(h); },430); hold=h; }
   });
   stage.addEventListener("pointermove",function(e){
+    if(lifting){ if(e.pointerId===lifting.id) liftMove(e.clientX,e.clientY); return; }
+    if(hold && e.pointerId===hold.id){ hold.x=e.clientX; hold.y=e.clientY; }
     if(!drag||e.pointerId!==drag.id) return;
     var tx=e.clientX-drag.sx, ty=e.clientY-drag.sy;
     if(!drag.moved){
       if(Math.hypot(tx,ty)<10) return;
+      holdCancel();
       drag.moved=true; drag.axis=Math.abs(tx)>1.4*Math.abs(ty)?"x":Math.abs(ty)>1.4*Math.abs(tx)?"y":"xy";
       try{ stage.setPointerCapture(e.pointerId); }catch(_){}
       drag.lx=e.clientX; drag.ly=e.clientY; drag.lt=performance.now(); return;
@@ -1965,6 +1980,8 @@ function tick(ts){
     drag.lx=e.clientX; drag.ly=e.clientY; drag.lt=now;
   });
   function end(e){
+    holdCancel();
+    if(lifting){ if(e.pointerId===lifting.id){ liftDrop(e.type!=="pointercancel"); suppress=true; setTimeout(function(){ suppress=false; },120); } return; }
     if(!drag||e.pointerId!==drag.id) return;
     var moved=drag.moved, d=drag; drag=null;
     if(moved){
@@ -1980,7 +1997,61 @@ function tick(ts){
     if(cardOpen()) return; e.preventDefault();
     panX(-e.deltaX); scrollY+=e.deltaY; layoutTiers(); resumeAt=performance.now()+3000;
   },{passive:false});
-  function dropDrag(){ drag=null; }
+  function dropDrag(){ drag=null; holdCancel(); if(lifting) liftDrop(false); }
+  var hold=null;
+  function holdCancel(){ if(hold){ clearTimeout(hold.t); hold=null; } }
+  function startLift(h){
+    hold=null; if(cardOpen()||!h.el.isConnected) return;
+    var i=+h.el.dataset.i, b=S.lib[i]; if(!b) return;
+    drag=null; vx=0; vy=0; detach(); cur=0;
+    var r=h.el.getBoundingClientRect(), g=$("#liftGhost");
+    g.innerHTML='<div style="transform:scale('+KS+');transform-origin:0 0">'+h.el.outerHTML+'</div>';
+    var gl=g.querySelector(".lb"); gl.classList.remove("pulled","lev","shim","moved","lifted"); gl.removeAttribute("data-i"); gl.removeAttribute("role"); gl.style.zIndex="auto";
+    g.hidden=false;
+    lifting={id:h.id,i:i,key:bookKey(b),ox:h.x-r.left,oy:h.y-r.top,sx:h.x,sy:h.y,x:h.x,y:h.y,moved:false,target:null,last:performance.now()};
+    document.querySelectorAll('.lb[data-i="'+i+'"]').forEach(function(el){ el.classList.add("lifted"); });
+    try{ stage.setPointerCapture(h.id); }catch(_){}
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(_){}
+    liftMove(h.x,h.y); requestAnimationFrame(liftEdge);
+    if(S.sort!=="mine") toast("Slide “"+shorten(b.t)+"” to a new spot and let go. This switches the shelves to My order.");
+  }
+  function liftMove(x,y){
+    var L=lifting; if(!L) return; L.x=x; L.y=y; if(Math.hypot(x-L.sx,y-L.sy)>12) L.moved=true;
+    $("#liftGhost").style.transform="translate3d("+(x-L.ox).toFixed(1)+"px,"+(y-L.oy-14).toFixed(1)+"px,0)";
+    liftTarget();
+  }
+  function liftTarget(){
+    var L=lifting, m=$("#liftMark"); if(!L) return;
+    var under=document.elementFromPoint(L.x,L.y), tier=under&&under.closest?under.closest(".tier"):null, best=null, bd=1e9;
+    if(tier){ tier.querySelectorAll(".lb[data-i]").forEach(function(el){
+      if(+el.dataset.i===L.i) return; var r=el.getBoundingClientRect(); if(r.right<0||r.left>window.innerWidth||!r.width) return;
+      var cx=(r.left+r.right)/2, d=Math.abs(cx-L.x); if(d<bd){ bd=d; best={i:+el.dataset.i,r:r,after:L.x>cx,tier:tier}; } }); }
+    L.target=(best && bd<220)?best:null;
+    if(!L.target||!L.moved){ m.style.display="none"; return; }
+    var r=L.target.r; m.style.display="block"; m.style.height=r.height+"px";
+    m.style.transform="translate3d("+(L.target.after?r.right+3:r.left-3).toFixed(1)+"px,"+r.top.toFixed(1)+"px,0)";
+  }
+  function liftEdge(ts){
+    var L=lifting; if(!L) return; var now=performance.now(), dt=Math.min(.05,(now-L.last)/1000); L.last=now;
+    var W=window.innerWidth, H=window.innerHeight, E=Math.min(70,W*.12), sp=0, sv=0;
+    if(L.x<E) sp=(E-L.x)/E; else if(L.x>W-E) sp=-(L.x-(W-E))/E;
+    if(L.y<E*.8) sv=(E*.8-L.y)/(E*.8); else if(L.y>H-E*.8) sv=-(L.y-(H-E*.8))/(E*.8);
+    if(sp){ panX(sp*520*dt); }
+    if(sv){ scrollY-=sv*420*dt; layoutTiers(); }
+    if(sp||sv) liftTarget();
+    requestAnimationFrame(liftEdge);
+  }
+  function liftDrop(ok){
+    var L=lifting; lifting=null; if(!L) return;
+    $("#liftGhost").hidden=true; $("#liftGhost").innerHTML=""; $("#liftMark").style.display="none";
+    document.querySelectorAll(".lb.lifted").forEach(function(el){ el.classList.remove("lifted"); });
+    try{ stage.releasePointerCapture(L.id); }catch(_){}
+    resumeAt=performance.now()+4000;
+    if(!ok||!L.moved||!L.target){ if(L.moved) toast("Put back where it was."); return; }
+    var t=L.target, tr=t.tier.getBoundingClientRect(), k=-1;
+    for(var q=0;q<rows.length;q++) if(rows[q].tier===t.tier) k=q;
+    moveBook(L.i,t.i,t.after,{x:L.x,top:tr.top,k:k});
+  }
   window.addEventListener("blur",dropDrag);
   document.addEventListener("visibilitychange",dropDrag);
   stage.addEventListener("lostpointercapture",function(e){ if(e.target===stage&&drag&&drag.moved&&e.pointerId===drag.id) end(e); });
@@ -2094,6 +2165,38 @@ $("#cNext").onclick=function(){
   $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next"; renderNext();
 };
 
+/* ---------- My order: your own arrangement, saved as a list of title|author keys ---------- */
+function myRank(){ var rk={}; (Array.isArray(S.order)?S.order:[]).forEach(function(k,n){ if(rk[k]===undefined) rk[k]=n; }); return rk; }
+function shownKeys(){
+  var all=S.lib.map(function(_,i){ return i; }), o=orderIdx(all)||shuffle(all,rng(S.seed+1)), seen={}, out=[];
+  o.forEach(function(i){ var k=bookKey(S.lib[i]); if(!seen[k]){ seen[k]=1; out.push(k); } });
+  return out;
+}
+function moveBook(from,to,after,view){
+  var bf=S.lib[from], bt=S.lib[to]; if(!bf||!bt) return;
+  var was=S.sort, keys=shownKeys(), kf=bookKey(bf), kt=bookKey(bt);
+  if(was==="mine" && Array.isArray(S.order)){ var have={}; keys.forEach(function(k){ have[k]=1; }); keys=keys.concat(S.order.filter(function(k){ return !have[k]; })); }
+  keys=keys.filter(function(k){ return k!==kf; });
+  var at=keys.indexOf(kt); if(at<0) return;
+  keys.splice(at+(after?1:0),0,kf);
+  S.order=keys; S.sort="mine"; save(); buildFilters(); render();
+  revealBook(from,view);
+  toast(was==="mine"?"Moved “"+shorten(bf.t)+"”":"Moved. Your shelves now follow My order. Change it any time in Arrange the shelves.");
+}
+function revealBook(i,view){
+  if(!rows.length) return;
+  var k=view&&view.k>=0&&view.k<rows.length&&rows[view.k].row.querySelector('.lb[data-i="'+i+'"]')?view.k:-1;
+  if(k<0) for(var q=0;q<rows.length;q++) if(rows[q].row.querySelector('.lb[data-i="'+i+'"]')){ k=q; break; }
+  if(k<0) return;
+  var R=rows.length*tierH, top=view?view.top:tierH*.5;
+  scrollY=((k*tierH-top)%R+R)%R; layoutTiers();
+  var o=rows[k], el=o.row.querySelector('.lb[data-i="'+i+'"]');
+  if(o.anim) detach();
+  var r=el.getBoundingClientRect(), want=(view?view.x:window.innerWidth/2)-r.width/2;
+  o.x+=(want-r.left)/KS; while(o.x<=-o.cw) o.x+=o.cw; while(o.x>0) o.x-=o.cw; o.row.style.transform=rtf(o.x);
+  document.querySelectorAll('.lb[data-i="'+i+'"]').forEach(function(e){ e.classList.remove("moved"); void e.offsetWidth; e.classList.add("moved"); });
+  resumeAt=performance.now()+4000;
+}
 /* ---------- labels: To Be Read, Read, Liked It… plus your own (saved in this browser, keyed by title|author) ---------- */
 function labelIdx(n){ for(var i=0;i<S.labels.length;i++) if(S.labels[i].n===n) return i; return -1; }
 function tagsOf(b){ var t=S.tags[bookKey(b)]; return Array.isArray(t)?t.filter(function(n){ return labelIdx(n)>-1; }).sort(function(x,y){ return labelIdx(x)-labelIdx(y); }):[]; }
@@ -2416,7 +2519,7 @@ window.addEventListener("orientationchange",function(){ setTimeout(queueRender,1
 if(window.visualViewport) window.visualViewport.addEventListener("resize",queueRender);
 if(window.ResizeObserver) try{ new ResizeObserver(queueRender).observe(document.getElementById("stage")); }catch(e){}
 /* ---------- arrange and filter panel ---------- */
-var SORTS=[["random","Random"],["author","Author"],["title","Title"],["genre","Genre"],["series","Series"]];
+var SORTS=[["random","Random"],["author","Author"],["title","Title"],["genre","Genre"],["series","Series"],["mine","My order"]];
 function buildFilters(){
   if(S.genres && S.genres.some(function(g){ return BROAD.indexOf(g)<0; })){ S.genres=null; save(); }
   var sorts=$("#sorts"); sorts.innerHTML="";
@@ -2430,7 +2533,9 @@ function buildFilters(){
     sorts.appendChild(b);
   });
   var hint="Random is the default, so every pass through the library is a surprise.";
-  if(S.sort!=="random") hint="Shelves run in order from top to bottom, with a label where each "+(S.sort==="genre"?"genre":S.sort==="series"?"series":"letter")+" begins.";
+  if(S.sort==="mine") hint="Your own order. Press and hold any book, then slide it to a new spot and let go. Books you add later go at the end.";
+  else if(S.sort!=="random") hint="Shelves run in order from top to bottom, with a label where each "+(S.sort==="genre"?"genre":S.sort==="series"?"series":"letter")+" begins.";
+  if(S.sort!=="mine") hint+=" To arrange books yourself, press and hold a book on the shelf and slide it somewhere new.";
   if(!hasG||!hasS) hint+=" Genre and Series are dimmed because this list came from titles only. Load your spreadsheet (Upload CSV or TXT below, or paste its text with the header row) to turn them on.";
   $("#sortHint").textContent=hint;
   buildLabels();
