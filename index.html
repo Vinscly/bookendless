@@ -375,14 +375,31 @@ body.lite[data-skin="gothic"] .tier::after{ animation:none !important; }
 body.tv #installBanner, body.tv #installBtn{ display:none !important; }
 /* labels: coloured dots near the foot of the spine, chips on the card and in the panel */
 .lb .lt{ position:absolute; z-index:8; left:50%; bottom:10px; transform:translateX(-50%); display:flex; flex-direction:column; gap:4px; pointer-events:none; }
-.lb .lt i{ display:block; width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1.5px rgba(255,246,226,.9), 0 1px 3px rgba(0,0,0,.75); }
+.lb .lt i{ display:block; width:10px; height:10px; border-radius:50%; background:var(--c); box-shadow:0 0 0 1.5px rgba(255,246,226,.9), 0 1px 3px rgba(0,0,0,.75); }
+/* Classic Library: enamel stud in a brass rim */
+[data-skin="classic"] .lb .lt i{ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),radial-gradient(circle,var(--c) 55%,rgba(0,0,0,.45) 100%),var(--c); box-shadow:0 0 0 1.5px #c9a14a, 0 0 0 2.5px rgba(40,22,8,.7), 0 1px 2px rgba(0,0,0,.7); }
+/* Used Bookstore: a little round paper sticker, slightly off-centre */
+[data-skin="used"] .lb .lt{ gap:3px; }
+[data-skin="used"] .lb .lt i{ width:12px; height:12px; background-color:var(--c); background-image:var(--tx-paper); background-size:70px; background-blend-mode:multiply; box-shadow:0 1px 1.5px rgba(0,0,0,.55), inset 0 -2px 0 rgba(0,0,0,.12); }
+[data-skin="used"] .lb .lt i:nth-child(odd){ transform:translateX(1px) rotate(8deg); }
+[data-skin="used"] .lb .lt i:nth-child(even){ transform:translateX(-1px) rotate(-6deg); }
+/* Magical Archive: a glowing gemstone */
+[data-skin="wizard"] .lb .lt i{ background:radial-gradient(circle at 35% 30%,#fff 0 12%,rgba(255,255,255,0) 40%),radial-gradient(circle,var(--c) 45%,rgba(0,0,0,.55) 100%),var(--c); box-shadow:0 0 0 1px rgba(255,214,140,.75), 0 0 7px 2px var(--c), 0 1px 2px rgba(0,0,0,.6); }
+/* Romantasy: a faceted jewel in a rose-gold setting */
+[data-skin="romantasy"] .lb .lt{ gap:5px; }
+[data-skin="romantasy"] .lb .lt i{ width:9px; height:9px; border-radius:2px; transform:rotate(45deg); background:linear-gradient(135deg,rgba(255,255,255,.7),rgba(255,255,255,0) 45%,rgba(0,0,0,.35)),var(--c); box-shadow:0 0 0 1.5px #e9b8a4, 0 0 6px 1px rgba(240,178,206,.55), 0 1px 2px rgba(0,0,0,.7); }
+/* Gothic Library: a small wax seal */
+[data-skin="gothic"] .lb .lt i{ width:12px; height:12px; border-radius:46% 54% 50% 50% / 52% 46% 54% 48%; background:radial-gradient(circle,rgba(0,0,0,0) 30%,rgba(255,255,255,.22) 36%,rgba(0,0,0,0) 44%),radial-gradient(circle at 40% 35%,rgba(255,255,255,.25),rgba(0,0,0,.5) 85%),var(--c); filter:saturate(.7) brightness(.85); box-shadow:0 1px 2px rgba(0,0,0,.85), inset 0 0 2px rgba(0,0,0,.6); }
+body.lite .lb .lt i{ filter:none; background:var(--c); }
 .tags{ display:flex; flex-wrap:wrap; gap:6px; margin:-8px 0 8px; }
 .tags .chip, #labelOpts .chip{ display:inline-flex; align-items:center; gap:6px; }
 .ldot{ display:inline-block; flex:none; width:10px; height:10px; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.35); }
 .chip[aria-pressed="true"] .ldot{ box-shadow:0 0 0 1.5px #1c1408; }
 .lnew{ display:flex; gap:6px; flex-wrap:wrap; width:100%; }
-.lnew input, #labelEditBox input[type=text]{ flex:1 1 140px; min-width:0; background:rgba(0,0,0,.35); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:999px; padding:7px 12px; font:14px system-ui,sans-serif; }
-#labelEditBox .lrow{ display:flex; gap:6px; align-items:center; margin-top:8px; }
+.lsug{ display:flex; gap:6px; flex-wrap:wrap; width:100%; }
+#cTags.editing{ display:block; margin:-8px 0 12px; }
+.lnew input, .lrow input[type=text]{ flex:1 1 140px; min-width:0; background:rgba(0,0,0,.35); color:var(--ui-fg); border:1px solid var(--ui-line); border-radius:999px; padding:7px 12px; font:14px system-ui,sans-serif; }
+.lrow{ display:flex; gap:6px; align-items:center; margin-top:8px; }
 </style>
 </head>
 <body>
@@ -429,7 +446,7 @@ body.tv #installBanner, body.tv #installBtn{ display:none !important; }
     <h2>Labels</h2>
     <div class="chips" id="labelOpts"></div>
     <p class="hint" id="labelHint"></p>
-    <div class="row2"><button class="btn" id="labelEdit" aria-expanded="false">Edit labels</button></div>
+    <div class="row2"><button class="btn" id="labelEdit" aria-expanded="false">Rename or delete labels</button></div>
     <div id="labelEditBox" hidden></div>
     <details id="genreBox"><summary>Genres <span id="gcount"></span></summary>
       <div class="row2"><button class="btn" id="gAll">Show all</button><button class="btn" id="gNone">Hide all</button></div>
@@ -2054,7 +2071,7 @@ function openCard(i,el){
     var cn=$("#cNote"); if(!cn.dataset.d) cn.dataset.d=cn.textContent;
     cn.textContent=b.rec?("A suggestion: you might like this because "+b.why+". It isn't in your library yet, so the Kindle Store button opens a search for it. Buying or borrowing happens in the store."):cn.dataset.d;
     $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next";
-    renderCardTags();
+    cardEditing=false; labelArm=null; renderCardTags();
     $("#cLook").href="https://www.amazon.com/s?k="+encodeURIComponent((b.t+" "+(b.a||"")).trim())+"&i=digital-text";
     if((S.theme==="wizard"||S.theme==="romantasy")&&!REDUCED){ var cv=$("#coverWrap .cover"); if(cv) for(var q=0;q<14;q++){ var sk=document.createElement("i"); sk.className="spk"; sk.style.left=(-8+Math.random()*116).toFixed(0)+"%"; sk.style.top=(5+Math.random()*95).toFixed(0)+"%"; sk.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s"; cv.appendChild(sk); } }
     $("#card").classList.add("open"); $("#cBack").focus({preventScroll:true});
@@ -2081,7 +2098,7 @@ $("#cNext").onclick=function(){
 function labelIdx(n){ for(var i=0;i<S.labels.length;i++) if(S.labels[i].n===n) return i; return -1; }
 function tagsOf(b){ var t=S.tags[bookKey(b)]; return Array.isArray(t)?t.filter(function(n){ return labelIdx(n)>-1; }).sort(function(x,y){ return labelIdx(x)-labelIdx(y); }):[]; }
 function labelCount(n){ return S.lib.filter(function(b){ return tagsOf(b).indexOf(n)>-1; }).length; }
-function tagHTML(b){ var t=tagsOf(b); if(!t.length) return ""; return '<span class="lt">'+t.slice(0,4).map(function(n){ return '<i style="background:'+S.labels[labelIdx(n)].c+'"></i>'; }).join("")+'</span>'; }
+function tagHTML(b){ var t=tagsOf(b); if(!t.length) return ""; return '<span class="lt">'+t.slice(0,4).map(function(n){ return '<i style="--c:'+S.labels[labelIdx(n)].c+'"></i>'; }).join("")+'</span>'; }
 function refreshTagDom(){
   document.querySelectorAll(".lb[data-i]").forEach(function(el){
     var b=S.lib[+el.dataset.i]; if(!b) return; var old=el.querySelector(".lt"); if(old) old.remove();
@@ -2115,8 +2132,39 @@ function deleteLabel(n){
   var wasF=S.lf===n; if(wasF) S.lf="";
   save(); buildLabels(); if(wasF) render(); else refreshTagDom(); renderCardTags();
 }
+var labelEditing=false, cardEditing=false, labelArm=null;
+function labelsChanged(){ buildLabels(); refreshTagDom(); }
+/* one editor, used in the settings panel and on the book card: rename, delete, add */
+function buildLabelEditor(box,done){
+  box.innerHTML="";
+  var again=function(){ buildLabelEditor(box,done); };
+  if(!S.labels.length){ var p=document.createElement("p"); p.className="hint"; p.textContent="No labels yet. Add one below."; box.appendChild(p); }
+  S.labels.forEach(function(l){
+    var r=document.createElement("div"); r.className="lrow";
+    r.innerHTML='<span class="ldot" style="background:'+l.c+'"></span><input type="text" maxlength="28" aria-label="Rename label"><button class="btn" type="button">Delete</button>';
+    var inp=r.querySelector("input"), del=r.querySelector("button"); inp.value=l.n;
+    inp.addEventListener("change",function(){ if(renameLabel(l.n,inp.value)){ labelsChanged(); if(S.lf) render(); toast("Renamed to “"+cleanLabel(inp.value)+"”"); again(); } else inp.value=l.n; });
+    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } });
+    var n=labelCount(l.n);
+    if(labelArm===l.n) del.textContent="Tap again to delete";
+    del.onclick=function(){
+      if(labelArm!==l.n && n){ labelArm=l.n; del.textContent="Tap again to delete"; toast("This takes “"+l.n+"” off "+n+" book"+(n===1?"":"s")+". The books stay on your shelves."); return; }
+      labelArm=null; deleteLabel(l.n); toast("Deleted “"+l.n+"”"); again();
+    };
+    box.appendChild(r);
+  });
+  var r=document.createElement("div"); r.className="lrow";
+  r.innerHTML='<input type="text" maxlength="28" placeholder="New label, e.g. Favourites" aria-label="New label name"><button class="btn primary" type="button">Add label</button>';
+  var ni=r.querySelector("input"), nb=r.querySelector("button");
+  function addIt(){ var v=cleanLabel(ni.value); if(!v) return; if(S.labels.some(function(l){ return l.n.toLowerCase()===v.toLowerCase(); })){ toast("You already have that label."); return; } addLabel(v); labelsChanged(); toast("Added “"+v+"”"); again(); }
+  nb.onclick=addIt; ni.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); addIt(); } });
+  box.appendChild(r);
+  if(done){ var d=document.createElement("div"); d.className="row2"; d.innerHTML='<button class="btn primary" type="button">Done</button>'; d.firstChild.onclick=done; box.appendChild(d); }
+}
 function renderCardTags(){
   var box=$("#cTags"), b=S.lib[pulledIdx]; if(!box) return; box.innerHTML=""; if(!b) return;
+  box.classList.toggle("editing",cardEditing);
+  if(cardEditing){ buildLabelEditor(box,function(){ cardEditing=false; labelArm=null; renderCardTags(); }); return; }
   var mine=tagsOf(b);
   S.labels.forEach(function(l){
     var c=document.createElement("button"); c.className="chip"; c.type="button";
@@ -2128,16 +2176,26 @@ function renderCardTags(){
   var add=document.createElement("button"); add.className="chip"; add.type="button"; add.textContent="+ New label";
   add.onclick=function(){
     var w=document.createElement("div"); w.className="lnew";
-    w.innerHTML='<input type="text" maxlength="28" placeholder="Name your label" aria-label="New label name"><button class="btn primary" type="button">Add</button><button class="btn" type="button">Cancel</button>';
-    var inp=w.querySelector("input"), bs=w.querySelectorAll("button");
-    function commit(){ var n=addLabel(inp.value); if(!n){ inp.focus(); return; } setTag(b,n,true); renderCardTags(); toast("Labelled “"+n+"”"); }
+    w.innerHTML='<input type="text" maxlength="28" placeholder="Name your label" aria-label="New label name"><button class="btn primary" type="button">Add</button><button class="btn" type="button">Cancel</button><div class="lsug"></div>';
+    var inp=w.querySelector("input"), bs=w.querySelectorAll("button"), sug=w.querySelector(".lsug");
+    function use(n){ setTag(b,n,true); renderCardTags(); toast("Labelled “"+n+"”"); }
+    function commit(){ var n=addLabel(inp.value); if(!n){ inp.focus(); return; } use(n); }
+    inp.addEventListener("input",function(){
+      var q=cleanLabel(inp.value).toLowerCase(); sug.innerHTML="";
+      if(!q) return;
+      S.labels.filter(function(l){ return l.n.toLowerCase().indexOf(q)>-1; }).slice(0,3).forEach(function(l){
+        var c=document.createElement("button"); c.className="chip"; c.type="button"; c.innerHTML='<span class="ldot" style="background:'+l.c+'"></span>'; c.appendChild(document.createTextNode("Use “"+l.n+"”")); c.onclick=function(){ use(l.n); }; sug.appendChild(c);
+      });
+    });
     bs[0].onclick=commit; bs[1].onclick=renderCardTags;
     inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); commit(); } else if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); renderCardTags(); } });
-    box.replaceChild(w,add); inp.focus();
+    box.replaceChild(w,add); if(ed.parentNode) ed.remove(); inp.focus();
   };
   box.appendChild(add);
+  var ed=document.createElement("button"); ed.className="chip"; ed.type="button"; ed.textContent="✎ Rename or delete";
+  ed.onclick=function(){ cardEditing=true; labelArm=null; renderCardTags(); };
+  box.appendChild(ed);
 }
-var labelEditing=false, labelArm=null;
 function buildLabels(){
   var el=$("#labelOpts"); if(!el) return; el.innerHTML="";
   var all=document.createElement("button"); all.className="chip"; all.type="button"; all.textContent="All books"; all.setAttribute("aria-pressed",S.lf?"false":"true");
@@ -2151,29 +2209,10 @@ function buildLabels(){
     el.appendChild(c);
   });
   var used=S.lib.some(function(b){ return tagsOf(b).length; });
-  $("#labelHint").textContent=S.lf?("Showing only books labelled “"+S.lf+"”. Tap All books to see everything."):(used?"Tap a label to show only those books. Tap a book to change its labels.":"Tap any book on the shelf to give it a label, like To Be Read or Liked It. It gets a coloured dot on its spine. Then tap a label here to show only those books.");
-  var ed=$("#labelEdit"); ed.textContent=labelEditing?"Done editing":"Edit labels"; ed.setAttribute("aria-expanded",labelEditing?"true":"false");
-  var box=$("#labelEditBox"); box.hidden=!labelEditing; box.innerHTML="";
-  if(!labelEditing) return;
-  S.labels.forEach(function(l){
-    var r=document.createElement("div"); r.className="lrow";
-    r.innerHTML='<span class="ldot" style="background:'+l.c+'"></span><input type="text" maxlength="28" aria-label="Rename label"><button class="btn" type="button">Delete</button>';
-    var inp=r.querySelector("input"), del=r.querySelector("button"); inp.value=l.n;
-    inp.addEventListener("change",function(){ if(renameLabel(l.n,inp.value)){ buildLabels(); renderCardTags(); if(S.lf) render(); else refreshTagDom(); toast("Label renamed"); } else inp.value=l.n; });
-    inp.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); inp.blur(); } });
-    del.onclick=function(){
-      var n=labelCount(l.n);
-      if(labelArm!==l.n && n){ labelArm=l.n; del.textContent="Tap again to delete"; toast("This takes “"+l.n+"” off "+n+" book"+(n===1?"":"s")+". The books stay on your shelves."); return; }
-      labelArm=null; deleteLabel(l.n); toast("Label deleted");
-    };
-    box.appendChild(r);
-  });
-  var r=document.createElement("div"); r.className="lrow";
-  r.innerHTML='<input type="text" maxlength="28" placeholder="New label, e.g. Favourites" aria-label="New label name"><button class="btn primary" type="button">Add label</button>';
-  var ni=r.querySelector("input"), nb=r.querySelector("button");
-  function addIt(){ var v=cleanLabel(ni.value); if(!v) return; if(S.labels.some(function(l){ return l.n.toLowerCase()===v.toLowerCase(); })){ toast("You already have that label."); return; } addLabel(v); buildLabels(); renderCardTags(); toast("Label added. Tap a book to use it."); }
-  nb.onclick=addIt; ni.addEventListener("keydown",function(e){ if(e.key==="Enter"){ e.preventDefault(); addIt(); } });
-  box.appendChild(r);
+  $("#labelHint").textContent=S.lf?("Showing only books labelled “"+S.lf+"”. Tap All books to see everything."):(used?"Tap a label to show only those books. Tap a book to change its labels.":"Tap any book on the shelf to give it a label, like To Be Read or Liked It. It gets a small marker on its spine. Then tap a label here to show only those books.");
+  var ed=$("#labelEdit"); ed.textContent=labelEditing?"Done":"Rename or delete labels"; ed.setAttribute("aria-expanded",labelEditing?"true":"false");
+  var box=$("#labelEditBox"); box.hidden=!labelEditing;
+  if(labelEditing && !box.contains(document.activeElement)) buildLabelEditor(box,null); else if(!labelEditing) box.innerHTML="";
 }
 $("#labelEdit").onclick=function(){ labelEditing=!labelEditing; labelArm=null; buildLabels(); };
 

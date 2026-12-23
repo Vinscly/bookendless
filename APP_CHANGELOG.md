@@ -2,6 +2,15 @@
 
 ## 2026-12-23 — branch `app-sorting-labels` (not on main)
 
+### Labels: rename/delete right on the book card; spine markers match each library style
+- **Requested by Chris.** The book card now has "✎ Rename or delete": rename a label (renames it on every book) or delete it
+  (two taps if books use it; the books stay). The settings button is now called "Rename or delete labels".
+- Fewer stray labels: typing a new label suggests matching existing ones ("Use “Liked It”"), and a name that only differs
+  in capitals reuses the existing label.
+- Spine markers now fit each style: Classic = enamel stud in a brass rim; Used Bookstore = round paper sticker; Magical
+  Archive = glowing gem; Romantasy = faceted jewel in rose gold; Gothic = small wax seal. Lighter effects = plain dot.
+- **Tested** (headless Chrome, iPhone size): rename and delete from the card and panel, suggestions, all styles. No page errors.
+
 ### Labels for books (step 1 of 2; drag-to-reorder comes next)
 - **Requested by Chris.** Tap a book: the card now shows label chips. Starts with To Be Read, Read, Liked It and
   Didn’t Like It; "+ New label" makes your own. A book can have several labels.
