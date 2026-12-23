@@ -2,6 +2,18 @@
 
 ## 2026-12-22 — vr-development
 
+### Hand tracking: fingers were hollow (inside-out) — fixed (awaiting headset check)
+- **Reported by Chris in Quest:** "the fingers are hollow" (hand-tracking hands).
+- **Cause:** the finger/thumb tube meshes were wound inside-out, so the near side of every finger was
+  back-face culled and you saw the inside of the far wall. Their computed normals also pointed inward,
+  so lighting was flipped. (The palm mesh was already correct.)
+- **Fix:** reversed the triangle winding for the finger tubes and their rounded tips (two index-order literals).
+  Normals are recomputed every frame, so they now point outward too.
+- **Test:** fake 25-joint WebXR hand driven through `__bk.tracked` in headless Chrome, 4 views, `q=high` and `q=low`:
+  fingers now render solid and round. All four worlds re-rendered: no page errors, no changes beyond animation noise.
+- **Performance:** None. **Assets:** None. Controller (non-tracked) hands unchanged.
+- **Image:** `vr-reports/2026-12-22/hand_tracking_fingers_before_after.png` (top before, bottom after).
+
 ### Gothic Library: tarnished brass candlestick (experimental, awaiting headset check)
 - **What:** Retuned the candlestick's brass material (used only by the candlestick base and handle):
   colour `#A88434` → darker, warmer `#7A5A22`; roughness .5 → .7 (tarnish); metalness .85 → .9;
