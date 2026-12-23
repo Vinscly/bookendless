@@ -2,6 +2,21 @@
 
 ## 2026-12-22 — vr-development
 
+### Gothic Library: Monkey's Paw passage in the open book (Easter egg, text only)
+- **Requested by Chris.** The open book on the desk in the **left alcove nearest the fireplace** (facing out from the
+  fireplace; x ≈ −7.05, z = 8) now shows, on aged parchment with darkened page edges:
+  left page: "The first man had his three wishes, yes… I don't know what the first two were, but the third was for death."
+  right page: "That's how I got the paw." No title, author or hint. Every other book keeps its scribbles (that book
+  shared its texture with the right-hand alcove's book, so this one now gets its own texture).
+- **How:** new canvas texture (2048×1366, like the ledger) drawn in a late-Victorian formal script, dark faded-brown ink with
+  a slightly thickened stroke for headset legibility. About 80 px letters on the page (roughly 2 cm tall), generous margins.
+  The book's position, size, material and desk are unchanged. The hidden-object mechanic is **not** implemented.
+- **Font:** Petit Formal Script (SIL OFL 1.1) embedded in `vr.html` (+38 KB). It loads asynchronously; the page shows blank
+  parchment until the font loads, with an italic serif fallback if loading fails.
+- **Test:** desktop renders at `q=high`/`q=low`, in moonlight and carrying the candle: legible. All four worlds re-rendered,
+  no page errors, nothing else changed. Image: `vr-reports/2026-12-22/gothic_open_book_monkeys_paw.png`.
+- **Note:** in this script the capital "I" has a top bar like a "J" (a period-authentic letterform). Check it reads naturally in the headset.
+
 ### Gothic Library: keep basin ripples inside the rim
 - **Problem:** touching the water near the rim made ripples spread past the basin onto the stone.
 - **Fix:** the ripple material discards pixels outside the basin's inner radius (small shader addition), so ripples stop at the rim like real water.

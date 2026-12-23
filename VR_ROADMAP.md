@@ -42,6 +42,8 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | Gothic: basin ripples spill past rim | **Done** 2026-12-22 |
 | Hands showed the plain fabric texture on first entry, correct after reload | Open — likely texture load timing; needs repro |
 | Cobwebs stand out (bright) | Open — same problem as whiskers; candidate next |
+| Monkey's Paw passage in left-alcove open book | **Done** 2026-12-22 (text only) |
+| Hidden object linked to the Monkey's Paw passage | Later — Chris to specify; do not build yet |
 
 Chris liked: Rabbit Hole table, Gothic candle lighting the books, rats, water basin, tarnished candlestick.
 

@@ -5,8 +5,10 @@ Every external asset must be listed here **before** it is committed.
 | Asset | Used in | Source URL | Author | License | Attribution required? | Date added |
 |---|---|---|---|---|---|---|
 | three.js r160 (bundled in `vr.html`) | Rendering engine | https://threejs.org | three.js authors | MIT | Keep license notice | pre-2026-12-21 |
+| Petit Formal Script, latin 400 (woff2, 28 KB, embedded base64 in `vr.html`, ~38 KB) | Gothic open-book handwriting | https://fonts.google.com/specimen/Petit+Formal+Script (via npm `@fontsource/petit-formal-script` 5.3.1) | Pablo Impallari, Brenda Gallo, Rodrigo Fuenzalida | SIL OFL 1.1 | License text kept in `licenses/PetitFormalScript-OFL.txt` (not sold on its own; not renamed) | 2026-12-22 |
+| Quotation from "The Monkey's Paw" (1902) | Gothic open-book text | Published in *The Lady of the Barge* | W. W. Jacobs (d. 1943) | Public domain | No (no attribution shown in-world by design) | 2026-12-22 |
 
-As of 2026-12-21 there are **no external textures, models or sounds**: all textures are generated in code.
+As of 2026-12-22 there are **no external textures, models or sounds**: all textures are generated in code. One embedded font (above).
 
 ## Rules
 
