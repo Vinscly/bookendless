@@ -2,6 +2,11 @@
 
 ## 2026-12-23 — branch `app-reorder` (not on main)
 
+### Used Bookstore: softer spine creases
+- **Reported by Chris** (iPhone screenshot): a beige line down many paperback spines. These were the "crease" marks,
+  drawn as a hard bright 1-pixel stripe. Now they're faint and fade out at both ends, so they read as wear, not a stray line.
+  Already on the live site before this branch; fixed here.
+
 ### Move books by hand ("My order")
 - **Requested by Chris.** Press and hold any book on the shelf (about half a second), slide it, let go. A glowing line shows
   where it will land; slide to a screen edge to scroll the shelves while holding. The book glows briefly in its new spot.
