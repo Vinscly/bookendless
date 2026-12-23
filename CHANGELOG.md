@@ -2,6 +2,12 @@
 
 ## 2026-12-22 — vr-development
 
+### Gothic Library: darken upward book tops (bottom shelves glowing)
+- **Problem:** looking across the room, the bottom 3 shelves stood out: you see the *tops* of those books (cream page edges), which face straight up into the moonlight.
+- **Fix:** Gothic only: book faces pointing up get 40% vertex colour (spines untouched). The candle still lights the books.
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
 ### Gothic Library: remove rat whiskers
 - **Problem:** the rats' white whiskers stood out against the dark library, like the cobwebs did.
 - **Fix:** whiskers are no longer added to the rats (3 line meshes fewer). Rat bodies, ears, eyes and tails unchanged.
