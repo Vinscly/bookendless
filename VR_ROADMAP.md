@@ -44,6 +44,9 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | Cobwebs stand out (bright) | Open — same problem as whiskers; candidate next |
 | Monkey's Paw passage in left-alcove open book | **Done** 2026-12-22 (text only) |
 | Hidden object linked to the Monkey's Paw passage | Later — Chris to specify; do not build yet |
+| Gwenn passage (Middle Welsh) in right-alcove open book | **Done** 2026-12-22 |
+| Gwenn cloak on a peg in the same alcove | **Done** 2026-12-22 (visual only) — check look in headset |
+| Cloak becomes a portal to a new Arthurian world (Merlin's Cave or Camelot library) | Next big item, once Chris picks the destination |
 
 Chris liked: Rabbit Hole table, Gothic candle lighting the books, rats, water basin, tarnished candlestick.
 

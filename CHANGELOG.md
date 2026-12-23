@@ -2,6 +2,16 @@
 
 ## 2026-12-22 — vr-development
 
+### Gothic Library: Gwenn, Arthur's mantle of invisibility, hanging on a peg (no portal yet)
+- **Requested by Chris.** A pale silver cloak hangs by its collar from a wooden peg on the alcove's side wall
+  (wall away from the chair, peg about 1.9 m high, within reach of where you can stand).
+- **Look:** ordinary lit fabric (catches moonlight and your candle, never glows by itself), semi-transparent with soft vertical
+  folds and a slow sway. Walk within about 2 m and it turns more see-through, with a faint moving shimmer.
+- **Not done yet:** it does nothing when touched; no portal or new world. Built as one mesh plus a peg, so it's easy to hook up later.
+- **Performance:** 1 transparent mesh (~900 triangles) + 2 tiny peg meshes, no textures, no lights, no shadows. **Assets:** none.
+- **Test:** `q=high`/`q=low`, moonlight, candle and close-up. All four worlds: no page errors, nothing else changed.
+  Image: `vr-reports/2026-12-22/gothic_gwenn_cloak_and_book.png`.
+
 ### Gothic Library: Middle Welsh passage about Arthur's mantle Gwenn (right alcove nearest the fireplace)
 - **Requested by Chris** (idea from his granddaughter). The open book directly across from the Monkey's Paw book
   (right side facing out from the fireplace; x ≈ 7.05, z = 8) now shows the Middle Welsh from *Breuddwyd Rhonabwy*
