@@ -2,6 +2,13 @@
 
 ## 2026-12-22 — vr-development
 
+### Gothic Library: reduce moonlight about 30%
+- **Problem:** after the earlier moonlight boost the library felt a little too bright overall.
+- **Fix:** hemisphere moonlight 6 → 4.2, directional moonlight 1.5 → 1.05 (about 30% less; still brighter than the original 3 / 0.35). Candle light and exposure unchanged, so the candle stands out more.
+- **Desktop render:** spawn view mean brightness 6.3 → 4.1 (out of 255).
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
 ### Gothic Library: darken upward book tops (bottom shelves glowing)
 - **Problem:** looking across the room, the bottom 3 shelves stood out: you see the *tops* of those books (cream page edges), which face straight up into the moonlight.
 - **Fix:** Gothic only: book faces pointing up get 40% vertex colour (spines untouched). The candle still lights the books.
