@@ -2,6 +2,12 @@
 
 ## 2026-12-22 — vr-development
 
+### Gothic Library: remove rat whiskers
+- **Problem:** the rats' white whiskers stood out against the dark library, like the cobwebs did.
+- **Fix:** whiskers are no longer added to the rats (3 line meshes fewer). Rat bodies, ears, eyes and tails unchanged.
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
 ### Gothic Library: fix floating candle wick
 - **Problem:** "a weird floating artifact on the left side" of the candlestick. It was the wick: it was tilted around the candlestick's base instead of its own base, which swung it about 4 cm sideways into the air.
 - **Fix:** the wick now pivots at the top of the candle (same 0.2 rad tilt).
