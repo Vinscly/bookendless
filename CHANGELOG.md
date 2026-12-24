@@ -2,6 +2,18 @@
 
 ## 2026-12-23 — vr-development
 
+### The Garden: grass rustling in a gentle breeze, and quiet insects
+- **Requested by Chris.** Entering the Garden now fades in a soft breeze: two layers of grass rustle (left and right) that swell
+  and settle in slow gusts, over a very low, soft wind. Every few seconds a grasshopper chirps somewhere in the grass, and now
+  and then a bee drifts past from one side to the other. It fades out when you leave. The Settings sound switch mutes it.
+- **How:** all synthesized with Web Audio (filtered noise and tiny oscillators), the same way the Gothic Library's sounds are made.
+  No audio files, nothing downloaded. Audio starts after your first tap or click, as browsers require.
+- **Level:** quieter than the Gothic Library's ambience (measured about 60% of its level in desktop Chrome).
+- **Test:** recorded 30 s in headless Chrome (`vr-reports/2026-12-23/garden_ambience_preview.m4a`, loudness raised for listening);
+  confirmed it stops after leaving; all four worlds render as before; no page errors. **Not heard on a Quest yet.**
+- **Performance:** about a dozen audio nodes while in the Garden; no graphics cost. **Assets:** none.
+
+
 ### "Up next" ribbon: deeper red that takes the room's light
 - **Reported by Chris in Quest:** the red ribbon on up-next books looked too bright and vibrant for its surroundings.
 - **Cause:** it used an unlit material in bright red (#C02B32), so it glowed the same in every light, even the dark Gothic Library.
