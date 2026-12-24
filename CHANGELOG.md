@@ -2,6 +2,15 @@
 
 ## 2026-12-23 — vr-development
 
+### "Up next" ribbon: deeper red that takes the room's light
+- **Reported by Chris in Quest:** the red ribbon on up-next books looked too bright and vibrant for its surroundings.
+- **Cause:** it used an unlit material in bright red (#C02B32), so it glowed the same in every light, even the dark Gothic Library.
+- **Fix:** now a lit, matte silk-like material in a deep burgundy red (#6B1A25). It is lit by lamps, fire, moonlight and your candle
+  like the books around it, so it is subtle in dim rooms and still easy to spot. Shape and position unchanged.
+- **Test:** all four worlds `q=low`, plus ribbons on every third book (Rabbit, Hobbit, Gothic): no page errors, nothing else changed.
+  Image: `vr-reports/2026-12-23/upnext_ribbon_before_after.png`. **Performance:** none (one material).
+
+
 ### Moved all VR work onto Chris's newer vr.html (keeps Literary Discovery)
 - **Why:** on 2026-12-21 Chris uploaded a rebuilt `vr.html` to `main` that adds **Literary Discovery** (gold-star suggested books,
   VR settings). The dev work had been built on the version just before it, so pushing it would have removed that feature.
