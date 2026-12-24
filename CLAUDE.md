@@ -15,7 +15,7 @@ Chris Lougheed (GitHub: Vinscly) has final creative and production authority.
 - No external art assets: every texture is generated at runtime on `<canvas>`. No GLB/glTF files yet.
 - Quality: `?q=low|high`. Quest/Pico browsers default to `low` (no antialias, pixel ratio 1, no shadow maps).
 - Debug hook: `window.__bk` (`goTo("garden"|"hobbit"|"gothic")`, `fastForward(sec)`, `stand(x,z)`,
-  `look(yaw,pitch)`, `env`, `ctx`, `scene`, `renderer`). World IDs: `rabbit` (start), `garden`, `hobbit`, `gothic`, `merlin`.
+  `look(yaw,pitch)`, `env`, `ctx`, `scene`, `renderer`). World IDs: `rabbit` (start), `garden`, `hobbit`, `gothic`, `merlin`, `pilothouse`.
 
 ## Worlds (as of Dec 2026)
 
@@ -26,6 +26,7 @@ Chris Lougheed (GitHub: Vinscly) has final creative and production authority.
 | hobbit | The Round Room | `Jp` | Round hobbit room, fireplace, map table. |
 | gothic | The Gothic Library | `t0` | Candle you pick up (`R.lit`), rats, bats, stained glass. |
 | merlin | Merlin's Cave | `bkMerlin` | Reached by touching Gwenn (the cloak) in Gothic; the same cloak in the cave takes you back. Readable source: `tools/worlds/`. |
+| pilothouse | The Pilothouse | `bkPilot` | Twain's steamboat at the New Orleans levee at dusk, in fog. Reached through Merlin's scrying pool; the bell rope goes back. |
 
 Minified names change whenever the bundle is rebuilt. Find code by searching for stable strings
 (world names, `id:"gothic"`, numeric color literals) rather than by identifier.

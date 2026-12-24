@@ -50,10 +50,20 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 
 Chris liked: Rabbit Hole table, Gothic candle lighting the books, rats, water basin, tarnished candlestick.
 
+## The literary chain (Chris, 2026-12-24)
+
+Gothic Library → (Gwenn the cloak) → Merlin's Cave → (scrying pool; *A Connecticut Yankee*) → The Pilothouse at the New Orleans
+levee (*Life on the Mississippi*) → next: a New Orleans world in the spirit of Anne Rice. **Her books are in copyright:** atmosphere
+only (Garden District, above-ground cemeteries, candlelit mansions), no characters, names or quoted text.
+
+Pilothouse v1 limits: no window glass; the city and neighbouring steamboats are simple fogged shapes; no way to sit on the lazy
+bench; the river is not visible from inside (you are high up). Good next touches: rain or drips on the roof, a river chart on the
+wall, a hint of lights moving on the water.
+
 ## Merlin's Cave next steps (after Chris's headset pass)
 
 - Rock walls: still read a little soft/cloudy; a CC0 rock normal map (ambientCG, ≤1K) would add real relief.
-- Pool: hand-touch ripples (like the Gothic basin); something to see in the scrying mist.
+- Pool: hand-touch ripples (like the Gothic basin). (The pool is now the portal to the Pilothouse.)
 - Open book on Merlin's table: real pages (public-domain Malory or Geoffrey of Monmouth passage, Chris to choose).
 - Discoverability: nothing yet tells players the Gothic cloak can be touched (the shimmer when near is the only hint).
 - Quest: 5 point lights on `low` (crystal, back crystal, table candles, 2 candle stands). Drop one if frame rate suffers.

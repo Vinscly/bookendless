@@ -2,6 +2,27 @@
 
 ## 2026-12-24 — vr-development
 
+### New world: The Pilothouse, a steamboat at the New Orleans levee (through Merlin's scrying pool)
+- **Chris's idea:** the scrying pool ties Merlin's Cave (where *A Connecticut Yankee in King Arthur's Court* ends) to Mark Twain's
+  river. Touch the pool: the mist clears into a river at dusk, and you arrive in the pilothouse of a steamboat tied up at the levee.
+  Pull the **bell rope** beside the wheel to return to the cave, at the pool.
+- **Inside:** varnished wood, windows all round, the big pilot wheel sinking into its well in the floor, a brass speaking tube,
+  a lazy bench with a red cushion, a little coal stove with a glowing grate, a swaying oil lamp, and **your books** on low shelves
+  under the side windows.
+- **Outside, through the fog:** the boat's two tall black chimneys, the roof deck and railings, the levee with cotton bales and
+  barrels, a row of gas lamps, storefronts with lit windows, a three-spired church faint in the distance, and other steamboats tied
+  up alongside. Dusk sky.
+- **Touch:** the wheel shows a carved line from *Life on the Mississippi* (1883, public domain): "The face of the water, in time,
+  became a wonderful book…". The stove and bell rope have their own lines.
+- **Sound (synthesized):** water lapping at the hull, a low river hum, old timbers creaking, a distant steamboat whistle now and then.
+- **Performance:** about 12k triangles, 2 point lights + 1 directional + fill on `low` (one more small stove light on `high`), no
+  shadows, no new textures beyond small canvases. Built on first entry (about 1–2 s in headless Chrome on `low`). `vr.html` +27 KB.
+- **Code:** `tools/worlds/pilothouse.js`, `pilothouse_sound.js`, `apply_pilothouse.py` (run after `apply_merlin_cave.py`).
+  The only change to an existing world is the pool's touch action in Merlin's Cave.
+- **Assets:** none. **Test:** headless Chrome `q=high`/`q=low`: pool → pilothouse → bell rope → cave, touch targets hit by ray,
+  9 views, no page errors; all other worlds unchanged. Image: `vr-reports/2026-12-24/pilothouse_first_look.png`.
+  **Not tested in a headset; sound not listened to.**
+
 ### New world: Merlin's Cave (through Gwenn, the cloak)
 - **Requested by Chris; destination picked by Adi.** Touch (point and pull the trigger on) the silver cloak in the Gothic Library and
   you are taken to Merlin's Cave. The same cloak hangs on a peg behind where you arrive; touch it to return beside the cloak in the
