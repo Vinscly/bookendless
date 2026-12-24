@@ -5,7 +5,7 @@
 Serve the repo locally (`python3 -m http.server 8765`) and use headless Chrome (Playwright + SwiftShader):
 
 1. Load `vr.html?q=high` and `vr.html?q=low`; wait for `window.__bk.env`.
-2. Hide UI overlays. For each world (`rabbit`, `garden`, `hobbit`, `gothic`): `__bk.goTo(id)`,
+2. Hide UI overlays. For each world (`rabbit`, `garden`, `hobbit`, `gothic`, `merlin`): `__bk.goTo(id)`,
    `__bk.fastForward(4)`, stand at `env.spawn`, take 4 screenshots at 90° yaw steps.
 3. Gothic only: stand next to the candlestick, `__bk.env.onUse(__bk.ctx)` to light/carry it, shoot 4 more views.
 4. Compare with the previous screenshots: mean brightness per view, and confirm unrelated worlds are unchanged

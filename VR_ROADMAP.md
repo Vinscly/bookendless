@@ -46,9 +46,17 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | Hidden object linked to the Monkey's Paw passage | Later — Chris to specify; do not build yet |
 | Gwenn passage (Middle Welsh) in right-alcove open book | **Done** 2026-12-22 |
 | Gwenn cloak on a peg in the same alcove | **Done** 2026-12-22 (visual only) — check look in headset |
-| Cloak becomes a portal to a new Arthurian world (Merlin's Cave or Camelot library) | Next big item, once Chris picks the destination |
+| Cloak becomes a portal to a new Arthurian world (Merlin's Cave or Camelot library) | **First version done** 2026-12-24: Merlin's Cave (Adi's pick). Needs headset pass; see "Merlin's Cave next steps" |
 
 Chris liked: Rabbit Hole table, Gothic candle lighting the books, rats, water basin, tarnished candlestick.
+
+## Merlin's Cave next steps (after Chris's headset pass)
+
+- Rock walls: still read a little soft/cloudy; a CC0 rock normal map (ambientCG, ≤1K) would add real relief.
+- Pool: hand-touch ripples (like the Gothic basin); something to see in the scrying mist.
+- Open book on Merlin's table: real pages (public-domain Malory or Geoffrey of Monmouth passage, Chris to choose).
+- Discoverability: nothing yet tells players the Gothic cloak can be touched (the shimmer when near is the only hint).
+- Quest: 5 point lights on `low` (crystal, back crystal, table candles, 2 candle stands). Drop one if frame rate suffers.
 
 ## Performance notes from the audit
 

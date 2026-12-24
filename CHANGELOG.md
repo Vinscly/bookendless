@@ -2,6 +2,27 @@
 
 ## 2026-12-24 — vr-development
 
+### New world: Merlin's Cave (through Gwenn, the cloak)
+- **Requested by Chris; destination picked by Adi.** Touch (point and pull the trigger on) the silver cloak in the Gothic Library and
+  you are taken to Merlin's Cave. The same cloak hangs on a peg behind where you arrive; touch it to return beside the cloak in the
+  Gothic Library.
+- **The cave:** an irregular, long rock chamber (not another round room) with a rough vaulted ceiling, stalactites, stalagmites and
+  boulders. Violet and ice-blue crystal clusters (a big one at the far end, others on walls and ceiling) are the main light. A raised
+  rock scrying pool in the middle has silver mist turning slowly under dark water. Merlin's table has candles, an open book, a slowly
+  turning brass armillary sphere, jars and a scroll. **Your own books** fill four bookcases set into niches in the rock, lit by two
+  iron candle stands. Floating dust, and quiet cave sound (soft air, echoing drips, a rare crystal chime), all synthesized.
+- Touching the pool, the table or the cloak gives a short line of text, like other worlds.
+- **How:** a new world builder added to `vr.html`, reusing the app's own bookcase, dust, glow and cloak code. All textures are drawn in
+  code. The readable source and the script that inserts it are in `tools/worlds/` (`merlin_cave.js`, `merlin_cave_sound.js`,
+  `apply_merlin_cave.py`). Only one existing line in the Gothic Library changed: the cloak now has a touch target.
+- **Performance:** about 25k triangles on `low` (36k `high`), no shadows, 5 point lights on `low` (6 on `high`) plus a soft fill light,
+  rock texture 256² on `low` / 512². Built only when you first enter (about 3 s in desktop headless Chrome on `low`). `vr.html` +36 KB.
+- **Assets:** none.
+- **Test:** headless Chrome at `q=high` and `q=low`: enter through the Gothic cloak, 11 views in the cave, back through the cave cloak to
+  the Gothic Library and in again; book picking on the cave shelves; shelf rebuild while inside; no page errors. All four other
+  worlds render as before (only normal animation differences). Image: `vr-reports/2026-12-24/merlin_cave_first_look.png`.
+  **Not tested in a headset; sound not listened to.**
+
 ### Rabbit Hole: table reading lamp now has a lit linen shade instead of a flat white cone
 - **Problem (roadmap #3, second half):** the reading lamp on the side table rendered as a flat, overexposed cream-white cone. Its shade
   glowed evenly everywhere, and the lamp's own light (right inside it) blew the inside out to white.

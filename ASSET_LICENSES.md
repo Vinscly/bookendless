@@ -9,7 +9,7 @@ Every external asset must be listed here **before** it is committed.
 | Middle Welsh passage from *Breuddwyd Rhonabwy* (Red Book of Hergest, c. 1400) | Gothic open-book text (right alcove) | Text as supplied by Chris | Anonymous medieval | Public domain | No | 2026-12-22 |
 | Quotation from "The Monkey's Paw" (1902) | Gothic open-book text | Published in *The Lady of the Barge* | W. W. Jacobs (d. 1943) | Public domain | No (no attribution shown in-world by design) | 2026-12-22 |
 
-As of 2026-12-22 there are **no external textures, models or sounds**: all textures are generated in code. One embedded font (above).
+As of 2026-12-24 there are **no external textures, models or sounds**: all textures (including Merlin's Cave) are generated in code and all sounds are synthesized. One embedded font (above).
 
 ## Rules
 
