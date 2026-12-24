@@ -1,5 +1,22 @@
 # Changelog — Bookendless VR
 
+## 2026-12-24 — vr-development
+
+### Rabbit Hole: table reading lamp now has a lit linen shade instead of a flat white cone
+- **Problem (roadmap #3, second half):** the reading lamp on the side table rendered as a flat, overexposed cream-white cone. Its shade
+  glowed evenly everywhere, and the lamp's own light (right inside it) blew the inside out to white.
+- **Fix:** the shade is now woven linen (fine weave, a few slubs) sewn from 6 panels with darker seams, with a dark burgundy braided
+  trim on the top and bottom edges. Light through it falls off away from the bulb: brightest inside near the bulb, a warm amber glow
+  through the outside, dimmer toward the rim. The shade ignores most of the bulb's direct light so it no longer clips to white. The bulb
+  is brighter, so it reads as a hot bulb. The shade is now opaque (was 94% opaque), like real fabric.
+- **Not changed:** the lamp's light colour, brightness and flicker, its halo, the brass base, position, and every other world.
+- **Performance:** two 512×256 canvas textures made once at load (~1 MB GPU memory), one extra shader program. No new lights,
+  geometry or shadows. Slightly less overdraw (shade no longer transparent).
+- **Assets:** none (textures drawn in code).
+- **Test:** all four worlds at `q=high`/`q=low` plus 4 close-ups of the lamp, before vs after: no page errors; only the lamp changed
+  (Garden and Hobbit differ only by animation noise; Gothic identical). Image: `vr-reports/2026-12-24/rabbit_table_lamp_shade_before_after.png`.
+  **Not seen in a headset yet.**
+
 ## 2026-12-23 — vr-development
 
 ### The Garden: grass rustling in a gentle breeze, and quiet insects
