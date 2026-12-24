@@ -1,0 +1,136 @@
+# Changelog — Bookendless VR
+
+## 2026-12-23 — vr-development
+
+### Moved all VR work onto Chris's newer vr.html (keeps Literary Discovery)
+- **Why:** on 2026-12-21 Chris uploaded a rebuilt `vr.html` to `main` that adds **Literary Discovery** (gold-star suggested books,
+  VR settings). The dev work had been built on the version just before it, so pushing it would have removed that feature.
+- **How:** every dev change (hand-tracking fix, all Gothic Library changes including the Monkey's Paw and Gwenn books and the
+  cloak, the Rabbit Hole lanterns) was re-applied to the newer bundle by aligning the two builds token by token and renaming
+  identifiers to match. The font and page code were carried over unchanged.
+- **Test:** all four worlds at `q=high`/`q=low`, Gothic candle, cloak and both open books, hand-mesh test: same as the old dev
+  build (Garden differs only by grass animation). Literary Discovery still works (25 suggestions added, no errors). No page errors.
+- `main` and `vr-development` now share history, so future pushes are a simple fast-forward.
+
+
+### Rabbit Hole: floating globe lanterns no longer render as flat white discs
+- **Problem (roadmap #3):** the 4 floating lantern globes (brass cap, slow bob) used an unlit material at 1.6× brightness, so after tone
+  mapping each one was a flat, clipped white circle with no roundness.
+- **Fix:** same material, plus a small shader tweak: the globe is brightest where it faces you (hot core, like a bulb behind frosted glass)
+  and falls off to warm amber at the edges. Light colour, light intensity, halo sprite, bobbing and positions unchanged.
+- **Not changed:** the table reading lamp's cone shade (rest of roadmap #3) and every other world.
+- **Performance:** None that matters: a few extra shader instructions on 4 small spheres; one extra shader program. No textures, lights or geometry.
+- **Assets:** None.
+- **Test:** all four worlds at `q=high`/`q=low` plus Gothic candle views, before vs after: no page errors; only the Rabbit Hole lantern view
+  changed (other views within normal animation noise). Image: `vr-reports/2026-12-23/rabbit_lantern_globes_before_after.png`.
+
+## 2026-12-22 — vr-development
+
+### Gothic Library: Gwenn, Arthur's mantle of invisibility, hanging on a peg (no portal yet)
+- **Requested by Chris.** A pale silver cloak hangs by its collar from a wooden peg on the alcove's side wall
+  (wall away from the chair, peg about 1.9 m high, within reach of where you can stand).
+- **Look:** ordinary lit fabric (catches moonlight and your candle, never glows by itself), semi-transparent with soft vertical
+  folds and a slow sway. Walk within about 2 m and it turns more see-through, with a faint moving shimmer.
+- **Not done yet:** it does nothing when touched; no portal or new world. Built as one mesh plus a peg, so it's easy to hook up later.
+- **Performance:** 1 transparent mesh (~900 triangles) + 2 tiny peg meshes, no textures, no lights, no shadows. **Assets:** none.
+- **Test:** `q=high`/`q=low`, moonlight, candle and close-up. All four worlds: no page errors, nothing else changed.
+  Image: `vr-reports/2026-12-22/gothic_gwenn_cloak_and_book.png`.
+
+### Gothic Library: Middle Welsh passage about Arthur's mantle Gwenn (right alcove nearest the fireplace)
+- **Requested by Chris** (idea from his granddaughter). The open book directly across from the Monkey's Paw book
+  (right side facing out from the fireplace; x ≈ 7.05, z = 8) now shows the Middle Welsh from *Breuddwyd Rhonabwy*
+  (Red Book of Hergest, c. 1400; public domain), with the manuscript punctuation exactly as Chris supplied it:
+  left: "Gwenn oed enw y llenn. ac vn o genedueu y llenn oed. y dyn ydottit ynygylch. nywelei neb euo ac euo awelei bawp."
+  right: "Ac ny thrigyei liw arnei vyth. namyn y lliw ehun." No translation, title or attribution in-world.
+- Same parchment and hand as the Monkey's Paw book. The page code is now one shared function; the Monkey's Paw pages render
+  as before (pixel-compared). The Nemo ledger (right alcove nearest the basin) and every other book are unchanged.
+- **Test:** `q=high`/`q=low`, moonlight and candle: legible. All four worlds: no page errors.
+
+### Gothic Library: Monkey's Paw passage in the open book (Easter egg, text only)
+- **Requested by Chris.** The open book on the desk in the **left alcove nearest the fireplace** (facing out from the
+  fireplace; x ≈ −7.05, z = 8) now shows, on aged parchment with darkened page edges:
+  left page: "The first man had his three wishes, yes… I don't know what the first two were, but the third was for death."
+  right page: "That's how I got the paw." No title, author or hint. Every other book keeps its scribbles (that book
+  shared its texture with the right-hand alcove's book, so this one now gets its own texture).
+- **How:** new canvas texture (2048×1366, like the ledger) drawn in a late-Victorian formal script, dark faded-brown ink with
+  a slightly thickened stroke for headset legibility. About 80 px letters on the page (roughly 2 cm tall), generous margins.
+  The book's position, size, material and desk are unchanged. The hidden-object mechanic is **not** implemented.
+- **Font:** Petit Formal Script (SIL OFL 1.1) embedded in `vr.html` (+38 KB). It loads asynchronously; the page shows blank
+  parchment until the font loads, with an italic serif fallback if loading fails.
+- **Test:** desktop renders at `q=high`/`q=low`, in moonlight and carrying the candle: legible. All four worlds re-rendered,
+  no page errors, nothing else changed. Image: `vr-reports/2026-12-22/gothic_open_book_monkeys_paw.png`.
+- **Note:** in this script the capital "I" has a top bar like a "J" (a period-authentic letterform). Check it reads naturally in the headset.
+
+### Gothic Library: keep basin ripples inside the rim
+- **Problem:** touching the water near the rim made ripples spread past the basin onto the stone.
+- **Fix:** the ripple material discards pixels outside the basin's inner radius (small shader addition), so ripples stop at the rim like real water.
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
+### Gothic Library: reduce moonlight about 30%
+- **Problem:** after the earlier moonlight boost the library felt a little too bright overall.
+- **Fix:** hemisphere moonlight 6 → 4.2, directional moonlight 1.5 → 1.05 (about 30% less; still brighter than the original 3 / 0.35). Candle light and exposure unchanged, so the candle stands out more.
+- **Desktop render:** spawn view mean brightness 6.3 → 4.1 (out of 255).
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
+### Gothic Library: darken upward book tops (bottom shelves glowing)
+- **Problem:** looking across the room, the bottom 3 shelves stood out: you see the *tops* of those books (cream page edges), which face straight up into the moonlight.
+- **Fix:** Gothic only: book faces pointing up get 40% vertex colour (spines untouched). The candle still lights the books.
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
+### Gothic Library: remove rat whiskers
+- **Problem:** the rats' white whiskers stood out against the dark library, like the cobwebs did.
+- **Fix:** whiskers are no longer added to the rats (3 line meshes fewer). Rat bodies, ears, eyes and tails unchanged.
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
+### Gothic Library: fix floating candle wick
+- **Problem:** "a weird floating artifact on the left side" of the candlestick. It was the wick: it was tilted around the candlestick's base instead of its own base, which swung it about 4 cm sideways into the air.
+- **Fix:** the wick now pivots at the top of the candle (same 0.2 rad tilt).
+- **Reported by Chris in Quest.** Tested together with the other 2026-12-22 Gothic fixes: all four worlds at `q=high`/`q=low`, no page errors, Rabbit/Garden/Hobbit unchanged. Image: `vr-reports/2026-12-22/gothic_feedback_fixes_before_after.png`.
+- **Performance:** None. **Assets:** None.
+
+### Hand tracking: fingers were hollow (inside-out) — fixed (awaiting headset check)
+- **Reported by Chris in Quest:** "the fingers are hollow" (hand-tracking hands).
+- **Cause:** the finger/thumb tube meshes were wound inside-out, so the near side of every finger was
+  back-face culled and you saw the inside of the far wall. Their computed normals also pointed inward,
+  so lighting was flipped. (The palm mesh was already correct.)
+- **Fix:** reversed the triangle winding for the finger tubes and their rounded tips (two index-order literals).
+  Normals are recomputed every frame, so they now point outward too.
+- **Test:** fake 25-joint WebXR hand driven through `__bk.tracked` in headless Chrome, 4 views, `q=high` and `q=low`:
+  fingers now render solid and round. All four worlds re-rendered: no page errors, no changes beyond animation noise.
+- **Performance:** None. **Assets:** None. Controller (non-tracked) hands unchanged.
+- **Image:** `vr-reports/2026-12-22/hand_tracking_fingers_before_after.png` (top before, bottom after).
+
+### Gothic Library: tarnished brass candlestick (experimental, awaiting headset check)
+- **What:** Retuned the candlestick's brass material (used only by the candlestick base and handle):
+  colour `#A88434` → darker, warmer `#7A5A22`; roughness .5 → .7 (tarnish); metalness .85 → .9;
+  environment reflection .8 → 1.6 (keeps it visible in moonlight now that the base colour is darker).
+- **Why:** Once lit, the candle flame sits ~10–20 cm above the brass, so the base rendered as a glowing
+  white-yellow blob (roadmap #2). It now reads as warm, aged gold metal while lit and carried.
+- **Result (desktop render):** Lit/carried: base goes from clipped white-yellow to amber-gold with visible shading.
+  Unlit: essentially unchanged (still findable on the table). Other worlds and other Gothic views: unchanged
+  apart from normal animation noise.
+- **Files:** `vr.html` (one material literal in the Gothic builder).
+- **Performance:** None. Same material count, no new lights, textures or geometry.
+- **Assets:** None.
+- **Report images:** `vr-reports/2026-12-22/`.
+
+## 2026-12-21 — vr-development
+
+### Gothic Library: moonlit base lighting (experimental, awaiting headset check)
+- **What:** Raised the hemisphere (moonlight) fill from 3 to 6 and the cool directional moonlight from 0.35 to 1.5.
+- **Why:** Before the candle is lit, the library rendered almost entirely black (average brightness 0–2 out of 255;
+  three of four spawn views showed nothing). It read as a rendering failure, not atmosphere.
+- **Result (desktop render):** Pillars, arches, the carpet runner, shelves and the candle table are now readable
+  in cool blue moonlight (spawn view ~1% → ~3% average brightness). With the candle carried, the warm pool is still the
+  dominant light.
+- **Files:** `vr.html` (two numeric literals in the Gothic builder).
+- **Performance:** None. Light count and shadow settings unchanged.
+- **Assets:** None.
+
+### Project infrastructure
+- Added `CLAUDE.md`, `VR_ROADMAP.md`, `CHANGELOG.md`, `ASSET_LICENSES.md`, `VR_TESTING.md`.
+- Created the `vr-development` branch. `main` (production) untouched.
