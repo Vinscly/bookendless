@@ -1,5 +1,14 @@
 # Changelog — Bookendless app (index.html)
 
+## 2026-12-23 — branch `app-ribbons` (not on main)
+
+### Quieter "Up next" ribbons
+- **Requested by Chris:** the red was too vibrant, and the ribbon looks more authentic than the Used Bookstore's pink tag.
+- Classic Library: deeper silk red. Magical Archive: deeper red, softer glow. Used Bookstore: the pink sticky tag is now a
+  faded red cloth ribbon like the others. Gothic and Romantasy unchanged.
+- **Tested** (headless Chrome, iPhone size): all four affected styles, no page errors.
+
+
 ## 2026-12-23 — branch `app-reorder` (not on main)
 
 ### Used Bookstore: softer spine creases
