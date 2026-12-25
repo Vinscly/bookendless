@@ -1,5 +1,25 @@
 # Changelog — Bookendless VR
 
+## 2026-12-25 — vr-development
+
+### Hobbit Round Room: a sunny garden through the open round door (no more flat white disc)
+- **Problem (roadmap #5):** with the round green door open, the doorway showed a flat, overexposed cream-white disc. It was the small
+  portrait window picture (256×384) squashed into the circle and brightened 1.3×, so the sky and sun glow clipped to white.
+- **Fix:** the doorway now has its own painted view, made in code on a 512×512 canvas: blue sky warming to gold at the horizon, sun
+  haze and soft clouds, hazy far hills with little trees and hedges, a cobbled path winding away from the door between flower borders,
+  an oak framing the left side, and a soft shadow ring where the door frame meets the view. Brightness 1.05 instead of 1.3, so it reads
+  as daylight without clipping.
+- **Not changed:** the windows (still use their own picture), the door, its frame, the doorway's walk-out action, the Garden world's view
+  of the door from outside, and every other world.
+- **Performance:** one 512×512 canvas texture made once when the Round Room is built (~1 MB GPU memory). No new lights, geometry,
+  material types or shaders. `vr.html` +4.5 KB.
+- **Code:** `tools/patches/hobbit_doorway_view.py` (readable painter + the two exact, single-match replacements it makes).
+- **Assets:** none (painted in code).
+- **Test:** all six worlds at `q=high`/`q=low` (4 views each) plus 3 doorway close-ups, before vs after: no page errors (only a
+  404 for a missing file that was there before too); only the Round Room doorway changed (Garden differs only by grass
+  animation; Gothic, Rabbit, Merlin, Pilothouse within render noise). Image: `vr-reports/2026-12-25/hobbit_doorway_view_before_after.png`.
+  **Not seen in a headset yet.** The view is a flat painting, so it has no parallax when you move your head.
+
 ## 2026-12-24 — vr-development
 
 ### New world: The Pilothouse, a steamboat at the New Orleans levee (through Merlin's scrying pool)

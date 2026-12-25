@@ -10,7 +10,7 @@ Every external asset must be listed here **before** it is committed.
 | Quotation from *Life on the Mississippi* (1883), ch. 9 | Pilothouse wheel text | Published by James R. Osgood & Co. | Mark Twain (d. 1910) | Public domain | No | 2026-12-24 |
 | Quotation from "The Monkey's Paw" (1902) | Gothic open-book text | Published in *The Lady of the Barge* | W. W. Jacobs (d. 1943) | Public domain | No (no attribution shown in-world by design) | 2026-12-22 |
 
-As of 2026-12-24 there are **no external textures, models or sounds**: all textures (including Merlin's Cave) are generated in code and all sounds are synthesized. One embedded font (above).
+As of 2026-12-25 there are **no external textures, models or sounds**: all textures (including Merlin's Cave and the Round Room doorway view) are generated in code and all sounds are synthesized. One embedded font (above).
 
 ## Rules
 
