@@ -1,5 +1,26 @@
 # Changelog — Bookendless VR
 
+## 2026-12-26 — vr-development
+
+### Round green door: aged painted wood and a tarnished brass knob (roadmap #6)
+- **Problem:** the round door (Garden, and the open door in the Round Room) was nine flat, very bright green stripes with plain grey
+  bands and a shiny gold ball for a knob. It read as green plastic, not an old painted wooden door.
+- **Fix:** the door is now painted in code as nine planks in a deeper, slightly uneven green with wood grain and the odd knot showing
+  through; the paint is worn and chipped (mostly low down, along the plank edges and around the knob) to show grey-brown wood, with
+  grime at the foot. The iron bands are darker forged iron with nail heads and a little rust running down from the nails. A bump map
+  gives the plank gaps, grain, raised bands and nails real relief in the light, and a roughness map makes bare wood drier than the paint.
+  The two knobs now have their own tarnished brass (darker, mottled, less mirror-like).
+- **Not changed:** the door frame and its brass studs, the door's shape, opening animation and touch actions, the doorway view, and
+  every other world.
+- **Performance:** per world that has the door (Garden, Round Room): one 512² colour + one 512² bump + one 256² roughness + one 64²
+  knob canvas, made once at build time (~2.4 MB GPU memory), replacing one 512² texture. One extra material (knob). No new lights,
+  geometry or shaders. `vr.html` +5 KB.
+- **Code:** `tools/patches/round_door_wood.py` (three exact, single-match replacements). **Assets:** none (painted in code).
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus front and close-up views of
+  every round-door mesh, before vs after. No page errors (only the 404 for a missing file that was there before too). Only the door
+  changed: Garden spawn views differ by grass/flower animation as usual; Gothic identical; Rabbit, Merlin, Pilothouse within render
+  noise. Image: `vr-reports/2026-12-26/round_door_wood_before_after.png`. **Not tested in a headset.**
+
 ## 2026-12-25 — vr-development
 
 ### Hands: darker brown leather gloves with visible stitching (no more orange plastic)
