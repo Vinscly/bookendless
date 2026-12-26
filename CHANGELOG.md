@@ -2,6 +2,19 @@
 
 ## 2026-12-25 — vr-development
 
+### Hands: darker brown leather gloves with visible stitching (no more orange plastic)
+- **Reported by Chris (Adi's Quest screenshot, Pilothouse):** the controller hands looked like smooth orange plastic capsules.
+- **Cause:** not a loading bug (desktop renders the same). The glove leather was a saturated mid-brown (#7a5236) that warm lamp
+  and dusk light pushed to orange; its grain (7% strength) and thin light stitches disappeared at Quest resolution.
+- **Fix (Chris picked option 1):** darker, less saturated leather (#3e2e23) with stronger mottling and pebbled grain, and two seams
+  along every finger, palm and wrist: a sunken groove with a row of cream thread on each side (raised in the bump map). Material
+  bump 0.35→0.6, roughness 0.82→0.88, reflections 0.28→0.18. **Shapes unchanged.** The hand-tracking hands share the material, so
+  they get the same leather.
+- **Code:** `tools/patches/glove_leather.py`. **Performance:** none (same 256² textures, same material count). **Assets:** none.
+- **Test:** controller hands rendered in the Pilothouse (`q=low`/`q=high`) and Rabbit Hole (`q=low`), before vs after; hand-tracking
+  mesh test (4 views, solid, no holes); all six worlds at `q=low`: no page errors, worlds unchanged (hands aren't in those views).
+  Image: `vr-reports/2026-12-25/glove_leather_before_after.png`. **Not tested in a headset.**
+
 ### Round Room: the open round door asks before sending you back (Sofi's first play)
 - **Reported by Chris (Sofi, first headset play):** she bumped the door in the Round Room and was teleported back to the Rabbit Hole.
 - **Cause:** the door's invisible touch box was 1.7 × 1.7 × 0.7 m and reached the floor, so pointing at the floor just in front of
