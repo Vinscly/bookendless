@@ -2,6 +2,18 @@
 
 ## 2026-12-25 — vr-development
 
+### Round Room: the open round door asks before sending you back (Sofi's first play)
+- **Reported by Chris (Sofi, first headset play):** she bumped the door in the Round Room and was teleported back to the Rabbit Hole.
+- **Cause:** the door's invisible touch box was 1.7 × 1.7 × 0.7 m and reached the floor, so pointing at the floor just in front of
+  the door (to move) or reaching for the door counted as using it, and one use left the room at once.
+- **Fix:** the first tap now only says "The round door stands open to the sunshine. Tap it again to step outside."; a second tap within
+  6 s steps out (same two-tap idea as the Garden door). The touch box is trimmed to the doorway (1.4 × 1.3 × 0.3 m, starting ~0.3 m
+  above the floor). Where it leads is unchanged (Rabbit Hole).
+- **Code:** `tools/patches/hobbit_door_confirm.py`. **Performance:** none. **Assets:** none.
+- **Test (headless Chrome, `q=low`/`q=high`):** old build: rays at the floor 0.1 and 0.3 m in front of the door hit the door, one tap
+  left the room. New build: those rays hit the floor; a ray at the doorway still hits the door; one tap stays, two taps go to the
+  Rabbit Hole; no page errors; Round Room and Rabbit Hole renders unchanged. **Not tested in a headset.**
+
 ### Hobbit Round Room: a sunny garden through the open round door (no more flat white disc)
 - **Problem (roadmap #5):** with the round green door open, the doorway showed a flat, overexposed cream-white disc. It was the small
   portrait window picture (256×384) squashed into the circle and brightened 1.3×, so the sky and sun glow clipped to white.

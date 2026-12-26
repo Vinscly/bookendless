@@ -40,6 +40,7 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | Gothic: bottom 3 shelves glow (book tops) | **Done** 2026-12-22 |
 | Gothic: a little too bright overall | **Done** (moonlight −30%) 2026-12-22 — recheck in headset |
 | Gothic: basin ripples spill past rim | **Done** 2026-12-22 |
+| Round Room: Sofi bumped the round door and was sent straight to the Rabbit Hole (2026-12-25) | **Done** 2026-12-25: two taps to leave, smaller touch box — recheck in headset |
 | Hands showed the plain fabric texture on first entry, correct after reload | Open — likely texture load timing; needs repro |
 | Cobwebs stand out (bright) | **Closed** 2026-12-23 — Chris confirmed these were the rat whiskers (removed 2026-12-22); nothing else to do |
 | Monkey's Paw passage in left-alcove open book | **Done** 2026-12-22 (text only) |
