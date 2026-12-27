@@ -20,7 +20,7 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | 4 | Earthen walls and exposed roots between/above shelves; today the room reads as a cylinder of shelves | Rabbit | H | 3 | Low–Med | M | |
 | 5 | Hobbit doorway opening is a flat white disc — sky/garden view or graded glow instead | Hobbit | M | 2 | Low | L | **Done** 2026-12-25: painted garden view (sky, hills, cobbled path, flowers, oak) at normal brightness — check in headset; flat, no parallax |
 | 6 | Round green door: add wood-plank grain/roughness variation, aged brass knob (currently flat saturated green) | Garden/Hobbit | M | 2 | None | L | **Done** 2026-12-26: painted planks with grain, knots, worn paint, rusty iron bands, bump + roughness maps; tarnished knob — check in headset |
-| 7 | Garden ground shows a visible tiling grid on lawns and hills — break repetition (macro variation, second UV scale) | Garden | H | 2 | Low | L | |
+| 7 | Garden ground shows a visible tiling grid on lawns and hills — break repetition (macro variation, second UV scale) | Garden | H | 2 | Low | L | **Done** 2026-12-27: seamless texture, repeating blotches removed on the lawn, soft world-space colour patches on lawn and hill — check in headset (too flat? too dark?) |
 | 8 | Faceted low-poly bushes/trees — smooth normals, leaf-card clusters, bark texture | Garden | H | 4 | Med | M | |
 | 9 | Gothic stone: cartoon-crisp mortar lines and uniform block size — add CC0 stone PBR (normal + roughness) at low res | Gothic | H | 3 | Low–Med | M | |
 | 10 | Stained glass is flat colored diamonds — leaded-glass pattern texture plus faint colored light pool on the floor | Gothic | M | 2 | Low | L | |

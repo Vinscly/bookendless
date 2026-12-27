@@ -1,5 +1,22 @@
 # Changelog — Bookendless VR
 
+## 2026-12-27 — vr-development
+
+### Garden: no more chequerboard lawn (roadmap #7)
+- **Problem:** past the tall grass, the Garden lawn read as a dark green chequerboard of ~1.5 m squares lined up to the horizon.
+  The grass texture's big light/dark blotches were cut off at the tile edges (hard seams) and repeated identically 220 times across.
+- **Fix:** (1) the blotches are now painted wrapped round the tile edges, so the texture tiles without seams; (2) on the lawn a small
+  shader step takes the texture's own big blotches out (keeping the fine blades) and replaces them with soft, non-repeating patches
+  from world-space noise: broad lusher/drier areas (~5–20 m) and small clumps (~0.5–1.5 m). The hobbit-hole hill keeps its mottled
+  look and just gets the broad colour patches.
+- **Not changed:** tall grass, flowers, trees, distant hills, the door, every other world.
+- **Performance:** two extra texture reads and four cheap noise lookups per pixel on the lawn and the hill; no new textures, geometry,
+  lights or draw calls. On WebGL1 browsers the blotch removal is skipped (guarded), the rest still applies. `vr.html` +1.3 KB.
+- **Code:** `tools/patches/garden_ground_variation.py` (four exact, single-match replacements). **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each, Garden 8), plus three raised views
+  of the lawn, before vs after. No page errors (only the old 404). Only the Garden changed (other worlds within render noise, mean
+  pixel difference ≤1/255). Image: `vr-reports/2026-12-27/garden_ground_variation_before_after.png`. **Not tested in a headset.**
+
 ## 2026-12-26 — vr-development
 
 ### Merlin's Cave: a sea entrance onto a rocky shore and a misty sea
