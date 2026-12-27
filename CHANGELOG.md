@@ -2,6 +2,15 @@
 
 ## 2026-12-26 — vr-development
 
+### Gothic Library: quieter background air (Chris's headset feedback)
+- **Reported by Chris (Quest, 2026-12-26):** the ambient sound in the Gothic Library (wind or rain?) was a bit too loud.
+- **Cause:** the constant bed of filtered noise (it sounds like wind) peaked about 3× louder than the cave air in Merlin's Cave.
+- **Fix:** its level goes from 0.16 ± 0.09 to 0.07 ± 0.04, about 7 dB quieter, the same as the cave air. It still slowly rises and falls.
+  Rat squeaks, bat chirps, scratching and wing sounds are unchanged.
+- **Code:** `tools/patches/gothic_ambience_quieter.py` (one exact, single-match replacement). **Performance:** none. **Assets:** none.
+- **Test:** headless Chrome `q=low`: no page errors, all worlds load, Gothic views identical to before. **Not listened to**: headless
+  tests can't judge loudness, so Chris should check it in the headset.
+
 ### Round green door: aged painted wood and a tarnished brass knob (roadmap #6)
 - **Problem:** the round door (Garden, and the open door in the Round Room) was nine flat, very bright green stripes with plain grey
   bands and a shiny gold ball for a knob. It read as green plastic, not an old painted wooden door.
