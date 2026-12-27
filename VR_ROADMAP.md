@@ -66,6 +66,8 @@ wall, a hint of lights moving on the water.
 ## Merlin's Cave next steps (after Chris's headset pass)
 
 - Rock walls: still read a little soft/cloudy; a CC0 rock normal map (ambientCG, ≤1K) would add real relief.
+- **Sea entrance: first version done 2026-12-26** (Chris's idea). Next: walk out onto the shore; rougher, greyer shore rock; seabirds;
+  a castle ruin on the cliff top (Tintagel) if Chris wants it. Check in headset: is the passage easy to find, comfortable to stand in?
 - Pool: hand-touch ripples (like the Gothic basin). (The pool is now the portal to the Pilothouse.)
 - Open book on Merlin's table: real pages (public-domain Malory or Geoffrey of Monmouth passage, Chris to choose).
 - Discoverability: nothing yet tells players the Gothic cloak can be touched (the shimmer when near is the only hint).

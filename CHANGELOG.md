@@ -2,6 +2,23 @@
 
 ## 2026-12-26 — vr-development
 
+### Merlin's Cave: a sea entrance onto a rocky shore and a misty sea
+- **Chris's idea:** Merlin's cave is on the coast. Open an entrance with a rocky shoreline and a misty ocean fading into the distance.
+- **What you see:** a passage opens in the cave wall, to your right as you arrive (past the cloak). Daylight glows in it. Walk in
+  and you can stand just inside the mouth, under a dark rock arch, looking out over a rock platform with boulders running down to a
+  grey sea. Surf foam washes along the rocks, grass-topped cliffs curve out to headlands on both sides, and sea stacks stand in the
+  water, each fainter than the last, until sea and sky melt into the mist. Touch the opening for a line of text. Soft surf joins the
+  cave sound. You can't walk out onto the shore (yet).
+- **How:** the cave wall is pushed out into a short tunnel and its far end is cut open; the floor runs through it. The outside is one
+  mesh with lighting painted into it (no real lights), plus an animated sea, a sky dome and foam strips. Two boulders and nothing else
+  in the cave moved (rocks that blocked the passage are left out; the cave's random layout is otherwise unchanged).
+- **Performance:** about +12k triangles on `q=low` (finer cave wall grid plus the outside), +4 draw calls, no new lights on `low`
+  (one soft daylight light in the passage on `high`), one 256×64 foam texture. Built once on entry.
+- **Code:** `tools/patches/merlin_sea_entrance.py` (16 exact, single-match replacements, readable code inside). **Assets:** none.
+- **Test (headless Chrome):** Merlin's Cave at `q=high`/`q=low` from the arrival point, the far end, the passage and the mouth (out,
+  left, right, back); all six worlds at both qualities: no page errors (only the old 404), only Merlin's Cave changed. Image:
+  `vr-reports/2026-12-26/merlin_sea_entrance.png`. **Not tested in a headset; surf not listened to.**
+
 ### Gothic Library: quieter background air (Chris's headset feedback)
 - **Reported by Chris (Quest, 2026-12-26):** the ambient sound in the Gothic Library (wind or rain?) was a bit too loud.
 - **Cause:** the constant bed of filtered noise (it sounds like wind) peaked about 3× louder than the cave air in Merlin's Cave.
