@@ -1,5 +1,29 @@
 # Changelog — Bookendless VR
 
+## 2026-12-28 — vr-development
+
+### Gothic Library: real leaded stained glass, faintly coloured moonlight on the floor (roadmap #10)
+- **Problem:** the three window designs were rows of flat, evenly coloured diamonds on black with plain black lines and a ring
+  of discs at the top. They read as a game texture, not old glass. The light pools under the windows were a plain blue-white glow.
+- **Fix:** each window is now painted (in code) as a 13th-century medallion window: a blue mosaic head with a rosette (six foils
+  round a gold roundel); pale greenish grisaille diamonds with a painted leaf sprig, about one in four coloured; three medallions
+  down the middle (ruby ring, pale fillet, blue ground, gold or green quatrefoil); a ruby/blue border. Every piece has its own tint,
+  the glass is streaky with seed bubbles and grime at the edges and foot, the leads have dark trace paint, a black core and a faint
+  highlight, with solder joints, and iron saddle bars cross the window. The floor pool under each window is now made from that
+  window's own picture, blurred, softened toward moonlight blue and faded out, so the light on the floor is faintly coloured.
+- **Brightness:** the glass canvas averages about the same as before (the pale glass was dimmed after a first render looked a
+  little bright); a close view of the end window renders ~12% darker on average, other views unchanged.
+- **Not changed:** window shapes and frames, moonlight, light shafts, pool sizes and opacity, every other world.
+- **Performance:** window textures 384×960 instead of 256×640 (3 textures, ~+3.3 MB GPU memory incl. mipmaps), plus seven 128×128
+  pool textures in place of seven 128×128 glow textures. All made once when the Gothic Library is built. No new geometry, lights,
+  shaders or draw calls. `vr.html` +5 KB.
+- **Code:** `tools/patches/gothic_leaded_glass.py` (Ap() replaced, three exact single-match replacements; readable source in
+  `tools/patches/gothic_leaded_glass.js`). **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus six Gothic window views, before
+  vs after. No page errors (only the old 404). Only the Gothic windows changed; other worlds within animation noise (Garden grass and
+  Rabbit Hole lanterns move between frames). Image: `vr-reports/2026-12-28/gothic_leaded_glass_before_after.png`.
+  **Not tested in a headset.**
+
 ## 2026-12-27 — vr-development
 
 ### Garden: no more chequerboard lawn (roadmap #7)
