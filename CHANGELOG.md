@@ -1,5 +1,26 @@
 # Changelog — Bookendless VR
 
+## 2026-12-29 — vr-development
+
+### Round Room fireplace: uneven firelight and glowing embers (roadmap #14)
+- **Problem:** the fire's light pulsed with two fixed sine waves, a steady, machine-like shimmer. The firebox floor under the logs
+  was plain grey stone and the hearth stone in front had nothing on it, so the fire looked like logs placed on a lit shelf.
+- **Fix:** (1) the flicker now comes from smooth noise (slow swells, quicker flutter, fast crackle), shaped so the fire mostly burns
+  steady with occasional dips and flare-ups; the light also sways a few centimetres, so lit edges breathe. Average brightness is the
+  same as before (9.0 → 9.0; range 7.5–10.5 → 7.2–10.8). (2) A bed of charcoal and glowing coals under the logs, with a second
+  layer of the same coals pulsing out of step, so single coals seem to brighten and fade. (3) A soft warm glow and a few stray coals
+  on the hearth stone just in front of the opening. Embers and glow follow the flicker and brighten during the fire surge into the
+  Gothic Library.
+- **Not changed:** flames, logs, the fire portal and its surge, every other light, every other world.
+- **Performance:** +3 small transparent quads (+3 draw calls), two 256×128 canvas textures made once when the Round Room is built.
+  No new lights, shaders or shadows. `vr.html` +2.7 KB.
+- **Code:** `tools/patches/hobbit_firelight.py` (three exact, single-match replacements, readable code inside). **Assets:** none.
+- **Docs:** also fixed a stray table cell in roadmap row #10.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus eight fireplace views, before vs
+  after. No page errors (only the old 404). Only the fireplace changed; other worlds within render/animation noise (mean pixel
+  difference ≤1.5/255, Garden ≤4.7 from moving grass). Gothic candle-lit views not re-shot (Gothic code untouched).
+  Image: `vr-reports/2026-12-29/hobbit_firelight_before_after.png`. **Not tested in a headset.**
+
 ## 2026-12-28 — vr-development
 
 ### Gothic Library: real leaded stained glass, faintly coloured moonlight on the floor (roadmap #10)
