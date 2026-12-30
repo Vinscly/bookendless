@@ -44,6 +44,9 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | Round door (2026-12-26): looked great; all portals work; New Orleans church silhouette liked; hands much better | Noted 2026-12-26 |
 | Gothic: ambient sound (wind/rain) a bit too loud (2026-12-26) | **Done** 2026-12-26: background air ~7 dB quieter — recheck in headset |
 | Hands showed the plain fabric texture on first entry, correct after reload | Open — likely texture load timing; needs repro |
+| Fireplace embers, stained glass, quieter Gothic wind (2026-12-29): liked; all merged to `main` with Chris's approval | Noted 2026-12-29 |
+| Merlin's Cave entrance looked like a cardboard cut-out: V at the top where two panels meet, outside visible along the edges (2026-12-29) | **Done** 2026-12-29: solid rock rim — recheck in headset |
+| Rabbit Hole table lamp shade upside down (Chris's wife, 2026-12-29) | **Done** 2026-12-29 — recheck in headset |
 | Cobwebs stand out (bright) | **Closed** 2026-12-23 — Chris confirmed these were the rat whiskers (removed 2026-12-22); nothing else to do |
 | Monkey's Paw passage in left-alcove open book | **Done** 2026-12-22 (text only) |
 | Hidden object linked to the Monkey's Paw passage | Later — Chris to specify; do not build yet |

@@ -1,5 +1,31 @@
 # Changelog — Bookendless VR
 
+## 2026-12-29 (2) — vr-development (Chris's headset feedback)
+
+### Merlin's Cave: the sea entrance has a solid rock rim (no more cardboard cut-out)
+- **Chris:** "Merlin's cave entrance looks like a cardboard cutout. There is an inverted V shape at the top of the entrance where two
+  panels come together. Also, I can see 'outside' along the edges of the cave entrance."
+- **Cause:** the arch was only the inner ends of the two outside cliff sheets, paper-thin and lit for daylight, so from inside they read
+  as a flat black cut-out. The two sheets met in a step at the top (the V), and slivers of sky showed between them and the cave tunnel.
+- **Fix:** a thick rock rim lines the opening: it grows out of the tunnel walls, curves in to a rough lip and lines the opening for about
+  a metre, ending just past the cliff sheets. It uses the cave's own rock texture, bump and lighting, and is merged into the cave's rock
+  mesh. The opening (about 1.9 m wide, 1.95 m high) is a little smaller than the old arch, so the sheet edges, the V and the gaps are
+  hidden behind rock. Grey daylight now spills in through the mouth onto the rim, passage walls and floor, fading out about 3 m inside.
+  This is a shader effect, not a light, and it is stronger on `low`, where the passage was nearly black because there is no daylight
+  light. You can still walk to the same spot just inside the mouth; a walking limit stops you stepping into the rim's sides.
+- **Performance:** about +800 triangles (`low`) / +1,200 (`high`) in an existing mesh; a few shader instructions per pixel on the
+  cave rock and floor; no new draw calls, lights or textures.
+- **Code:** `tools/patches/merlin_mouth_rim.py` (two exact, single-match replacements, readable code inside).
+
+### Rabbit Hole: the table lamp's shade is the right way up
+- **Spotted by Chris's wife:** the shade was upside down (narrow at the bottom, wide at the top, like a funnel).
+- **Fix:** the shade is turned over about its middle, so it is wide at the bottom and narrow at the top, in the same place. Linen, seams,
+  trim and glow are unchanged. **Code:** `tools/patches/rabbit_lampshade_flip.py` (one exact replacement).
+
+- **Assets:** none. **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low`, nine views of the cave mouth at
+  both qualities, four lamp close-ups, before vs after. No page errors. Image: `vr-reports/2026-12-29/feedback_fixes_before_after.png`.
+  **Not tested in a headset.**
+
 ## 2026-12-29 — vr-development
 
 ### Round Room fireplace: uneven firelight and glowing embers (roadmap #14)
