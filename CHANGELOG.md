@@ -1,5 +1,23 @@
 # Changelog — Bookendless VR
 
+## 2026-12-30 — vr-development
+
+### Rabbit Hole: daylight falls down the earthen shaft above the shelves (roadmap #4, step 1)
+- **Problem:** above the bookcases (top shelf ~12 m) the shaft is bare earth with hanging roots up to the sky opening at 20 m, but
+  nothing lit it: the lanterns hang at 2–10 m and the spotlight is a narrow downward beam. Looking up, the earth and roots were
+  black, so the room read as a cylinder of shelves with a hole cut in the top.
+- **Fix:** a small shader step on the Rabbit Hole's two earth materials (shaft wall, and the roots/earth between cases) adds cool
+  daylight from the open sky: strongest at the rim, fading out by ~11.5 m, just below the top of the shelves. Upward-facing surfaces
+  (root tops, clods) catch more of it, so the hanging roots and the rough earth around the opening now read as shapes.
+- **Not changed:** anything at eye level (spawn views identical within render noise), the lanterns, spotlight, sky, every other world.
+- **Performance:** no new lights, textures, geometry or draw calls; a few shader instructions per pixel on the two earth materials
+  (one extra shader program). Same on `low` and `high`. `vr.html` +0.7 KB.
+- **Code:** `tools/patches/rabbit_skylight_shaft.py` (one exact, single-match replacement, readable code inside). **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus three upward Rabbit Hole views at
+  both qualities, before vs after. No page errors (only the old 404). Spawn views of every world within render/animation noise (mean
+  pixel difference ≤0.95/255, Garden ≤3.1 from moving grass). Gothic candle-lit views not re-shot (Gothic code untouched).
+  Image: `vr-reports/2026-12-30/rabbit_skylight_before_after.png`. **Not tested in a headset.**
+
 ## 2026-12-29 (2) — vr-development (Chris's headset feedback)
 
 ### Merlin's Cave: the sea entrance has a solid rock rim (no more cardboard cut-out)
