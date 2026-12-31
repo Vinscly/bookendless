@@ -1,5 +1,22 @@
 # Changelog — Bookendless app (index.html)
 
+## 2026-12-31 — branch `app-library-move` (not on main)
+
+### The library moves to /library.html (TEAM_AGREEMENT.md section 4, step 1)
+- **Why:** so Lexy's public website can later take the main address without anyone losing their shelves.
+- **What changed:** the library file is now `library.html` (contents unchanged; moved with history). `index.html` is a tiny
+  page that sends everyone to `library.html`, keeping `?tv` and `#…` on the address. The app manifest now starts at
+  `library.html` and pins its identity (`"id": "/"`, the same identity installed apps already have), so home-screen and
+  desktop apps stay the same app. When Lexy's site replaces the root page, installed apps will still be sent to the library
+  (the snippet and instructions are in `index.html` and `HANDOFF.md`).
+- **Not changed:** books, labels, My order, styles, settings, teasers (same browser storage), `vr.html`.
+- **Tested (headless Chrome, desktop):** library filled on the old live version, then opened with this branch on the same
+  address: `/`, `/index.html`, `/?tv`, `/#add=…` all land on `library.html` with query/fragment kept; the saved library and
+  every stored key are unchanged and the books show; `vr.html` still sees the same books; manifest serves the new start page and
+  id. No page errors.
+- **Not tested yet (acceptance tests 2–5, 9, 10):** real iPhone home-screen app, Android and desktop installed apps, a TV
+  browser, installability check, rollback rehearsal. Needs Chris's devices before going live.
+
 ## 2026-12-23 — branch `app-reorder` (not on main)
 
 ### Used Bookstore: softer spine creases
