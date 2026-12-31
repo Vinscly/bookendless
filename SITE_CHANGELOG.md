@@ -14,3 +14,4 @@
 - Full-bleed cinematic hero with a strong contrast layer, restrained one-time ambient motion (disabled for reduced-motion), and an anchor to the reader options.
 - Two real VR development captures in a gallery; original illustrated alley and paperback artwork enrich the homepage, indie entrance and journal. Generated images clearly identified as illustrative. No invented indie listings, no changes to author form, discovery mechanics, app, manifest or production.
 - Optimized local WebP files. No extra third-party dependencies, no new account collection or affiliate links.
+- Hidden visual connection to VR: the Librarian's brown leather gloves now rest on the hero's reading chair, in a subtle photographic interpretation of the VR hand design. No additional controls, labels, or app changes; the previous hero asset is retained.
