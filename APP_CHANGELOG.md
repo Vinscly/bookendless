@@ -1,5 +1,29 @@
 # Changelog — Bookendless app (index.html)
 
+## 2026-12-31 (2) — branch `app-library-move` (not on main)
+
+### Ready for the website: rehearsal, a device check line, review of Lexy's root page
+- **Merged main** into this branch (VR work only) so `main` can fast-forward to it.
+- **"This screen" line** in Settings → About: says whether this screen is an installed app, a web browser or a TV, and where the
+  website's new front page will send it. It uses the same test as the front page, so Chris can check every real device
+  *before* the website takes over the main address. Nothing else in the library changed.
+- **Rehearsal** (`tools/migration_rehearsal.js`, headless Chrome, one origin, a returning reader's storage carried through):
+  today's site → step 1 (this branch) → step 2 (Lexy's release overlay from `site-magic` b6966e8, built with her script,
+  plus this branch's library, VR, manifest, icons) → rollback to step 1. **35 of 35 checks pass, no page errors:**
+  step 1: `/`, `/index.html`, `/?tv`, `/#add=…`, `/?utm_source=…` all reach `/library.html` keeping query/fragment; stored
+  library (books, style, labels, settings) and teaser cache unchanged byte for byte; manifest `id` `/`, start `./library.html`;
+  VR loads and leaves storage unchanged. Step 2: plain `/`, campaign links (`utm_…`, `fbclid`) and `#experiences` stay on the
+  website; installed app (simulated), TV user agent, `?tv` and `#add=` go to the shelves with the books; all four homepage
+  library links point at `https://bookendless.app/library.html`; the homepage has the manifest link and never touches the
+  library's storage; the four section pages load. Rollback: restoring the step-1 root sends everyone back to the shelves.
+- **Rollback rehearsed in git** (scratch clone): tag main, fast-forward to this branch, restore `index.html`,
+  `manifest.webmanifest`, `README.md` from the tag in one normal commit → files identical to before. No force-push needed.
+- **Found:** browsers may keep showing the previous root page for a few minutes after a change (GitHub Pages lets them cache
+  pages ~10 minutes). Device checks after each step should wait 10 minutes or reload.
+- **Not tested** (needs Chris's devices): real iPhone/Android/desktop installed apps, a real TV, Quest browser, iOS home-screen
+  storage, installability, the live GitHub Pages caching.
+
+
 ## 2026-12-31 — branch `app-library-move` (not on main)
 
 ### The library moves to /library.html (TEAM_AGREEMENT.md section 4, step 1)

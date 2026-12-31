@@ -430,6 +430,7 @@ body.lite .lb .lt i{ filter:none; background:var(--c); }
       <p><b>Tracking.</b> Bookendless itself uses no cookies, no analytics and no advertising trackers. The site is hosted on GitHub Pages, and like any website host it may keep ordinary visitor logs, such as IP addresses.</p>
       <p><b>Suggested books</b> come from a list built into the page. They are not based on tracking you.</p>
       <p><b>Who made it.</b> Bookendless is an independent project. It isn’t connected to Amazon, Google, Goodreads or StoryGraph.</p>
+      <p class="hint" id="openedAs"></p>
     </details>
     <h2>Style of library</h2>
     <div class="chips" id="themes"></div>
@@ -2450,6 +2451,14 @@ var lastPX=-1, lastPY=-1;
 /* TVs and streaming sticks */
 var isTV=/Silk|AFT[A-Z0-9]|SMART-?TV|Tizen|Web0S|WebOS|Android.*TV|CrKey|HbbTV|VIDAA/i.test(navigator.userAgent) || /[?&]tv\b/.test(location.search);
 if(isTV) document.body.classList.add("tv");
+/* "Opened as" line in About (2026-12-31): lets us check, on each real device, that the website's front page will recognise
+   installed apps and TVs the same way (it uses the same test) before the website takes over the main address. */
+(function(){ try{
+  var inst=(window.navigator&&navigator.standalone)||(window.matchMedia&&(matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches||matchMedia("(display-mode: minimal-ui)").matches));
+  var tvUA=/Silk|AFT[A-Z0-9]|SMART-?TV|Tizen|Web0S|WebOS|Android.*TV|CrKey|HbbTV|VIDAA/i.test(navigator.userAgent);
+  var el=document.getElementById("openedAs"); if(!el) return;
+  el.textContent="This screen: "+(inst?"installed app":"web browser")+(tvUA?", TV":"")+(/[?&]tv\b/.test(location.search)?", TV link":"")+". The new front page sends "+(inst||tvUA?"this screen straight to your shelves.":"this screen to the website, with an \u201cOpen my library\u201d button.");
+}catch(e){} })();
 function liteOn(){ return S.lite===undefined ? isTV : !!S.lite; }
 function applyLite(){ document.body.classList.toggle("lite",liteOn()); $("#liteToggle").setAttribute("aria-pressed",liteOn()?"true":"false"); }
 $("#liteToggle").onclick=function(){ S.lite=!liteOn(); save(); applyLite(); };
