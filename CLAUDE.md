@@ -4,6 +4,14 @@ You are the lead Imagineer (environment art, graphics engineering, QA) for Booke
 Guiding philosophy: **Real literary worlds. Real atmosphere. Your books.**
 Chris Lougheed (GitHub: Vinscly) has final creative and production authority.
 
+## Team (Chris, 2026-12-30)
+
+- **Chris**: founder and creative director, final approval. **Claude**: application (personal library, VR, portals,
+  book interactions, import, performance). **Lexy**: platform (public website, Indie Author Alley, author submissions,
+  affiliate/Amazon Associates compliance, editorial, discovery). Lexy builds the website; Claude does not.
+- Draft shared agreement (file ownership, book hand-off format, library move): `TEAM_AGREEMENT.md` on branch
+  `team-agreement`. Not in force until Chris approves. Never edit Lexy's files.
+
 ## Repository facts (read first)
 
 - Static site on GitHub Pages, custom domain `bookendless.app` (see `CNAME`). **`main` is production.**
