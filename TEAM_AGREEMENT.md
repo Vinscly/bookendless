@@ -1,6 +1,6 @@
 # Bookendless shared development agreement — DRAFT
 
-Status: **draft for Chris and Lexy to review** (written by Claude, 2026-12-30). Nothing here is in force until Chris approves it.
+Status: **draft v2** (Claude, 2026-12-30), with Lexy's additions from issue #1. Nothing here is in force until Chris approves it.
 
 ## Team
 
@@ -19,7 +19,8 @@ Status: **draft for Chris and Lexy to review** (written by Claude, 2026-12-30). 
 | `library.html` (proposed) | Claude | The library's new home after the move |
 | `vr.html`, `tools/`, `vr-reports/`, `VR_*.md`, `CHANGELOG.md`, `APP_CHANGELOG.md`, `ASSET_LICENSES.md` | Claude | |
 | `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png` | Claude | Changing these changes installed apps |
-| `site/` shared assets (css, images, js for the website) | Lexy | New folder; library and VR do not load from it |
+| `site/` (website prototype and its css, images, js) | Lexy | Library and VR never load from it |
+| `SITE_CHANGELOG.md` | Lexy | Claude keeps `CHANGELOG.md` (VR) and `APP_CHANGELOG.md` (library) |
 | `indie/`, `authors/`, `journal/`, `discover/` | Lexy | New folders |
 | Root landing page (after the move) | Lexy | |
 | `shared/` (book format, schema, tiny helpers) | Both | Changes need both to agree and Chris to approve |
@@ -39,22 +40,52 @@ Rule: **never edit a file the other person owns.** Need a change there? Leave a 
 - **Backup before any big deployment:** tag the current `main` first (`git tag backup-YYYY-MM-DD`), so going back is one step.
 - Preview any branch without going live: `https://raw.githack.com/Vinscly/bookendless/<branch>/<page>`.
 
-## 3. Shared book format (proposal)
+## 3. Book hand-off contract, version 1 (site → library)
 
-The library already stores books in the browser under the key `infinity-library-v1`, and `vr.html` reads the same key.
-**That key and its format must not change** without a migration, or readers lose their shelves.
+The library stores books in the browser under `infinity-library-v1` (records like `{t, a, g, …}`, de-duplicated by
+title + author), and `vr.html` reads the same key. **That key and its format do not change** without a migration.
+The hand-off record below is only the envelope between the website and the library; the library maps it onto its own format.
 
-For passing a book *between* the website and the library (e.g. "Add to my library" on an Indie Author Alley page), use a
-small, versioned record:
+**Link:** `https://bookendless.app/library.html#add=<base64url(JSON)>` — a URL *fragment*, so the book never reaches any
+server (not even GitHub's logs). One book per link (a list form can come later as `v: 2`).
 
-```json
-{ "v": 1, "title": "…", "author": "…", "isbn": "optional", "series": "optional", "seriesNo": 1,
-  "genre": "optional", "cover": "optional https URL", "source": "indie", "sourceId": "optional site id" }
-```
+**Record:**
 
-How it gets there: the site links to `/library.html#add=<url-encoded JSON>` (or `?add=`). The library shows a "Add this book
-to your shelves?" confirmation and only then saves it. **The website never writes to the library's storage directly.**
-Same domain means it technically could, so this is a rule, not a technical wall.
+| Field | Required | Type / limit | Notes |
+|---|---|---|---|
+| `v` | yes | integer, `1` | Unknown versions are refused with a friendly message |
+| `title` | yes | string, 1–300 chars | |
+| `author` | yes | string, 1–200 chars | Several authors: one string, `", "`-separated |
+| `series` | no | string ≤200 | |
+| `seriesNo` | no | number 0–9999 | |
+| `genre` | no | string ≤60 | Mapped onto the library's genres where it can; otherwise kept as a label |
+| `isbn` | no | 10 or 13 digits (X allowed last in ISBN-10), hyphens/spaces stripped | Checksum validated; invalid → dropped, not fatal |
+| `asin` | no | `^[A-Z0-9]{10}$` | Stored only; the library does not build tagged links (affiliate links are Lexy's area) |
+| `catalogId` | no | `^[a-z0-9-]{1,64}$` | Stable Bookendless catalog id, assigned by the site |
+| `editionId` | no | `^[a-z0-9-]{1,64}$` | Stable edition id, when one work has several editions |
+| `cover` | no | `https://` URL ≤500 chars, image host on an allow-list we agree | Anything else is dropped. Shown with `referrerpolicy="no-referrer"` |
+| `source` | no | one of `indie`, `journal`, `discover`, `site` | |
+| `sourceUrl` | no | `https://bookendless.app/...` only, ≤300 chars | "Where I found this" link on the book card |
+
+**Validation (library side):** whole decoded payload ≤ 4 KB; must parse as a JSON object; unknown fields ignored (so the
+site can add optional fields without breaking older library versions); strings trimmed, control characters and
+bidi-override characters removed; required field missing → nothing is saved and the reader sees why.
+
+**Safe display:** every field is shown as text (escaped), never as HTML. Covers load only from `https` allow-listed hosts.
+URLs are never put into `href` unless they pass the rule above.
+
+**Confirmation:** the library always shows "Add *Title* by *Author* to your shelves?" with **Add** / **Cancel**. Nothing is
+saved before Add. After either choice the fragment is cleared from the address bar (so reload or sharing the URL doesn't re-add).
+
+**Duplicates:** matched first on `catalogId`/`editionId`, then ISBN, then normalised title + author (case, accents,
+punctuation and a leading "The/A/An" ignored). A match shows "Already on your shelves" with an option to fill in any missing
+details (series, ISBN…) — never a second copy and never overwriting what the reader typed.
+
+**Errors are quiet and local:** a bad link never breaks the library; it opens normally with a short notice.
+
+**Who does what:** Lexy builds links in this format; Claude implements the receiver and ships an example page plus test links
+(good, duplicate, oversized, bad cover, script-in-title, unknown version) in `shared/handoff-tests.md` before Lexy relies on it.
+Changes to the contract: new `v`, agreed by both, approved by Chris, announced in `HANDOFF.md`.
 
 ## 4. Moving the library out of `index.html` (Claude, when Chris approves)
 
@@ -67,7 +98,21 @@ Findings from the current code (2026-12-30):
 - Plan: (1) Claude copies the library to `library.html` and points the manifest's `start_url` to it; (2) the root page sends
   anyone opening it **as an installed app** straight to `library.html` (the page can tell); (3) a visible "Open my library" link
   on the root for everyone else; (4) only then does Lexy's site replace the root. Old links like `/?something` keep working.
-- Tested on: iPhone Safari (home screen), Android Chrome, desktop, a TV browser if Chris has one, before going live.
+- **Acceptance tests before the move goes live** (Claude runs, Chris spot-checks on real devices; results recorded in
+  `APP_CHANGELOG.md`, with what was *not* tested said plainly):
+  1. Existing library (books, labels, My order, style, settings, teaser cache) appears unchanged at `/library.html` in the
+     same browser — desktop Chrome, Safari, Firefox; iPhone Safari; Android Chrome.
+  2. iPhone home-screen app added **before** the move opens the shelves, not the website, and still has its books.
+  3. Android installed app (Chrome) added before the move: same. Manifest identity kept (`id` pinned to the current start
+     URL) so it isn't treated as a different app.
+  4. Desktop installed app (Chrome/Edge): same.
+  5. TV / big-screen browser in screensaver use, if Chris has one: bookmark of the root still lands on the shelves.
+  6. Old addresses keep working: `/`, `/index.html`, `/?…` query links used by the library today, and `/vr.html`.
+  7. Adding a book on `/library.html` then opening `/vr.html` shows it in VR (shared storage).
+  8. Hand-off links: every test link in `shared/handoff-tests.md` behaves as specified.
+  9. No page errors; Lighthouse/installability still passes for `library.html`.
+  10. Rollback rehearsed: the backup tag restores the old root in one step.
+  We don't assume installed-app behaviour is the same across browsers; anything we can't test is listed as untested.
 
 ## 5. What each side promises the other
 
@@ -81,9 +126,11 @@ Findings from the current code (2026-12-30):
 The README tells readers today: no ads, no accounts, no database, no analytics, no payments, nothing sent except fonts,
 teasers and an Amazon search. Some planned pieces change that:
 
-- **Affiliate links:** fine as plain links with an Associates tag (no tracking script on our pages), but Amazon requires a
-  visible disclosure, and the README must say Bookendless may earn a commission.
-- **Author submissions:** GitHub Pages can't store anything, so a submission portal needs some outside service (a form
+- **Affiliate links:** plain links with an Associates tag (no tracking script on our pages). Lexy verifies Amazon's current
+  rules before any tagged link goes live; a visible disclosure and a README update ship with the first tagged link.
+- **Author submissions (agreed approach):** a private, low-cost form service or a dedicated email address, chosen by Chris;
+  manual moderation; approved books published as a static catalog in the repo. No author contact details in public GitHub
+  files. Cover and sample permissions obtained from the author. Privacy and affiliate disclosures published before launch.
   service, email, or GitHub issues). That's a new service holding authors' details: Chris to choose, and the README updated.
 - **Personal library and VR stay as they are:** no accounts, no tracking, books stay on the device.
 - The README is updated **in the same change** that adds anything new that leaves the device.
