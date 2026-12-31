@@ -129,7 +129,9 @@ teasers and an Amazon search. Some planned pieces change that:
 - **Affiliate links:** plain links with an Associates tag (no tracking script on our pages). Lexy verifies Amazon's current
   rules before any tagged link goes live; a visible disclosure and a README update ship with the first tagged link.
 - **Author submissions (agreed approach):** a private, low-cost form service or a dedicated email address, chosen by Chris;
-  manual moderation; approved books published as a static catalog in the repo. No author contact details in public GitHub
+  manual moderation; approved books published as a static catalog in the repo. **Channel (Chris, 2026-12-31):** the
+  project address bookendlessapp@gmail.com. On the site, show it in a form harder for spam bots to collect (not a bare
+  `mailto:`), with a short list of what to send. No author contact details in public GitHub
   files. Cover and sample permissions obtained from the author. Privacy and affiliate disclosures published before launch.
   service, email, or GitHub issues). That's a new service holding authors' details: Chris to choose, and the README updated.
 - **Personal library and VR stay as they are:** no accounts, no tracking, books stay on the device.
