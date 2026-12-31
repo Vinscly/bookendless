@@ -21,3 +21,7 @@
 - Added audience classification and content guidance to the author email-draft form; mature themes require reader guidance. Authors attest to adult authorization, display permission and content policy. No information is sent automatically.
 - Published preview acceptance guidelines and explained that reader-owned shelves remain opt-in. No new catalog entries, backend, accounts, affiliate links, or app changes.
 - Proposed the read-only public catalog integration in site/INDIE_CATALOG_PLAN.md for Claude's review before shared schema or app changes.
+
+## 2026-12-31 — Release preparation
+- Generated a reviewable production overlay via site/release/prepare-release.mjs; correct library and root/public routes, preserved installed-app redirect, proposed legacy TV/add-fragment fallback, and social share metadata. The generation/check scripts do not deploy or write into the repository root.
+- Automated redirect simulations and generated HTML/asset path checks passed. Live library migration, device checks, app handoff receiver, joint privacy update, rollback rehearsal and actual social previews remain release gates; details in site/RELEASE_PLAN.md. Main unchanged.
