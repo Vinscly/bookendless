@@ -16,3 +16,4 @@ The homepage and the Indie Author Alley entrance use original generated concept 
 - vr-reports/2026-12-22/gothic_candlestick_after_quest_low.png
 The journal uses original illustrative artwork with invented vintage-style covers, not historical editions or Chris's own collection photos. Replace it with verified/authorized collection photos when provided. All artwork lives under site/assets/ and is loaded without external trackers. Site copy, reader routes and email-draft behavior remain isolated from the app.
 The hero's subtle glove detail is based on the after-design in the project's own vr-reports/2026-12-25/glove_leather_before_after.png; it is a generated photoreal interpretation, not the VR mesh. The prior hero artwork is retained in site/assets/library-hero.webp.
+The refined gloves are a driving-glove interpretation (thin cognac leather, subtle seam stitching, wrist snap); the original thicker version remains in Git history.
