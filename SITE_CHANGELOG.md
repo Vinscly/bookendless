@@ -6,3 +6,5 @@
 - Artwork: original generated library concept image, compressed to WebP; CSS book-title graphics are decorative placeholders, not historical covers or app screenshots.
 - Preview uses live root library URL pending approved application migration; switch all site library destinations to /library.html before production. VR links use live /vr.html.
 - No changes to root index.html, VR, PWA manifest, existing storage, README, or repository settings. Keep preview noindex. Before publishing: coordinate README privacy update, actual library migration, handoff contract verification, affiliate compliance, and Chris's approval. 
+- Desktop preview verified in browser: all five pages, hero image, search and genre filter, book clipboard, author email draft preparation and copy, reset (no email sent). Static HTML links and JavaScript syntax passed. Mobile real-device and library integration tests remain pending.
+- Submission form stays hidden if scripts cannot initialize; copy-to-add wording explicitly directs readers to Add to my books, not Replace all my books.

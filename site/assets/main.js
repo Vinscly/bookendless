@@ -75,6 +75,7 @@ if (form) {
     try { await copyText($('message').value); $('draft-status').textContent = 'Message copied. Paste it into your email app, then attach the cover.'; }
     catch { $('message').select(); $('draft-status').textContent = 'Select and copy the message manually.'; }
   });
+  form.hidden = false; // Keep author inputs unavailable if the script cannot initialize.
 }
 const search = $('book-search');
 if(search){
@@ -100,7 +101,7 @@ if(search){
     book.querySelector('.copy-book').addEventListener('click', async ()=>{
       const line = book.dataset.title + ' - ' + book.dataset.author;
       const status = book.querySelector('.copy-status');
-      try{await copyText(line);status.textContent='Copied. Paste into Your books.';}
+      try{await copyText(line);status.textContent='Copied. In Your books, paste and choose Add to my books.';}
       catch{status.textContent='Copy manually: '+line;}
     });
   }
