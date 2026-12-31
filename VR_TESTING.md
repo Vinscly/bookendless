@@ -4,6 +4,10 @@
 
 Serve the repo locally (`python3 -m http.server 8765`) and use headless Chrome (Playwright + SwiftShader):
 
+Scripts (2026-12-30): `NODE_PATH=$(npm root -g) node tools/render_worlds.js <page.html> <high|low> <outdir> [worlds] [views-json]`
+does steps 1–2 and prints page errors; copy the old `vr.html` to `_before.html` (repo root, never committed) and render both.
+`python3 tools/compare_renders.py <before_dir> <after_dir>` does step 4 (flags views with mean difference > 1.5/255).
+
 1. Load `vr.html?q=high` and `vr.html?q=low`; wait for `window.__bk.env`.
 2. Hide UI overlays. For each world (`rabbit`, `garden`, `hobbit`, `gothic`, `merlin`, `pilothouse`): `__bk.goTo(id)`,
    `__bk.fastForward(4)`, stand at `env.spawn`, take 4 screenshots at 90° yaw steps.
@@ -37,7 +41,9 @@ WebXR hand, runs it through `__bk.tracked` (the app's own tracked-hand mesh) in 
 
 Bookendless Imagineering — Development Report: what was improved · why · before/after screenshots ·
 files modified · assets and licenses · performance impact · tests completed · known limitations ·
-what Chris should inspect in his Quest · recommended next improvement · branch and commit.
+what Chris should inspect in his Quest · recommended next improvement · branch and commit ·
+last line exactly one of **"Ready to ship: reply 'merge'"** or **"Needs a headset look first"** (with the reason), or
+**"Fast-laned to main"** if it went through the fast lane (see CLAUDE.md).
 
 ## Known limitations (2026-12-21)
 

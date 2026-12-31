@@ -1,5 +1,12 @@
 # Changelog — Bookendless VR
 
+## 2026-12-30 (2) — process (Chris's go-ahead)
+
+- **Shipping:** reports now end with "Ready to ship: reply 'merge'" or "Needs a headset look first"; approvals can stack ("merge all");
+  fast lane for small fixes to bugs Chris reported (rules in `CLAUDE.md`, "Shipping to `main`").
+- **Testing:** the render check is now in the repo: `tools/render_worlds.js` and `tools/compare_renders.py` (see `VR_TESTING.md`).
+- No change to `vr.html`.
+
 ## 2026-12-30 — vr-development
 
 ### Rabbit Hole: daylight falls down the earthen shaft above the shelves (roadmap #4, step 1)

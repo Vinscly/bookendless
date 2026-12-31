@@ -9,6 +9,7 @@ Quest cost (None/Low/Med/High), Regression risk (L/M/H).
 **Recover the readable source for `vr.html`.** The repo only holds the minified bundle. Every change below is
 harder and riskier without it. If the original project (from an earlier Claude session or a computer) exists,
 commit it under `vr-src/` with its build command. Effort: Chris to locate; then 1 session to wire up.
+2026-12-30: explained to Chris (he thought everything was on GitHub).
 
 ## Top 15 visual improvements (ranked)
 
