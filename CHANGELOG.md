@@ -7,15 +7,18 @@
   toward Nemo's ship the Librarian is transported to Nemo's undersea library aboard the Nautilus!" He chose: the silhouette and a
   "coming soon" moment first, the library next; the look from Verne's own description (*Twenty Thousand Leagues Under the Seas*,
   1870, public domain), not the 1954 film's design.
-- **What's new:** about 60 m out, a little left of straight ahead, Captain Nemo's ship lies low on the swell: a long spindle-shaped
-  dark iron hull tapering to points, with the flat platform, the pilot's cage near the bow, the lantern housing aft and the ram at
-  the bow, and a pale blue-white light glowing under the water near the stern. It rolls and pitches gently with the swell and the
-  light pulses slowly. It has its own, lighter mist, so it reads as a silhouette through the sea mist.
+- **What's new:** about 54 m out, Captain Nemo's ship lies low on the swell, its bow angled toward you: a long spindle-shaped iron
+  hull tapering to points, its plates overlapping "like the scales of a large reptile" (Verne), the flat platform with two low
+  lens housings (the pilot's cage forward, the lantern aft) and an iron ram at the waterline. The electric light flares at the
+  lantern and glows cold blue in the water by the stern, pulsing slowly; surf breaks round the hull; a faint brighter patch in
+  the mist far behind sets it off. It rolls and pitches slowly and heavily. Its own, lighter mist keeps it dark against the sea mist.
+  (Same day: first a plain grey silhouette; then, with Chris, a "dramatic pass" that stays with Verne's description and avoids the
+  1954 film's design.)
 - **Coming soon:** walk to the end of the sea passage (or touch the opening) and the cave says: "Far out in the mist a long, dark
   shape lies low on the swell, too still for a whale. A pale light glows beneath the water at one end. The Nautilus. Captain Nemo's
   library is not open to visitors yet." (once per visit to the mouth). No portal yet; that comes with the library.
-- **Performance:** +2 draw calls (one merged hull mesh, unlit; one glow sprite), about 2.5k triangles (`high`) / 1.4k (`low`).
-  No lights, no textures, no shadows. `vr.html` +5 KB.
+- **Performance:** +5 draw calls (one merged hull mesh, unlit; three glow sprites; one surf ring), about 3k triangles (`high`) /
+  1.8k (`low`), one 256x128 and one 128x128 canvas texture made once. No lights, no shadows. `vr.html` +9 KB.
 - **Code:** `tools/patches/merlin_nautilus.py` (four exact, single-match replacements, readable code inside). **Assets:** none.
 - **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus five views from the cave
   and the sea passage at both qualities. No page errors (only the old 404). Every world's standard views unchanged within render
