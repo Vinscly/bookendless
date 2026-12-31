@@ -16,3 +16,8 @@
 - Optimized local WebP files. No extra third-party dependencies, no new account collection or affiliate links.
 - Hidden visual connection to VR: the Librarian's brown leather gloves now rest on the hero's reading chair, in a subtle photographic interpretation of the VR hand design. No additional controls, labels, or app changes; the previous hero asset is retained.
 - Refined the Librarian’s gloves to thin, supple cognac leather driving gloves with fine seams and a wrist snap. Hero composition and site functionality retained; no change to the VR mesh.
+
+## 2026-12-31 — Indie Author Shelf editorial intake
+- Added audience classification and content guidance to the author email-draft form; mature themes require reader guidance. Authors attest to adult authorization, display permission and content policy. No information is sent automatically.
+- Published preview acceptance guidelines and explained that reader-owned shelves remain opt-in. No new catalog entries, backend, accounts, affiliate links, or app changes.
+- Proposed the read-only public catalog integration in site/INDIE_CATALOG_PLAN.md for Claude's review before shared schema or app changes.

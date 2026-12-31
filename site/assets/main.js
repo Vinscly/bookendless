@@ -31,10 +31,19 @@ if (form) {
     e.preventDefault();
     const data = new FormData(form);
     const val = k => String(data.get(k) || '').trim();
-    const keyFields = ['title','author','genre','description','credit','buy'];
+    const keyFields = ['title','author','genre','description','credit','buy','audience'];
     if (keyFields.some(k => !val(k))) {
       $('form-status').textContent = 'Please complete all required fields with text.';
       return;
+    }
+    if (!['All ages','Young adult','Mature themes'].includes(val('audience'))) {
+      $('form-status').textContent = 'Choose an intended reading audience.'; return;
+    }
+    if (val('audience') === 'Mature themes' && !val('contentNotes')) {
+      $('form-status').textContent = 'Please add content guidance for mature themes.'; return;
+    }
+    if (!['adult','permission','contentPolicy'].every(k => data.has(k))) {
+      $('form-status').textContent = 'Please confirm the required submission statements.'; return;
     }
     for (const key of ['buy','website']) {
       if (!val(key)) continue;
@@ -48,13 +57,16 @@ if (form) {
       'Title: ' + val('title'),
       'Author: ' + val('author'),
       'Genre: ' + val('genre'),
+      'Intended audience: ' + val('audience'),
+      'Content guidance: ' + (val('contentNotes') || 'No additional guidance supplied'),
       'ISBN / ASIN: ' + (val('identifier') || 'Not provided'),
       'Purchase / publisher page: ' + val('buy'),
       'Author website: ' + (val('website') || 'Not provided'), '',
       'Description:', val('description'), '',
       'Cover credit: ' + val('credit'), '',
       'I confirm that I am at least 18 and authorized to submit this work.',
-      'I have the rights or permission needed to let Bookendless display my supplied cover and description for book discovery.',
+      'I have the rights or permission needed to let Bookendless display my supplied cover and description for book discovery on its website, library and VR experiences.',
+      'I have accurately described the book’s audience and relevant content, and understand that sexually explicit material is not accepted for the public catalog.',
       data.has('sample') ? 'I also authorize display of the optional sample I supply, if accepted.' : 'No sample permission provided.',
       '', 'I will attach my cover artwork and any optional sample before sending.'
     ].join('\n');
