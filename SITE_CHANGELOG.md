@@ -1,0 +1,8 @@
+# Bookendless public website changelog
+## 2026-12-31 — Foundation preview
+- Five static, responsive pages in site/: home, discovery, Indie Author Alley, author submissions and journal.
+- No fake indie listings; manual email draft flow via approved project mailbox. No submission backend, tracking or tagged affiliate links.
+- Discover: six classic selections, text search, genre filter and copy-to-add fallback. Direct fragment handoff is gated on Claude's receiver and tests.
+- Artwork: original generated library concept image, compressed to WebP; CSS book-title graphics are decorative placeholders, not historical covers or app screenshots.
+- Preview uses live root library URL pending approved application migration; switch all site library destinations to /library.html before production. VR links use live /vr.html.
+- No changes to root index.html, VR, PWA manifest, existing storage, README, or repository settings. Keep preview noindex. Before publishing: coordinate README privacy update, actual library migration, handoff contract verification, affiliate compliance, and Chris's approval. 
