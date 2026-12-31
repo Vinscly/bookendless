@@ -1,5 +1,26 @@
 # Changelog — Bookendless VR
 
+## 2026-12-31 — vr-development
+
+### Rabbit Hole: the earth between the bookcases reads as earth at eye level (roadmap #4, step 2)
+- **Problem:** the bookcases stand a hand's width apart, and the wide gap by the tiny door is about 0.7 m. Through them you should
+  see the burrow's earth wall and the roots hanging in it, but the lanterns don't reach in there, so each gap was a near-black,
+  red-brown strip next to the dark wooden case sides. From eye level the room still read as one wooden cylinder of shelves.
+- **Fix:** the earth shader added on 12-30 gets a second term below the top of the shelves: a soft warm fill, as if lantern light
+  bounced off the books into the gaps. It is a little greyer and less saturated than the firelit wood, so the soil, its pebbles and
+  the hanging roots now show as earth. It fades out from ~10.6 m to the shelf top, where the 12-30 daylight takes over.
+  The tiny door's gap is now a lit earth wall too, so the door is a little easier to spot.
+- **Not changed:** books, shelves, lanterns, the lamp, the floor, the tiny door and its portal, every other world.
+- **Performance:** no new lights, textures, geometry or draw calls; a few more shader instructions in the existing earth program
+  (same on `low` and `high`). `vr.html` +0.2 KB.
+- **Code:** `tools/patches/rabbit_earth_gaps.py` (one exact, single-match replacement plus the shader cache key; readable GLSL
+  inside). **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each), eight gap close-ups and three
+  upward Rabbit Hole views, before vs after. No page errors (only the old 404). Rabbit Hole views brighter only in the gaps (mean
+  +1 to +2.4/255). Other worlds within render noise (≤1.1/255; Garden ≤5.4, and two "before" renders of Garden differ by up to 9.4
+  from moving grass). Gothic candle-lit views not re-shot (Gothic code untouched).
+  Image: `vr-reports/2026-12-31/rabbit_earth_gaps_before_after.png`. **Not tested in a headset.**
+
 ## 2026-12-30 (2) — process (Chris's go-ahead)
 
 - **Shipping:** reports now end with "Ready to ship: reply 'merge'" or "Needs a headset look first"; approvals can stack ("merge all");
