@@ -4662,7 +4662,8 @@ function bkGarden(){/* The Garden: grass rustling in a gentle breeze, plus quiet
         wTh = th => 1 - smst(.17, .32, dTh(th)),
         wY = y => 1 - smst(2.6, 3.4, y),
         inMouth = (x, z) => dTh(Math.atan2(x, z)) < .38;
-    let seaUpd = () => {};
+    let seaUpd = () => {},
+        nemoSaid = !1;
 
     /* ---- textures: rough cave rock (tileable) ---- */
     const TS = low ? 256 : 512,
@@ -5249,8 +5250,92 @@ function bkGarden(){/* The Garden: grass rustling in a gentle breeze, plus quiet
                 lp = W(0, -1.4, 1.7);
             ml.position.set(lp[0], lp[1], lp[2]), root.add(ml)
         }
+
+        /* the Nautilus, far out on the swell (Verne's description: spindle hull, platform, pilot's cage, lantern, spur) */
+        const naut = new Ye;
+        {
+            const L2 = 35,
+                RH = 4,
+                parts = [],
+                col = (g, top, bot) => {
+                    let p = g.attributes.position,
+                        c = [];
+                    for (let k = 0; k < p.count; k++) {
+                        let t = smst(-1, 2, p.getY(k));
+                        c.push(bot * (1 - t) + top * t, (bot * (1 - t) + top * t) * 1.06, (bot * (1 - t) + top * t) * 1.12)
+                    }
+                    return g.setAttribute("color", new Ue(c, 3)), g
+                };
+            {
+                let NX = low ? 40 : 64,
+                    NR = low ? 14 : 20,
+                    pos = [],
+                    uvA = [],
+                    cl = [];
+                for (let k = 0; k <= NX; k++) {
+                    let x = -1 + 2 * k / NX,
+                        e = Math.min(1, (1 - Math.abs(x)) / .42),
+                        r = RH * Math.pow(Math.max(e, 0), .62) * (x > 0 ? 1 : .96);
+                    for (let j = 0; j <= NR; j++) {
+                        let a = Math.PI * (.08 + .84 * j / NR);
+                        pos.push(x * L2, Math.sin(a) * r - 2.45, Math.cos(a) * r), uvA.push(k / NX, j / NR), cl.push(0, 0, 0)
+                    }
+                }
+                parts.push(col(mkGeo(pos, uvA, cl, grid(NX, NR)), .085, .03))
+            }
+            let bx = (w, h, d, x, y, z, top, bot) => {
+                let g = new Qe(w, h, d).toNonIndexed();
+                return g.translate(x, y, z), parts.push(col(g, top, bot)), g
+            };
+            bx(24, .3, 2.2, -1, 1.62, 0, .1, .045);
+            {
+                let g = new Pt(1, low ? 10 : 14, low ? 6 : 8).toNonIndexed();
+                g.scale(1.5, 1.05, 1.1), g.translate(13, 1.75, 0), parts.push(col(g, .12, .05));
+                let h = new Pt(1, low ? 10 : 14, low ? 6 : 8).toNonIndexed();
+                h.scale(1.3, .85, 1.1), h.translate(-11, 1.75, 0), parts.push(col(h, .11, .05))
+            }
+            {
+                let g = new $e(.02, .45, 4, 8).toNonIndexed();
+                g.rotateZ(-Math.PI / 2), g.translate(L2 + .9, .1, 0), parts.push(col(g, .07, .035))
+            }
+            const nM = new pt({
+                vertexColors: !0,
+                side: Mt
+            });
+            nM.onBeforeCompile = ch => {
+                ch.uniforms.bkMist = {
+                    value: MIST
+                }, ch.fragmentShader = ch.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 bkMist;").replace("#include <fog_fragment>", "#ifdef USE_FOG\ngl_FragColor.rgb=mix(gl_FragColor.rgb,bkMist,.97*(1.-exp(-.000052*vFogDepth*vFogDepth)));\n#endif")
+            }, nM.customProgramCacheKey = () => "bkNautMist";
+            const hull = new B(Xi(parts.map(g => {
+                g.index && (g = g.toNonIndexed());
+                for (let a of Object.keys(g.attributes)) a !== "position" && a !== "normal" && a !== "color" && g.deleteAttribute(a);
+                return g.attributes.normal || g.computeVertexNormals(), g
+            }), !1), nM);
+            hull.renderOrder = 8, naut.add(hull);
+            const glow = new Bn(new Hn({
+                map: Kn("rgba(200,236,255,.95)", "rgba(120,190,230,0)"),
+                blending: en,
+                depthWrite: !1,
+                transparent: !0,
+                opacity: .7,
+                fog: !1
+            }));
+            glow.scale.set(20, 5, 1), naut.userData.glow = glow
+        }
+        {
+            const P = W(-4, 64, SEA);
+            naut.position.set(P[0], P[1], P[2]), naut.rotation.y = Math.atan2(-rz, rx) - .42, root.add(naut), naut.updateMatrixWorld(!0);
+            const gp = naut.localToWorld(new b(-20, 0, 0)),
+                M0 = W(0, 0, SEA),
+                tw = new b(M0[0] - gp.x, 0, M0[2] - gp.z).normalize();
+            naut.userData.glow.position.set(gp.x + tw.x * 6, SEA + .35, gp.z + tw.z * 6), root.add(naut.userData.glow)
+        }
+        let NY0 = naut.rotation.y;
         seaUpd = tm => {
-            seaU.uT.value = tm, foamTx.offset.x = tm * .012, foamM.opacity = .55 + .22 * Math.sin(tm * .55)
+            seaU.uT.value = tm, foamTx.offset.x = tm * .012, foamM.opacity = .55 + .22 * Math.sin(tm * .55);
+            naut.position.y = SEA + .25 * Math.sin(tm * .37), naut.rotation.z = .012 * Math.sin(tm * .29 + 1), naut.rotation.x = .02 * Math.sin(tm * .41), naut.rotation.y = NY0;
+            naut.userData.glow.material.opacity = .75 + .2 * Math.sin(tm * .6) + .06 * Math.sin(tm * 1.7)
         }
     }
 
@@ -5603,7 +5688,7 @@ function bkGarden(){/* The Garden: grass rustling in a gentle breeze, plus quiet
             mesh: pk(new Qe(2.4, 1.6, .3).rotateY(TH0), Math.sin(TH0) * (Rf(TH0) + DEP - .1), 1.5, Math.cos(TH0) * (Rf(TH0) + DEP - .1)),
             type: "use",
             use(V) {
-                V.say("Cold salt wind on your face. Grey sea and drifting mist, as far as you can see. The waves have been wearing at this rock for longer than anyone has told stories.", 8)
+                V.say("Cold salt wind on your face. Grey sea and drifting mist. Far out, a long, dark shape lies low on the swell, too still for a whale. A pale light glows beneath the water at one end. The Nautilus. Captain Nemo's library is not open to visitors yet.", 9)
             }
         }, {
             mesh: pk(new Qe(1.9, 1.1, 1.1).rotateY(.5), TPX, .55, TPZ),
@@ -5682,6 +5767,14 @@ function bkGarden(){/* The Garden: grass rustling in a gentle breeze, plus quiet
         spawn,
         apply() {
             e.background = new De(197640), e.fog = new rs(461072, .03), e.environment = env, i.toneMappingExposure = 1.2, i.shadowMap.enabled = !1, hi.setScene("merlin")
+        },
+        checkExit(P, V) {
+            let ux = Math.sin(TH0),
+                uz = Math.cos(TH0),
+                ax = P.x * ux + P.z * uz,
+                la = P.z * ux - P.x * uz,
+                am = Rf(TH0) + DEP - 1.1;
+            ax > am - .35 && Math.abs(la) < 1 ? nemoSaid || (nemoSaid = !0, V.say("Far out in the mist a long, dark shape lies low on the swell, too still for a whale. A pale light glows beneath the water at one end. The Nautilus. Captain Nemo's library is not open to visitors yet.", 9)) : ax < am - 2.5 && (nemoSaid = !1)
         },
         leave() {
             hi.setScene(""), i.toneMappingExposure = .95

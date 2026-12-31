@@ -50,6 +50,7 @@ commit it under `vr-src/` with its build command. Effort: Chris to locate; then 
 | Rabbit Hole table lamp shade upside down (Chris's wife, 2026-12-29) | **Done** 2026-12-29 — recheck in headset |
 | Rabbit Hole skylight down the earthen shaft (2026-12-30): "looked great"; merged to `main` with Chris's approval (commit bc9d1e6) | Noted 2026-12-30 |
 | Rabbit Hole earth between the bookcases (2026-12-31): merged to `main` with Chris's approval ("Merge!"), commit 4d9bb9e (also carried the docs-only commits c140a64, 5130ea4) | Noted 2026-12-31 |
+| Nautilus out at sea from Merlin's Cave; stepping toward it takes you to Nemo's undersea library (Chris's idea, 2026-12-31). Look from Verne's own description, not the 1954 film | Step 1 done 2026-12-31: silhouette + "coming soon" message at the end of the sea passage — check in headset (visible enough? too modern-looking?). Step 2: Nemo's library world (ebony and brass cases, leather divans, the great salon window onto the sea) + portal from the passage |
 | Cobwebs stand out (bright) | **Closed** 2026-12-23 — Chris confirmed these were the rat whiskers (removed 2026-12-22); nothing else to do |
 | Monkey's Paw passage in left-alcove open book | **Done** 2026-12-22 (text only) |
 | Hidden object linked to the Monkey's Paw passage | Later — Chris to specify; do not build yet |
@@ -74,6 +75,8 @@ wall, a hint of lights moving on the water.
 - Rock walls: still read a little soft/cloudy; a CC0 rock normal map (ambientCG, ≤1K) would add real relief.
 - **Sea entrance: first version done 2026-12-26** (Chris's idea). Next: walk out onto the shore; rougher, greyer shore rock; seabirds;
   a castle ruin on the cliff top (Tintagel) if Chris wants it. Check in headset: is the passage easy to find, comfortable to stand in?
+- **Nautilus: silhouette done 2026-12-31** (Chris's idea). Next: Captain Nemo's library aboard the Nautilus as a new world, reached
+  from the end of the sea passage. Verne's text (1870) is public domain: atmosphere and short quotations are fine.
 - Pool: hand-touch ripples (like the Gothic basin). (The pool is now the portal to the Pilothouse.)
 - Open book on Merlin's table: real pages (public-domain Malory or Geoffrey of Monmouth passage, Chris to choose).
 - Discoverability: nothing yet tells players the Gothic cloak can be touched (the shimmer when near is the only hint).

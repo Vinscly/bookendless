@@ -1,5 +1,27 @@
 # Changelog — Bookendless VR
 
+## 2026-12-31 (2) — vr-development (Chris's idea)
+
+### Merlin's Cave: the Nautilus lies out at sea, seen from the sea entrance (step 1 of 2)
+- **Chris:** "What if, out in the sea, visible from Merlin's cave, is a silhouette of the Nautilus. When you step out of the cave
+  toward Nemo's ship the Librarian is transported to Nemo's undersea library aboard the Nautilus!" He chose: the silhouette and a
+  "coming soon" moment first, the library next; the look from Verne's own description (*Twenty Thousand Leagues Under the Seas*,
+  1870, public domain), not the 1954 film's design.
+- **What's new:** about 60 m out, a little left of straight ahead, Captain Nemo's ship lies low on the swell: a long spindle-shaped
+  dark iron hull tapering to points, with the flat platform, the pilot's cage near the bow, the lantern housing aft and the ram at
+  the bow, and a pale blue-white light glowing under the water near the stern. It rolls and pitches gently with the swell and the
+  light pulses slowly. It has its own, lighter mist, so it reads as a silhouette through the sea mist.
+- **Coming soon:** walk to the end of the sea passage (or touch the opening) and the cave says: "Far out in the mist a long, dark
+  shape lies low on the swell, too still for a whale. A pale light glows beneath the water at one end. The Nautilus. Captain Nemo's
+  library is not open to visitors yet." (once per visit to the mouth). No portal yet; that comes with the library.
+- **Performance:** +2 draw calls (one merged hull mesh, unlit; one glow sprite), about 2.5k triangles (`high`) / 1.4k (`low`).
+  No lights, no textures, no shadows. `vr.html` +5 KB.
+- **Code:** `tools/patches/merlin_nautilus.py` (four exact, single-match replacements, readable code inside). **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus five views from the cave
+  and the sea passage at both qualities. No page errors (only the old 404). Every world's standard views unchanged within render
+  noise (≤0.8/255; Garden from moving grass). The message appears at the end of the passage. Image:
+  `vr-reports/2026-12-31/merlin_nautilus_before_after.png`. **Not tested in a headset.**
+
 ## 2026-12-31 — vr-development
 
 ### Rabbit Hole: the earth between the bookcases reads as earth at eye level (roadmap #4, step 2)
