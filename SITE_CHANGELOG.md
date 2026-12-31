@@ -8,3 +8,9 @@
 - No changes to root index.html, VR, PWA manifest, existing storage, README, or repository settings. Keep preview noindex. Before publishing: coordinate README privacy update, actual library migration, handoff contract verification, affiliate compliance, and Chris's approval. 
 - Desktop preview verified in browser: all five pages, hero image, search and genre filter, book clipboard, author email draft preparation and copy, reset (no email sent). Static HTML links and JavaScript syntax passed. Mobile real-device and library integration tests remain pending.
 - Submission form stays hidden if scripts cannot initialize; copy-to-add wording explicitly directs readers to Add to my books, not Replace all my books.
+
+## 2026-12-31 — Cinematic “build the magic” preview
+- Separate site-magic branch based on site-foundation; homepage keeps the same navigational structure, readable type, trust statements and clear library/VR calls to action.
+- Full-bleed cinematic hero with a strong contrast layer, restrained one-time ambient motion (disabled for reduced-motion), and an anchor to the reader options.
+- Two real VR development captures in a gallery; original illustrated alley and paperback artwork enrich the homepage, indie entrance and journal. Generated images clearly identified as illustrative. No invented indie listings, no changes to author form, discovery mechanics, app, manifest or production.
+- Optimized local WebP files. No extra third-party dependencies, no new account collection or affiliate links.

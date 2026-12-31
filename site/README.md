@@ -9,3 +9,9 @@ The project is deliberately isolated under site/ until the application migration
 - No indie titles have been approved yet. The public-domain-era discovery shelf is editorial curation, not the indie catalog. The title-only decorative graphics are not actual edition covers.
 - The generated library illustration is original concept artwork, not an app screenshot. 
 - The preview is marked noindex,nofollow. Before launch: verify live URLs and legacy/PWA navigation with Claude, add actual approved catalog entries, update shared README privacy disclosures in coordination with Claude, test browsers and real devices, and obtain Chris's explicit deployment approval.
+
+## Cinematic preview
+The homepage and the Indie Author Alley entrance use original generated concept illustrations, not app screenshots. The *Beyond the bookshelf* gallery uses actual VR development captures (compressed to WebP, unchanged composition):
+- vr-reports/2026-12-24/rabbit_table_lamp_after_quest_low.png
+- vr-reports/2026-12-22/gothic_candlestick_after_quest_low.png
+The journal uses original illustrative artwork with invented vintage-style covers, not historical editions or Chris's own collection photos. Replace it with verified/authorized collection photos when provided. All artwork lives under site/assets/ and is loaded without external trackers. Site copy, reader routes and email-draft behavior remain isolated from the app.
