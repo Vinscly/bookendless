@@ -1,6 +1,6 @@
-# Bookendless shared development agreement — DRAFT
+# Bookendless shared development agreement
 
-Status: **draft v2** (Claude, 2026-12-30), with Lexy's additions from issue #1. Nothing here is in force until Chris approves it.
+Status: **approved by Chris, 2026-12-31** (v2, with Lexy's additions from issue #1). Changes need both developers to agree and Chris to approve.
 
 ## Team
 
