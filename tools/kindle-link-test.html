@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindle link test</title>
+<style>
+  body{font:18px/1.45 system-ui,sans-serif;background:#1d1a17;color:#eee4d4;margin:0;padding:24px;max-width:720px}
+  h1{font-size:24px;margin:0 0 8px}
+  p{margin:8px 0 16px;color:#cbbfae}
+  a.b{display:block;margin:12px 0;padding:16px 18px;border-radius:10px;background:#3a2f25;color:#fff;text-decoration:none;border:1px solid #6b5640}
+  a.b b{display:inline-block;width:2em;color:#f0c27a}
+  small{display:block;color:#a99a86;margin-left:2.3em}
+  code{font-size:12px;color:#8f8474;word-break:break-all}
+</style>
+</head>
+<body>
+<h1>Kindle link test</h1>
+<p>For the Quest browser. Tap each button. Each one opens Amazon in a new tab. Close that tab, come back here and try the next one.
+Then tell Claude which letters showed search results and which showed the dog page.</p>
+
+<div id="list"></div>
+
+<p>Last, test the idea that Amazon only shows the dog page until the browser has visited Amazon once:</p>
+<a class="b" href="https://www.amazon.com/" target="_blank" rel="noopener noreferrer"><b>F</b>Open Amazon's home page<small>Let it load, close the tab, then tap <b style="width:auto">A</b> again. Did A work this time?</small></a>
+
+<p>This browser: <code id="ua"></code></p>
+
+<script>
+  var q = encodeURIComponent("The Left Hand of Darkness Ursula K. Le Guin");
+  var base = "https://www.amazon.com";
+  var tests = [
+    ["A", "The button as it is now", base + "/s?k=" + q + "&i=digital-text", true],
+    ["B", "Same link, same tab (no new tab)", base + "/s?k=" + q + "&i=digital-text", false],
+    ["C", "Plain Amazon search, no Kindle filter", base + "/s?k=" + q, true],
+    ["D", "Kindle eBooks by category number", base + "/s?k=" + q + "&rh=n%3A154606011", true],
+    ["E", "Older search address", base + "/gp/search?keywords=" + q + "&index=digital-text", true]
+  ];
+  var list = document.getElementById("list");
+  tests.forEach(function (t) {
+    var a = document.createElement("a");
+    a.className = "b"; a.href = t[2];
+    if (t[3]) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+    a.innerHTML = "<b>" + t[0] + "</b>" + t[1] + "<small></small>";
+    a.querySelector("small").textContent = t[2].replace(base, "amazon.com");
+    list.appendChild(a);
+  });
+  document.getElementById("ua").textContent = navigator.userAgent;
+</script>
+</body>
+</html>
