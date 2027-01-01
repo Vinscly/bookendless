@@ -12,7 +12,7 @@ The project is deliberately isolated under site/ until the application migration
 
 ## Cinematic preview
 The homepage and the Indie Author Alley entrance use original generated concept illustrations, not app screenshots. The *Beyond the bookshelf* gallery uses actual VR development captures (compressed to WebP, unchanged composition):
-- vr-reports/2026-12-24/rabbit_table_lamp_after_quest_low.png
+- vr-reports/2027-01-01/vr-rabbit.webp (Claude’s corrected capture, from vr-development; replaces the December 24 capture)
 - vr-reports/2026-12-22/gothic_candlestick_after_quest_low.png
 The journal uses original illustrative artwork with invented vintage-style covers, not historical editions or Chris's own collection photos. Replace it with verified/authorized collection photos when provided. All artwork lives under site/assets/ and is loaded without external trackers. Site copy, reader routes and email-draft behavior remain isolated from the app.
 The hero's subtle glove detail is based on the after-design in the project's own vr-reports/2026-12-25/glove_leather_before_after.png; it is a generated photoreal interpretation, not the VR mesh. The prior hero artwork is retained in site/assets/library-hero.webp.

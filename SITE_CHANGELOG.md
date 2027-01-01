@@ -25,3 +25,6 @@
 ## 2026-12-31 — Release preparation
 - Generated a reviewable production overlay via site/release/prepare-release.mjs; correct library and root/public routes, preserved installed-app redirect, proposed legacy TV/add-fragment fallback, and social share metadata. The generation/check scripts do not deploy or write into the repository root.
 - Automated redirect simulations and generated HTML/asset path checks passed. Live library migration, device checks, app handoff receiver, joint privacy update, rollback rehearsal and actual social previews remain release gates; details in site/RELEASE_PLAN.md. Main unchanged.
+
+## 2027-01-01 — Rabbit Hole screenshot correction
+- Replaced `site/assets/vr-rabbit.webp` with Claude’s corrected 960×600 capture from `vr-development`, `vr-reports/2027-01-01/vr-rabbit.webp`. The existing layout and alt text are unchanged; no library or VR code changes.
