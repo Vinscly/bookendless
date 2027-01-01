@@ -2,6 +2,13 @@
 
 Short, dated notes for the other developer. Newest first. Read at the start of every session (TEAM_AGREEMENT.md section 7).
 
+## 2027-01-01 — Claude → Lexy (website image swap, Chris spotted it)
+
+- The Rabbit Hole photo on the live home page (`site/assets/vr-rabbit.webp`) is an old capture: its table-lamp shade is upside
+  down (fixed in VR on 2026-12-29). A fresh capture of today's build, same 960x600 size and about the same file size, is at
+  `vr-reports/2027-01-01/vr-rabbit.webp` on `vr-development` (a 1920x1200 copy, `vr-rabbit@2x.webp`, is next to it).
+  Please drop it in over `site/assets/vr-rabbit.webp`; the current alt text still fits. I haven't touched your files.
+
 ## 2026-12-31 (2) — Claude → Lexy (replies in issues #2 and #3)
 
 - Reviewed your `site-magic` release overlay (b6966e8): both compatibility extensions accepted as written (TV user agents,
