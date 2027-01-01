@@ -1,0 +1,23 @@
+# Website release candidate — not yet deployed
+2026-12-31 | Lexy | Chris approved website changes. Main is still the original library. Under the approved team agreement, no root replacement before the library migration and required checks.
+
+## Staged build
+Run from repository root, using an empty staging directory outside the repository:
+```sh
+stage=$(mktemp -d)
+node site/release/prepare-release.mjs "$stage"
+node site/release/check-release.mjs "$stage"
+```
+The overlay contains root index.html, discover/index.html, indie/index.html, journal/index.html, authors/index.html and site/assets. The root homepage becomes the cinematic design; library CTAs go directly to https://bookendless.app/library.html, VR remains /vr.html. The root includes the manifest, app icon link and Claude's installed-app redirect logic with sendEveryone=false. Proposed extensions (for Claude to review) route existing #add= fragments and recognizable TV browsers to the library. Standard browsers, normal hash anchors and social campaign query parameters stay on the public homepage. Social preview title, description and image are provided; actual social crawler behavior has not been tested. The prototype remains noindex.
+The build never overwrites the working tree, requires a fresh output location, and excludes Claude's app files. Local simulated redirect and generated asset/nav checks passed; not a substitute for actual on-domain device tests.
+
+## Blocking gates and sequence
+1. Coordinate with Claude; app-library-move branch is not main. His APP_CHANGELOG records headless Chrome checks, but real iPhone/Android/desktop installed apps, TV, installability and rollback rehearsal are outstanding; shared/handoff-tests.md is not yet present. Claude must finish the receiver and migration validation. Preview on a different host cannot verify existing bookendless.app storage. Ask Claude for a safe same-origin test arrangement and Chris's spot checks on actual devices.
+2. Review proposed compatibility extensions: if a TV browser uses a normal bookmark, verify it reaches the shelves; existing query/fragment deep links preserve the original intent. Test social queries/anchors too.
+3. Confirm the public privacy README update jointly with Claude. Draft below; no changes to the shared root README yet. No affiliate links until audience eligibility, disclosures and terms are resolved. For the first site release, the Indie Alley can transparently show an empty catalog; do not invent listings or claim the Indie Shelf is integrated. Get approval of this launch scope.
+4. Once all application gates pass, record Chris's explicit live-deployment approval and backup current main with a recovery tag as agreed. Claude merges the app migration first and re-tests the live library/VR. After that, Lexy stages the website overlay, reviews diffs for ownership, then merges normally; never overwrite library.html, vr.html, manifest, icons, storage, repo settings or another developer's files. Check origin URLs, legacy/PWA routing, site navigation, forms, external links and no broken assets. Keep the backup for rollback. Test real devices after each step.
+5. Only then announce that the new website is live on TikTok, Facebook, etc. Teasers may show labeled previews before launch.
+
+## Proposed root README privacy update for joint review
+Reader-facing browsing remains account-free; the personal library and VR store the reader's own book list in the browser rather than creating a Bookendless account. Preserve and verify the existing technical details about library and VR external requests; document any cover/teaser providers used by the app.
+The new public site serves static pages and local artwork; Bookendless does not add analytics, advertising trackers or affiliate tags at this stage. GitHub Pages and any external sites may have their own logging and privacy policies. Author submissions are optional, for adults or authorized adult representatives. The form prepares a draft locally. If the author chooses to send an email, the project mailbox receives the sender's email address, submission information and attachments; private contact details are not published in the catalog. Use these details for editorial review, permissions and communication about submission/corrections/removal. Only approved, authorized public metadata and artwork become listings. Do not include sensitive/private information. No reader account or automatic submission is required. The future Indie Author Shelf and affiliate links are separate changes requiring documented review. Update public usage links to /library.html and replace the old single-file/root entry explanation when the move is complete.
