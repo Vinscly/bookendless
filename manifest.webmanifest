@@ -1,8 +1,9 @@
 {
+ "id": "/",
  "name": "Bookendless",
  "short_name": "Bookendless",
  "description": "Your books on endlessly scrolling bookshelves.",
- "start_url": "./",
+ "start_url": "./library.html",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",

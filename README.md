@@ -35,7 +35,7 @@ The site is hosted on **GitHub Pages**. Like any website host, GitHub may keep o
 
 ## Don't just take my word for it
 
-Bookendless is **open source**. The entire app is a single file, [`index.html`](index.html), right here in this repository. Anyone can read every line of it.
+Bookendless is **open source**. The entire app is a single file, [`library.html`](library.html), right here in this repository (the address bookendless.app opens it). Anyone can read every line of it.
 
 If you're comfortable with a computer's developer tools, you can also open the **Network** tab while using the site and watch for yourself. You'll see only the font, teaser and Kindle requests described above.
 

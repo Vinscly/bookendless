@@ -1,5 +1,46 @@
 # Changelog — Bookendless app (index.html)
 
+## 2026-12-31 (2) — branch `app-library-move` (not on main)
+
+### Ready for the website: rehearsal, a device check line, review of Lexy's root page
+- **Merged main** into this branch (VR work only) so `main` can fast-forward to it.
+- **"This screen" line** in Settings → About: says whether this screen is an installed app, a web browser or a TV, and where the
+  website's new front page will send it. It uses the same test as the front page, so Chris can check every real device
+  *before* the website takes over the main address. Nothing else in the library changed.
+- **Rehearsal** (`tools/migration_rehearsal.js`, headless Chrome, one origin, a returning reader's storage carried through):
+  today's site → step 1 (this branch) → step 2 (Lexy's release overlay from `site-magic` b6966e8, built with her script,
+  plus this branch's library, VR, manifest, icons) → rollback to step 1. **35 of 35 checks pass, no page errors:**
+  step 1: `/`, `/index.html`, `/?tv`, `/#add=…`, `/?utm_source=…` all reach `/library.html` keeping query/fragment; stored
+  library (books, style, labels, settings) and teaser cache unchanged byte for byte; manifest `id` `/`, start `./library.html`;
+  VR loads and leaves storage unchanged. Step 2: plain `/`, campaign links (`utm_…`, `fbclid`) and `#experiences` stay on the
+  website; installed app (simulated), TV user agent, `?tv` and `#add=` go to the shelves with the books; all four homepage
+  library links point at `https://bookendless.app/library.html`; the homepage has the manifest link and never touches the
+  library's storage; the four section pages load. Rollback: restoring the step-1 root sends everyone back to the shelves.
+- **Rollback rehearsed in git** (scratch clone): tag main, fast-forward to this branch, restore `index.html`,
+  `manifest.webmanifest`, `README.md` from the tag in one normal commit → files identical to before. No force-push needed.
+- **Found:** browsers may keep showing the previous root page for a few minutes after a change (GitHub Pages lets them cache
+  pages ~10 minutes). Device checks after each step should wait 10 minutes or reload.
+- **Not tested** (needs Chris's devices): real iPhone/Android/desktop installed apps, a real TV, Quest browser, iOS home-screen
+  storage, installability, the live GitHub Pages caching.
+
+
+## 2026-12-31 — branch `app-library-move` (not on main)
+
+### The library moves to /library.html (TEAM_AGREEMENT.md section 4, step 1)
+- **Why:** so Lexy's public website can later take the main address without anyone losing their shelves.
+- **What changed:** the library file is now `library.html` (contents unchanged; moved with history). `index.html` is a tiny
+  page that sends everyone to `library.html`, keeping `?tv` and `#…` on the address. The app manifest now starts at
+  `library.html` and pins its identity (`"id": "/"`, the same identity installed apps already have), so home-screen and
+  desktop apps stay the same app. When Lexy's site replaces the root page, installed apps will still be sent to the library
+  (the snippet and instructions are in `index.html` and `HANDOFF.md`).
+- **Not changed:** books, labels, My order, styles, settings, teasers (same browser storage), `vr.html`.
+- **Tested (headless Chrome, desktop):** library filled on the old live version, then opened with this branch on the same
+  address: `/`, `/index.html`, `/?tv`, `/#add=…` all land on `library.html` with query/fragment kept; the saved library and
+  every stored key are unchanged and the books show; `vr.html` still sees the same books; manifest serves the new start page and
+  id. No page errors.
+- **Not tested yet (acceptance tests 2–5, 9, 10):** real iPhone home-screen app, Android and desktop installed apps, a TV
+  browser, installability check, rollback rehearsal. Needs Chris's devices before going live.
+
 ## 2026-12-23 — branch `app-reorder` (not on main)
 
 ### Used Bookstore: softer spine creases
