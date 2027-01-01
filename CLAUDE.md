@@ -70,6 +70,13 @@ Minified names change whenever the bundle is rebuilt. Find code by searching for
 - Record every merge in VR_ROADMAP's feedback table (date, commit, approved by Chris / fast lane).
 - Never claim headset testing that didn't happen.
 
+## Working style (Chris, 2027-01-01)
+
+- "Work in the most efficient way possible." Decide process and housekeeping yourself (recording merges, doc-only
+  commits, which roadmap item is next, test coverage); don't ask Chris about them. Ask him only for what is his:
+  creative direction, "merge" approvals, headset checks and anything the rules above reserve for him.
+- Keep reports short; lead with what he should look at in the headset.
+
 ## Branches and preview
 
 - `main` — production (GitHub Pages).
