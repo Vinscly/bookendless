@@ -1,5 +1,28 @@
 # Changelog — Bookendless VR
 
+## 2027-01-01 — vr-development
+
+### Gothic Library: hand-dressed stone instead of cartoon-crisp blocks (roadmap #9)
+- **Problem:** every stone surface in the Gothic Library (walls, pillars, arches, ribs, floor flags) came from one texture with
+  identical course heights, a hard near-black line round every block and flat faces, so the room read like a cartoon grid.
+  The texture also had a seam at its left/right edge.
+- **Fix:** a new generator (still made in code, same 512x512 size, same materials): course heights vary, block widths vary
+  more and wrap seamlessly; joints are narrower or wider per block with worn, slightly wandering edges; the mortar is a dirty
+  lime grey instead of black; each block's edge is rounded (darkens gradually, and the bump map slopes into the joint instead
+  of stepping); each block has its own tone, tint, a gentle gradient and fine pitting. Cracks and green damp streaks kept.
+  Average brightness of the stone kept close to before so the moonlight/candle balance Chris approved doesn't shift.
+- **Not changed:** lighting, geometry, books, candle, rats, bats, glass, basin, cloak portal, every other world.
+- **Performance:** no new lights, textures, materials, geometry or draw calls. The texture is still built once at load (a
+  little more work per pixel; not measured on Quest). `vr.html` +1 KB.
+- **Code:** `tools/patches/gothic_stone.py` (one exact, single-match replacement of the stone generator; readable inside).
+  **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each) plus 7 Gothic close-ups and
+  4 candle-lit views at each quality. No page errors (only the old 404). Gothic views change only in the stone (mean
+  brightness within ±2/255 moonlit, ±2 candle-lit). Other worlds within render noise (≤1.3/255; Garden `low` ≤6.6 from moving
+  grass). Image: `vr-reports/2027-01-01/gothic_stone_before_after.png`. **Not tested in a headset.**
+- **Known limitation:** held right up against a pillar with the candle, the stone texture is magnified and the soft joints
+  look blurry (the old ones looked like pen lines); a real CC0 stone normal map would fix that and is the next step if wanted.
+
 ## 2026-12-31 (2) — vr-development (Chris's idea)
 
 ### Merlin's Cave: the Nautilus lies out at sea, seen from the sea entrance (step 1 of 2)
