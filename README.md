@@ -4,7 +4,7 @@
 
 👉 **Try it at [bookendless.app](https://bookendless.app)**
 
-It's free. There are no ads, no accounts, no sign-up and no email to hand over. Open the page and it works.
+It's free to browse and use the library. There are no ads, reader accounts or mandatory sign-ups. Author submissions are optional and separate from the library.
 
 ---
 
@@ -12,8 +12,8 @@ It's free. There are no ads, no accounts, no sign-up and no email to hand over. 
 
 Lots of people wonder whether a free site like this is a trick to collect their information. It's a fair question, so here's exactly how Bookendless works.
 
-- **No account, no login, no password.** Bookendless never asks who you are. It has nowhere to store that information even if you wanted to give it.
-- **No database.** There's no server holding user data. The whole app is one web page that runs inside your own browser.
+- **No account, no login, no password.** Readers do not need an account or have to identify themselves. Authors may choose to email a submission.
+- **No database.** There's no server holding user data. The personal library runs inside your own browser.
 - **Your book list stays on your device.** When you paste or upload your books, they're saved only in your browser on that device, using the browser's built-in local storage. Nobody else, including the person who made Bookendless, can see your list.
 - **No cookies, no analytics, no ad trackers.** Bookendless doesn't count your visits, follow you around the web or sell anything about you.
 - **No access to your other accounts.** Bookendless never connects to Amazon, Goodreads, StoryGraph, Google or anything else you're signed into, and it can't read anything from them.
@@ -23,7 +23,7 @@ If you clear your browser data, or open the site on a different device, you simp
 
 ## What *does* go over the internet
 
-Being completely upfront, here are the only things that ever leave your device:
+The personal library makes the following external requests:
 
 | What | When | What's sent |
 |---|---|---|
@@ -33,15 +33,21 @@ Being completely upfront, here are the only things that ever leave your device:
 
 The site is hosted on **GitHub Pages**. Like any website host, GitHub may keep ordinary visitor logs such as IP addresses. Bookendless itself doesn't collect or see them.
 
+## Public website and author submissions
+
+The public website serves static pages and local artwork. It does not load third-party fonts, images or scripts, or add analytics, advertising trackers or affiliate tags. Following an external link is optional and the destination's own privacy rules apply.
+
+Authors aged 18 or older, or their authorized adult representatives, may voluntarily prepare a submission email locally. If they choose to send it, the project mailbox receives their email address, submission information and attachments for editorial review, rights checks and correspondence. Private contact details are not published. Only approved public metadata and authorized artwork may appear in the catalog. Please do not include sensitive personal information. Readers do not need to submit anything or open an account. The Indie Author Shelf integration is not part of this first website release.
+
 ## Don't just take my word for it
 
-Bookendless is **open source**. The entire app is a single file, [`library.html`](library.html), right here in this repository (the address bookendless.app opens it). Anyone can read every line of it.
+Bookendless is **open source**. The entire app is a single file, [`library.html`](library.html), right here in this repository (open [bookendless.app/library.html](https://bookendless.app/library.html)). Anyone can read every line of it.
 
-If you're comfortable with a computer's developer tools, you can also open the **Network** tab while using the site and watch for yourself. You'll see only the font, teaser and Kindle requests described above.
+If you're comfortable with a computer's developer tools, you can also open the **Network** tab while using the site and watch for yourself. You can review the library's network requests described above.
 
 ## How to use it
 
-1. Go to **[bookendless.app](https://bookendless.app)**. Sample shelves load right away so you can see how it works.
+1. Go to **[bookendless.app/library.html](https://bookendless.app/library.html)**. Sample shelves load right away so you can see how it works.
 2. Tap the **⚙ gear** to open settings.
 3. Under **Your books**, paste your titles one per line (for example `Dune - Frank Herbert`), or upload a CSV or TXT export from Goodreads, StoryGraph or a spreadsheet.
 4. Choose a style: **Classic Library**, **Used Bookstore**, **Magical Archive** or **Romantasy**.
