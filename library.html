@@ -2144,7 +2144,7 @@ function openCard(i,el){
     cn.textContent=b.rec?("A suggestion: you might like this because "+b.why+". It isn't in your library yet, so the Kindle Store button opens a search for it. Buying or borrowing happens in the store."):cn.dataset.d;
     $("#cNext").textContent=isNext(b)?"Remove from up next":"Add to up next";
     cardEditing=false; labelArm=null; renderCardTags();
-    $("#cLook").href="https://www.amazon.com/s?k="+encodeURIComponent((b.t+" "+(b.a||"")).trim())+"&i=digital-text";
+    $("#cLook").href="https://www.amazon.com/s?k="+encodeURIComponent((b.t+" "+(b.a||"")).trim())+"&rh=n%3A154606011";
     if((S.theme==="wizard"||S.theme==="romantasy")&&!REDUCED){ var cv=$("#coverWrap .cover"); if(cv) for(var q=0;q<14;q++){ var sk=document.createElement("i"); sk.className="spk"; sk.style.left=(-8+Math.random()*116).toFixed(0)+"%"; sk.style.top=(5+Math.random()*95).toFixed(0)+"%"; sk.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s"; cv.appendChild(sk); } }
     $("#card").classList.add("open"); $("#cBack").focus({preventScroll:true});
     showTease(b,i);

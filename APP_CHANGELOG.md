@@ -1,5 +1,15 @@
 # Changelog — Bookendless app (index.html)
 
+## 2027-01-01 — fast lane (Chris's report)
+
+### "Find in Kindle Store" works in the Quest browser
+- **Chris:** on the Quest browser the button opened Amazon's 503 "Sorry, something went wrong" dog page; laptop, phone and TV fine.
+- **Test (Chris, Quest, `tools/kindle-link-test.html`):** the old link (`/s?k=…&i=digital-text`) gave the dog page unless the
+  browser had visited Amazon first; plain search, the Kindle eBooks category (`rh=n:154606011`) and the old `/gp/search` address
+  all worked first time.
+- **Fix:** the button now searches the Kindle eBooks category: `https://www.amazon.com/s?k=<title author>&rh=n%3A154606011`.
+  Same change in the library (`library.html`) and in VR (`vr.html`, the book card's Kindle link). Nothing else changed.
+
 ## 2026-12-31 (2) — branch `app-library-move` (not on main)
 
 ### Ready for the website: rehearsal, a device check line, review of Lexy's root page
