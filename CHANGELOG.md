@@ -1,5 +1,24 @@
 # Changelog — Bookendless VR
 
+## 2027-01-02 — vr-development
+
+### Garden: smooth, lumpy tree canopies and bushes instead of faceted low-poly blobs (roadmap #8, step 1)
+- **Problem:** every tree canopy was a coarse 9x6-segment sphere (polygon outline, visible facets), the six bushes by the door were
+  perfectly round spheres, and the grassy mound over the little door was flat-shaded triangles.
+- **Fix:** canopies are finer spheres (20x15 on `high`, 14x10 on `low`) pushed in and out by a smooth noise, so each one has a
+  lumpy leaf-cluster outline; normals are averaged so they shade smoothly; canopy colour is a little lighter on top and darker
+  underneath (soft self-shadow) with a faint dapple. Bushes get the same lumps (20x14 / 14x10). The mound keeps its shape and
+  colour but is now smooth-shaded. Tree positions, sizes and colours are unchanged (same random sequence).
+- **Not changed:** grass, flowers, hills, sky, the round door, the little door, lighting, every other world.
+- **Performance:** no new lights, textures, materials or draw calls (canopies are still one merged mesh). More triangles in that
+  one mesh: roughly +13k on `low` (Quest), +45k on `high`. Built once at load. `vr.html` +1.2 KB. Not measured on Quest.
+- **Code:** `tools/patches/garden_smooth_greenery.py` (four exact, single-match replacements; readable inside). **Assets:** none.
+- **Test (headless Chrome, SwiftShader):** all six worlds at `q=high` and `q=low` (4 views each). No page errors (only the old
+  404). Only the Garden changed; every other world within render noise (≤0.93/255). Image:
+  `vr-reports/2027-01-02/garden_greenery_before_after.png`. **Not tested in a headset.**
+- **Known limitation:** canopies are still solid shapes with no leaf texture; up close they read as soft, rounded blobs rather
+  than foliage. Step 2: leaf texture or leaf cards, bark on trunks.
+
 ## 2027-01-01 — fast lane (Chris's report)
 
 ### "Find in Kindle Store" works in the Quest browser
